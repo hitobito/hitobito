@@ -167,6 +167,8 @@ de:
               invalid_hex_color: "muss ein gültiger 6-stelliger Hexadezimalwert beginnend mit # sein"
         pass_grant:
           attributes:
+            grantor_id:
+              group_not_allowed: muss die Gruppe der Pass-Definition oder eine ihrer Untergruppen sein
             related_role_types:
               blank: Es muss mindestens ein Rollentyp gewählt werden
         person:
@@ -1013,6 +1015,7 @@ de:
       pass_grant:
         pass_definition: Pass-Definition
         grantor: Berechtigende Gruppe
+        grantor_id: Berechtigende Gruppe
         related_role_types: Rollentypen
 
       pass:

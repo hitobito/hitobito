@@ -33,9 +33,8 @@ describe Passes::PassUpdater do
       let!(:unrelated_grant) do
         Fabricate(:pass_grant,
           pass_definition: unrelated_def,
-          grantor: groups(:top_group)).tap do |g|
-          g.role_types = [Group::TopGroup::Secretary.sti_name]
-        end
+          grantor: groups(:top_group),
+          role_types: [Group::TopGroup::Secretary.sti_name])
       end
       let!(:pass) do
         Fabricate(:pass,

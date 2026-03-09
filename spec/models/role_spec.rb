@@ -632,6 +632,14 @@ describe Role do
         end.not_to change { person.reload.passes.count }
       end
 
+      it "noops if the grantor is outside of the role's group hierarchy" do
+        Fabricate(:pass_grant, pass_definition: Fabricate(:pass_definition),
+          grantor: groups(:bottom_layer_one), role_types: [Group::BottomLayer::Member.sti_name])
+        expect do
+          Fabricate(Group::BottomLayer::Member.sti_name, group: groups(:bottom_layer_two), person:)
+        end.not_to change { person.reload.passes.count }
+      end
+
       it "creates single pass" do
         expect do
           Fabricate(Group::TopGroup::Leader.sti_name, group:, person:)

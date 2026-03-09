@@ -37,6 +37,16 @@ module Passes
 
     def member?(person) = people.where(id: person.id).exists?
 
+    # PassDefinitions granted to the role's type by a grantor in or above the role's group.
+    def self.granting_definitions(role)
+      PassDefinition
+        .joins(pass_grants: :related_role_types)
+        .joins("JOIN groups AS grantor_groups ON grantor_groups.id = pass_grants.grantor_id")
+        .merge(PassGrant.group_grants)
+        .where(related_role_types: {role_type: role.type})
+        .where(Group.above_or_at_condition(role.group.lft, role.group.rgt, "grantor_groups"))
+    end
+
     # Find Pass records affected by a role change (for Role callbacks, WP 4b).
     # Joins through pass_grants to find grants whose grantor encompasses the role's group.
     def self.affected_passes(person, role:)

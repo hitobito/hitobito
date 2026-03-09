@@ -29,4 +29,17 @@ module RelatedRoleType::Assigners
   def role_type_ids_string
     role_type_ids.join(ID_URL_SEPARATOR)
   end
+
+  private
+
+  # {layer: {group: [role_types]}} of the assigned role types within the hierarchy of root_type
+  def group_assigned_role_types(root_type)
+    role_classes = related_role_types.reject(&:marked_for_destruction?).map(&:role_class)
+    result = {}
+    Role::TypeList.new(root_type).each do |layer, groups|
+      assigned = groups.transform_values { |role_types| role_types & role_classes }.compact_blank
+      result[layer] = assigned if assigned.present?
+    end
+    result
+  end
 end

@@ -161,6 +161,7 @@ de:
             scopes:
               not_match_configured: "stimmen nicht mit den auf dem Server hinterlegten überein."
         pass_definition:
+          wallet_installations_present: "kann nicht gelöscht werden, solange Pässe in Wallets installiert sind"
           attributes:
             background_color:
               invalid_hex_color: "muss ein gültiger 6-stelliger Hexadezimalwert beginnend mit # sein"
@@ -1002,6 +1003,12 @@ de:
         owner: Besitzer
         template_key: Vorlage
         background_color: Hintergrundfarbe
+        logo_icon: Logo quadratisch
+        logo_banner: Logo Querformat
+        logo_secondary: Zusätzliches Logo
+        remove_logo: Logo entfernen
+        template_keys:
+          default: Standard
 
       pass_grant:
         pass_definition: Pass-Definition

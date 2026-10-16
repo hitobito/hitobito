@@ -1,7 +1,11 @@
 # Setup your system for generic wagon
 
-Install `asdf` and `direnv` to manage versions for Ruby, Node and Yarn. See `.tool-versions` and install the currently
-used versions.
+Install `mise` and `direnv`. Running `mise install` in the core installs the versions of Ruby, Node and Yarn defined
+in the `Dockerfile`, as configured in `mise.toml`. Wagons link `mise.toml` to the core.
+
+If you prefer not to install `mise`, use `asdf` instead: `./bin/wagon activate` writes `.tool-versions` and
+`.ruby-version` with the versions from the `Dockerfile` into the core and the active wagons. Both files are ignored by
+git.
 
 Install Postgres locally or use the one from the [docker setup](https://github.com/hitobito/development/)
 (`docker-compose up -d db`).

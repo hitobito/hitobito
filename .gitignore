@@ -62,9 +62,10 @@ config/post-address-sync.yml
 # uploaded pictures
 public/uploads
 
-# ruby-version for multi version builds
+# tool versions are defined in mise.toml
 .ruby-version
 .rvmrc
+.tool-versions
 
 # custom project/editor setup
 TAGS

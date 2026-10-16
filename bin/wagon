@@ -374,7 +374,7 @@ create)
 
   mkdir -p "$new_wagon_dir"
   mv -nfv vendor/wagons/$wagon_name/* "$new_wagon_dir"
-  mv -nfv vendor/wagons/$wagon_name/.{ruby-version,rubocop.yml,gitignore} "$new_wagon_dir"
+  mv -nfv vendor/wagons/$wagon_name/.{rubocop.yml,gitignore} "$new_wagon_dir"
   rm -rf vendor/
 
   pushd "$new_wagon_dir"

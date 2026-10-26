@@ -2,7 +2,7 @@
 
 ## unreleased
 
-- Im Login-Menü wird die Zwei-Faktor-Authentifizierung auf dem eigenen Profil neu eingerichtet oder deaktiviert, auf anderen Personen nur noch deaktiviert. Ist 2FA für eine Rolle vorgeschrieben, muss sie beim nächsten Login erneut eingerichtet werden (#1798)
+- Im Login-Menü wird die Zwei-Faktor-Authentifizierung auf dem eigenen Profil neu eingerichtet oder deaktiviert, auf anderen Personen nur noch deaktiviert.
 - Der Rechnungsposten-Export enthält neu die Empfänger-ID sowie das Rechnungsdatum (hitobito_florist#20)
 - Die Datums-Spalten im Rechnungen- und Rechnungsposten-Export werden als Datum formatiert (hitobito_florist#20)
 - In den Rechnungseinstellungen kann eingestellt werden, dass Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfasst werden. Gespeichert werden sie weiterhin exkl. MWSt. Die Einstellung ist nur mit dem Feature-Gate `invoices.prices_include_vat` verfügbar. (hitobito_florist#22)

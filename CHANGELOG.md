@@ -7,6 +7,7 @@
 - Der Anlass-Export enthält neu Beginn und Ende der Daten in separaten Spalten, im Excel als Datum mit Zeit formatiert (hitobito_sac_cas#2731)
 - Die Ansicht Verlauf auf der Person wurde neu strukturiert. Einzelne Bereich können neu auf- und zugeklappt werden (hitobito_sac_cas#2687)
 - Im Login-Menü kann die Zwei-Faktor-Authentifizierung auf dem eigenen Profil neu eingerichtet oder deaktiviert werden, auf anderen Personen nur noch deaktiviert (#1798)
+- Die offenen Fortbildungstage einer Qualifikation zeigen an, wie viele Tage bis zum Ablauf resp. bis zum Ende der Reaktivierbarkeit noch zu absolvieren sind, statt per heute (hitobito_sac_cas#2730)
 - Der Rechnungsposten-Export enthält neu die Empfänger-ID sowie das Rechnungsdatum (hitobito_florist#20)
 - Die Datums-Spalten im Rechnungen- und Rechnungsposten-Export werden als Datum formatiert (hitobito_florist#20)
 - Der Rechnungen- und der Rechnungsposten-Export enthalten neu die IBAN des Zahlungsempfängers (hitobito_florist#27)

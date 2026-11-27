@@ -58,6 +58,10 @@ de:
         blank: "muss ausgefüllt werden"
         record_invalid: 'Gültigkeitsprüfung ist fehlgeschlagen: %{errors}'
       models:
+        event/api_registration/applicant:
+          not_registrable: gehört zu einer Person, die über diesen Zugang nicht angemeldet werden kann
+          unknown_category: enthalten die unbekannte Kategorie %{category_key}
+          category_required: brauchen eine Kategorie, da keine Standardkategorie für Mobilnummern besteht
         event/participation_contact_datas/managed:
           attributes:
             base:

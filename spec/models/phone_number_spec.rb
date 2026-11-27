@@ -68,6 +68,15 @@ describe PhoneNumber do
         .to eq [[false, true], [true, false], [false, false]]
     end
 
+    it ".mobile_category_for finds the first listed category of mobile_category_keys" do
+      allow(PhoneNumber).to receive(:mobile_category_keys).and_return(%w[work mobile])
+
+      expect(PhoneNumber.mobile_category_for(Person))
+        .to eq contact_account_categories(:phone_number_person_mobile)
+      expect(PhoneNumber.mobile_category_for(Group))
+        .to eq contact_account_categories(:phone_number_group_mobile)
+    end
+
     it "#home? follows a configured home_category_keys" do
       allow(PhoneNumber).to receive(:home_category_keys).and_return(%w[landline work])
 

@@ -1439,6 +1439,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.string "permission", default: "layer_read", null: false
     t.boolean "register_people", default: false, null: false
     t.boolean "qualifications", default: false, null: false
+    t.boolean "register_event_participations", default: false, null: false
   end
 
   create_table "sessions", id: :serial, force: :cascade do |t|

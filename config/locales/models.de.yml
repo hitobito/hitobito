@@ -58,6 +58,11 @@ de:
         blank: "muss ausgefüllt werden"
         record_invalid: 'Gültigkeitsprüfung ist fehlgeschlagen: %{errors}'
       models:
+        event/api_registration/answers:
+          unknown_question: enthalten die unbekannte Frage %{question_id}
+          duplicate_question: enthalten die Frage %{question_id} mehrfach
+          invalid_answer: "zur Frage «%{question}» sind ungültig"
+          required: "zur Frage «%{question}» fehlen"
         event/api_registration/applicant:
           not_registrable: gehört zu einer Person, die über diesen Zugang nicht angemeldet werden kann
           unknown_category: enthalten die unbekannte Kategorie %{category_key}

@@ -1571,6 +1571,7 @@ de:
         last_access: Letzter Zugriff
         people: Personen
         register_people: Neue Personen registrieren (braucht Schreibrechte)
+        register_event_participations: Personen an Anlässen anmelden (braucht Schreibrechte)
         groups: Gruppen
         events: Anlässe
         invoices: Rechnungen

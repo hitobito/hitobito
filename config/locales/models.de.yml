@@ -58,6 +58,11 @@ de:
         blank: "muss ausgefüllt werden"
         record_invalid: 'Gültigkeitsprüfung ist fehlgeschlagen: %{errors}'
       models:
+        event/api_registration/answers:
+          unknown_question: enthalten die unbekannte Frage %{question_id}
+          duplicate_question: enthalten die Frage %{question_id} mehrfach
+          invalid_answer: "zur Frage «%{question}» sind ungültig"
+          required: "zur Frage «%{question}» fehlen"
         event/api_registration/applicant:
           only_one: dürfen nur eine Nummer enthalten
         event/participation_contact_datas/managed:

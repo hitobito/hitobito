@@ -65,8 +65,7 @@ module Person::Groups
   def last_non_restricted_role
     return nil if roles.exists?
 
-    restricted = Role.all_types.select(&:restricted?).collect(&:sti_name)
-    roles.with_inactive.where.not(type: restricted).order(end_on: :desc).first
+    roles.last_non_restricted_first.first
   end
 
   private
@@ -105,6 +104,21 @@ module Person::Groups
         .where(groups: {deleted_at: nil})
         .where(Group.below_or_at_condition(group.lft, group.rgt))
         .distinct
+    end
+
+    # Scope listing people without active roles whose last non-restricted role,
+    # including future roles, is in the given layer.
+    def with_last_non_restricted_role_in_layer(layer_group)
+      last_roles = Role
+        .last_non_restricted_first
+        .where(person_id: select(:id))
+        .where.not(person_id: Role.where(person_id: select(:id)).select(:person_id))
+        .distinct_on(:person_id)
+
+      where(id: Role.unscoped.from(last_roles, :roles)
+        .joins(:group)
+        .where(groups: {layer_group_id: layer_group.id})
+        .select(:person_id))
     end
 
     # Load people with member roles.

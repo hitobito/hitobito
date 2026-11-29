@@ -88,6 +88,45 @@ describe Group::PersonAddRequestsController do
         expect(assigns(:add_requests)).to eq([request])
         expect(assigns(:current_add_request)).to eq(request)
       end
+
+      context "for person with future role only" do
+        let(:person) do
+          Fabricate(Group::TopGroup::Member.sti_name, group: groups(:top_group),
+            start_on: 1.month.from_now).person.reload
+        end
+        let(:body) { groups(:bottom_layer_one) }
+        let(:params) do
+          {group_id: group.id, person_id: person.id, body_id: body.id, body_type: "Group"}
+        end
+
+        it "assigns current if request exists" do
+          request = Person::AddRequest::Group.create!(
+            person: person,
+            body: body,
+            role_type: Group::BottomLayer::Member.sti_name,
+            requester: people(:bottom_member)
+          )
+
+          get :index, params: params
+
+          expect(flash[:alert]).to be_blank
+          expect(assigns(:add_requests)).to eq([request])
+          expect(assigns(:current_add_request)).to eq(request)
+        end
+
+        it "shows rejected message if role does not exist" do
+          get :index, params: params
+
+          expect(flash[:alert]).to match(/abgelehnt/)
+        end
+
+        it "shows nothing in other layer" do
+          get :index, params: params.merge(group_id: groups(:bottom_layer_two).id)
+
+          expect(flash[:notice]).to be_blank
+          expect(flash[:alert]).to be_blank
+        end
+      end
     end
   end
 

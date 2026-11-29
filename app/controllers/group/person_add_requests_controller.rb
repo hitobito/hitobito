@@ -74,7 +74,9 @@ class Group::PersonAddRequestsController < ApplicationController
   end
 
   def person_in_layer?(status)
-    status.person.primary_group.try(:layer_group_id) == group.layer_group_id
+    person = status.person
+    [person.primary_group, person.last_non_restricted_role].compact
+      .any? { |entry| entry.layer_group&.id == group.layer_group_id }
   end
 
   def group

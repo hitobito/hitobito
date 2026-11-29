@@ -49,6 +49,82 @@ describe Person::AddRequest do
     end
   end
 
+  context "#for_layer with future roles" do
+    let(:person) { Fabricate(:person) }
+    let!(:request) do
+      Person::AddRequest::Group.create!(
+        person: person,
+        requester: people(:bottom_member),
+        body: groups(:bottom_layer_one),
+        role_type: Group::BottomLayer::Member.sti_name
+      )
+    end
+
+    def create_role(type, group, start_on, end_on = nil)
+      Fabricate(type.sti_name, group: groups(group), person: person, start_on: start_on,
+        end_on: end_on)
+    end
+
+    def layers_listing_request
+      Group.where(type: [Group::TopLayer, Group::BottomLayer].map(&:sti_name))
+        .select { |layer| described_class.for_layer(layer).include?(request) }
+    end
+
+    it "contains people with future role only" do
+      create_role(Group::TopGroup::Member, :top_group, 1.month.from_now)
+
+      expect(layers_listing_request).to eq [groups(:top_layer)]
+    end
+
+    it "contains people with limited future role only" do
+      create_role(Group::TopGroup::Member, :top_group, 1.month.from_now, 2.months.from_now)
+
+      expect(layers_listing_request).to eq [groups(:top_layer)]
+    end
+
+    it "contains people with ended role in same layer" do
+      create_role(Group::TopGroup::Leader, :top_group, 1.year.ago, 1.month.ago)
+      create_role(Group::TopGroup::Member, :top_group, 1.month.from_now)
+
+      expect(layers_listing_request).to eq [groups(:top_layer)]
+    end
+
+    it "contains people with ended role in other layer only in layer of future role" do
+      create_role(Group::BottomLayer::Leader, :bottom_layer_one, 1.year.ago, 1.month.ago)
+      create_role(Group::TopGroup::Member, :top_group, 1.month.from_now)
+
+      expect(layers_listing_request).to eq [groups(:top_layer)]
+    end
+
+    it "contains people with active role in other layer only in layer of active role" do
+      create_role(Group::BottomLayer::Leader, :bottom_layer_one, 1.year.ago)
+      create_role(Group::TopGroup::Member, :top_group, 1.month.from_now)
+
+      expect(layers_listing_request).to eq [groups(:bottom_layer_one)]
+    end
+
+    it "contains people with several open-ended future roles only in person layer" do
+      create_role(Group::BottomLayer::Leader, :bottom_layer_one, 1.month.from_now)
+      create_role(Group::TopGroup::Member, :top_group, 1.month.from_now)
+
+      expect(layers_listing_request).to eq [request.reload.person_layer]
+    end
+
+    it "does not contain people with restricted future role only" do
+      allow(Group::TopGroup::Member).to receive(:restricted?).and_return(true)
+      create_role(Group::TopGroup::Member, :top_group, 1.month.from_now)
+
+      expect(layers_listing_request).to be_empty
+    end
+
+    it "does not contain minimized people" do
+      create_role(Group::TopGroup::Member, :top_group, 1.month.from_now)
+      person.update_columns(minimized_at: Time.zone.now)
+
+      expect(layers_listing_request).to be_empty
+    end
+  end
+
   context "uniqueness" do
     it "allows multiple requests for the same person in different bodies" do
       Person::AddRequest::Group.create!(

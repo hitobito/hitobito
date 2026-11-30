@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2022-2023, Schweizer Wanderwege. This file is part of
+#  Copyright (c) 2022-2026, Schweizer Wanderwege. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -52,10 +52,12 @@ class JsonApiController < ActionController::API
     title: "Unsupported operator",
     message: ->(error) { "The operator is not supported: Message: #{error.message}" }
 
-  register_exception Graphiti::Errors::InvalidInclude,
-    status: 400,
-    title: "Unsupported include parameter",
-    message: ->(error) { "The include parameter is not supported." }
+  [Graphiti::Errors::InvalidInclude, JSONAPI::IncludeDirective::InvalidKey].each do |error_class|
+    register_exception error_class,
+      status: 400,
+      title: "Unsupported include parameter",
+      message: ->(error) { "The include parameter is not supported." }
+  end
 
   register_exception Graphiti::Errors::StatNotFound,
     status: 400,

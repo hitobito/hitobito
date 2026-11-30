@@ -1340,6 +1340,7 @@ en:
           reminded: Reminded
           cancelled: Cancelled
         recipient: Recipient
+        recipient_id: Empfängernummer
         recipient_email: Recipient e-mail
         recipient_company_name: Company name
         recipient_name: Name

@@ -22,13 +22,14 @@ class InvoiceRunsController < CrudController # rubocop:disable Metrics/ClassLeng
       :payment_purpose,
       :hide_total,
       :issued_at,
-      :shipping_method, :pp_post,
+      :shipping_method, :pp_post, :prices_include_vat,
       invoice_items_attributes: [
         :name,
         :description,
         :cost_center,
         :account,
         :unit_cost,
+        :unit_cost_gross,
         :vat_rate,
         :count,
         :type,
@@ -199,7 +200,6 @@ class InvoiceRunsController < CrudController # rubocop:disable Metrics/ClassLeng
           index, :dynamic_cost_parameters)
         attrs[:dynamic_cost_parameters] = parameters&.to_unsafe_hash || {}
       end
-      convert_unit_costs_to_net(permitted.dig(:invoice, :invoice_items_attributes))
     end
   end
 
@@ -222,8 +222,18 @@ class InvoiceRunsController < CrudController # rubocop:disable Metrics/ClassLeng
     group.issued_invoices
       .build(model_params.present? ? permitted_params[:invoice] : {})
       .tap { |invoice| invoice.issued_at ||= Time.zone.today }
+      .tap { |invoice| assign_default_prices_include_vat(invoice) }
       .tap { |invoice| assign_run_texts(invoice) }
   end
+
+  # Keeps the mode of a submitted form, see VatInclusivePrices
+  def assign_default_prices_include_vat(invoice)
+    return if model_params.present? && permitted_params.dig(:invoice, :prices_include_vat).present?
+
+    invoice.prices_include_vat = default_prices_include_vat
+  end
+
+  def prices_include_vat? = entry.invoice.prices_include_vat?
 
   def assign_run_texts(invoice)
     InvoiceRun.translated_attribute_names.each do |attr|

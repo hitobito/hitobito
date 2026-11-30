@@ -51,8 +51,10 @@ class PeriodInvoiceTemplate::Item < ActiveRecord::Base
   # This base class may not be instantiated
   validates :type, exclusion: {in: %w[PeriodInvoiceTemplate::Item]}
   validates :name, :unit_cost, presence: true
-  validates :unit_cost, money: true, unless: proc { |i| i.unit_cost.nil? }
+  validates :unit_cost, money: true,
+    unless: proc { |i| i.unit_cost.nil? || i.calculated_from_gross? }
 
+  before_validation :derive_unit_cost_from_gross
   before_validation :enforce_unit_cost_precision
 
   def dynamic_cost_parameter_definitions
@@ -80,6 +82,20 @@ class PeriodInvoiceTemplate::Item < ActiveRecord::Base
     nil
   end
 
+  # Templates with prices including VAT store the entered gross unit cost in the dynamic cost
+  # parameters. The generated invoice items calculate their cost from it, see InvoiceItem.
+  def calculated_from_gross?
+    !!period_invoice_template&.prices_include_vat? && !unit_cost_gross.nil?
+  end
+
+  def unit_cost_gross
+    value = dynamic_cost_parameters[:unit_cost_gross]
+    BigDecimal(value.to_s) if value.present?
+  rescue ArgumentError
+    errors.add(:unit_cost_gross, :is_not_a_decimal_number)
+    nil
+  end
+
   def enforce_unit_cost_precision
     dynamic_cost_parameters[:unit_cost] = ActiveSupport::NumberHelper.number_to_currency(
       dynamic_cost_parameters[:unit_cost], format: "%n", delimiter: ""
@@ -87,6 +103,16 @@ class PeriodInvoiceTemplate::Item < ActiveRecord::Base
   end
 
   private
+
+  def derive_unit_cost_from_gross
+    return unless calculated_from_gross?
+
+    dynamic_cost_parameters[:unit_cost_gross] = ActiveSupport::NumberHelper.number_to_currency(
+      unit_cost_gross, format: "%n", delimiter: ""
+    )
+    dynamic_cost_parameters[:unit_cost] =
+      Invoice::VatInclusivePrice.net(unit_cost_gross, vat_rate)
+  end
 
   def name_attrs
     attributes.with_indifferent_access

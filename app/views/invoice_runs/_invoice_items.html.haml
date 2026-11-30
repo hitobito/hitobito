@@ -23,6 +23,9 @@
         %span.col-2=ff.input_field(attr, placeholder: InvoiceItem.human_attribute_name(attr))
   - else
     %div.col-1
-      = f.input_field(:unit_cost, value: number_with_precision(displayed_unit_cost(f.object)), data: { recalculate: true }, placeholder: InvoiceItem.human_attribute_name(unit_cost_attr))
+      - if prices_include_vat?
+        = f.input_field(:unit_cost_gross, value: number_with_precision(unit_cost_gross_value(f.object)), data: { recalculate: true }, placeholder: InvoiceItem.human_attribute_name(:unit_cost_gross))
+      - else
+        = f.input_field(:unit_cost, data: { recalculate: true }, placeholder: InvoiceItem.human_attribute_name(:unit_cost))
     %div.col-1
       = f.input_field(:count, data: { recalculate: true }, placeholder: InvoiceItem.human_attribute_name(:count))

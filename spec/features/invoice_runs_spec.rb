@@ -243,6 +243,9 @@ describe InvoiceRunsController, js: true do
     first(:button, "Speichern").click
 
     expect(page).to have_text "Rechnung Annual Fees 2026 wurde"
-    expect(InvoiceRun.last.invoices.first.invoice_items.first.unit_cost).to eq 75.00
+    invoice = InvoiceRun.last.invoices.first
+    expect(invoice.prices_include_vat).to eq true
+    expect(invoice.invoice_items.first.unit_cost_gross).to eq BigDecimal("80.78")
+    expect(invoice.invoice_items.first.unit_cost).to eq 75.00
   end
 end

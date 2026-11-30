@@ -600,22 +600,42 @@ describe InvoicesController do
 
     before { group.invoice_config.update_columns(prices_include_vat: true) }
 
-    it "GET#edit shows unit cost of invoice items including vat" do
+    it "GET#new takes the vat mode from the invoice config" do
+      get :new, params: {group_id: group.id}
+
+      expect(dom).to have_css "input[name='invoice[prices_include_vat]'][value='true']", visible: false
+    end
+
+    it "GET#edit shows gross unit cost of invoice with prices including vat" do
+      invoice.update_columns(prices_include_vat: true)
+
       get :edit, params: {group_id: group.id, id: invoice.id}
 
-      expect(dom).to have_css "input[name$='[unit_cost]'][value='1.62']"
+      expect(dom).to have_css "input[name$='[unit_cost_gross]'][value='1.62']"
       expect(dom).to have_css "input[placeholder='Preis inkl. MWSt.']"
     end
 
-    it "POST#create stores unit cost of invoice items without vat" do
+    it "GET#edit shows net unit cost of invoice created without prices including vat" do
+      get :edit, params: {group_id: group.id, id: invoice.id}
+
+      expect(dom).to have_css "input[name='invoice[prices_include_vat]'][value='false']", visible: false
+      expect(dom).to have_css "input[name$='[unit_cost]']"
+      expect(dom).not_to have_css "input[name$='[unit_cost_gross]']"
+    end
+
+    it "POST#create stores gross unit cost and calculates cost from it" do
       post :create, params: {group_id: group.id, invoice: {
-        title: "vat", recipient_type: "Person", recipient_id: person.id,
-        invoice_items_attributes: {"1" => {name: "pen", unit_cost: "10.81", vat_rate: "8.1", count: "2"}}
+        title: "vat", recipient_type: "Person", recipient_id: person.id, prices_include_vat: "true",
+        invoice_items_attributes: {"1" => {name: "pen", unit_cost_gross: "10.00", vat_rate: "8.1", count: "100"}}
       }}
 
-      item = Invoice.find_by(title: "vat").invoice_items.first
-      expect(item.unit_cost).to eq 10.0
-      expect(item.cost).to eq 20.0
+      created = Invoice.find_by(title: "vat")
+      item = created.invoice_items.first
+      expect(created.prices_include_vat).to eq true
+      expect(item.unit_cost_gross).to eq 10
+      expect(item.unit_cost).to eq BigDecimal("9.25")
+      expect(item.cost).to eq BigDecimal("925.07")
+      expect(created.total).to eq 1000
     end
   end
 

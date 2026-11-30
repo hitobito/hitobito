@@ -6,14 +6,14 @@
 #  https://github.com/hitobito/hitobito_sbv.
 
 module InvoiceItemsHelper
+  # The unit cost field of forms, depending on the VAT mode of the edited record
   def unit_cost_attr
-    prices_include_vat? ? :unit_cost_incl_vat : :unit_cost
+    prices_include_vat? ? :unit_cost_gross : :unit_cost
   end
 
-  def displayed_unit_cost(item)
-    return item.unit_cost unless prices_include_vat?
-
-    Invoice::VatInclusivePrice.gross(item.unit_cost, item.vat_rate)
+  # Records entered without VAT have no gross unit cost, so it is derived from the net one
+  def unit_cost_gross_value(record)
+    record.unit_cost_gross || Invoice::VatInclusivePrice.gross(record.unit_cost, record.vat_rate)
   end
 
   def invoice_item_dynamic_cost_parameter_object(invoice_item)

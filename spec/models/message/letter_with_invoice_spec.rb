@@ -22,6 +22,18 @@ describe Message::LetterWithInvoice do
     expect(subject.invoice.invoice_items.first.name).to eq "Mitgliedsbeitrag 2021"
   end
 
+  it "builds invoice with the stored vat mode" do
+    subject.mailing_list = mailing_lists(:leaders)
+    subject.invoice_attributes = invoice_attrs
+
+    expect(subject.invoice.prices_include_vat).to eq false
+
+    subject.invoice_attributes = invoice_attrs.merge("prices_include_vat" => "true")
+    subject.instance_variable_set(:@invoice, nil)
+
+    expect(subject.invoice.prices_include_vat).to eq true
+  end
+
   it "persisted record accepts updates to invoice_attributes" do
     message = messages(:with_invoice)
     message.update(invoice_attributes: invoice_attrs)

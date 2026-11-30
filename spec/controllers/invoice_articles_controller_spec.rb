@@ -116,10 +116,11 @@ describe InvoiceArticlesController do
 
     before { group.invoice_config.update_columns(prices_include_vat: true) }
 
-    it "GET#show renders unit cost including vat as json" do
+    it "GET#show renders net and gross unit cost as json" do
       get :show, params: {group_id: group.id, id: article.id}, format: :json
 
-      expect(response.parsed_body).to include("unit_cost" => "10.8", "vat_rate" => "8.0")
+      expect(response.parsed_body)
+        .to include("unit_cost" => "10.0", "unit_cost_gross" => "10.8", "vat_rate" => "8.0")
     end
 
     it "GET#index shows unit cost including vat" do
@@ -135,11 +136,23 @@ describe InvoiceArticlesController do
       expect(dom).to have_field "Preis inkl. MWSt.", with: "10.80"
     end
 
-    it "PATCH#update stores unit cost without vat" do
+    it "PATCH#update stores gross unit cost and derives net unit cost" do
       patch :update, params: {group_id: group.id, id: article.id,
-                              invoice_article: {unit_cost: "21.62", vat_rate: "8.1"}}
+                              invoice_article: {unit_cost_gross: "21.62", vat_rate: "8.1"}}
 
       expect(article.reload.unit_cost).to eq 20.0
+      expect(article.unit_cost_gross).to eq BigDecimal("21.62")
+    end
+
+    it "GET#edit without prices including vat clears the gross unit cost" do
+      article.update!(unit_cost_gross: 21.62, vat_rate: 8.1)
+      group.invoice_config.update_columns(prices_include_vat: false)
+
+      get :edit, params: {group_id: group.id, id: article.id}
+
+      expect(dom).to have_css "input[name='invoice_article[unit_cost]']"
+      expect(dom).to have_css "input[type=hidden][name='invoice_article[unit_cost_gross]'][value='']",
+        visible: false
     end
   end
 end

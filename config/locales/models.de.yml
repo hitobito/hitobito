@@ -1396,7 +1396,7 @@ de:
         description: Beschreibung
         category: Kategorie
         unit_cost: Preis
-        unit_cost_incl_vat: Preis inkl. MWSt.
+        unit_cost_gross: Preis inkl. MWSt.
         vat_rate: MwSt.
         cost_center: Kostenstelle
         account: Konto
@@ -1445,7 +1445,7 @@ de:
         description: Beschreibung
         vat_rate: MwSt.
         unit_cost: Preis
-        unit_cost_incl_vat: Preis inkl. MWSt.
+        unit_cost_gross: Preis inkl. MWSt.
         count: Anzahl
         cost: Betrag
         cost_center: Kostenstelle
@@ -1550,7 +1550,7 @@ de:
       period_invoice_template/item:
         name: Name
         unit_cost: Preis
-        unit_cost_incl_vat: Preis inkl. MWSt.
+        unit_cost_gross: Preis inkl. MWSt.
         cost_center: Kostenstelle
         account: Konto
         vat_rate: MwSt.

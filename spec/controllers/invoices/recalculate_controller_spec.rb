@@ -48,23 +48,30 @@ describe Invoices::RecalculateController do
 
   context "with prices including vat" do
     let(:user) { people(:bottom_member) }
+    let(:item_attrs) { {name: "pen", unit_cost: "9.25", unit_cost_gross: "10.00", vat_rate: "8.1", count: "100"} }
 
-    before { group.invoice_config.update_columns(prices_include_vat: true) }
+    it "calculates totals from gross unit cost" do
+      get :new, xhr: true, params: {group_id: group.id, invoice: {
+        prices_include_vat: "true", invoice_items_attributes: {"0" => item_attrs}
+      }}
 
-    it "calculates totals from unit cost including vat" do
-      get :new, xhr: true, params: {group_id: group.id, invoice: {invoice_items_attributes: {
-        "0" => {name: "pen", unit_cost: "10.81", vat_rate: "8.1", count: "2"}
-      }}}
-
-      expect(controller.send(:entry).invoice_items.first.unit_cost).to eq 10.0
+      expect(controller.send(:entry).calculated[:total]).to eq 1000
     end
 
-    it "calculates totals of invoice run from unit cost including vat" do
-      get :new, xhr: true, params: {group_id: group.id, invoice_run: {invoice: {invoice_items_attributes: {
-        "0" => {name: "pen", unit_cost: "10.81", vat_rate: "8.1", count: "2"}
-      }}}}
+    it "calculates totals of invoice run from gross unit cost" do
+      get :new, xhr: true, params: {group_id: group.id, invoice_run: {
+        invoice: {prices_include_vat: "true", invoice_items_attributes: {"0" => item_attrs}}
+      }}
 
-      expect(controller.send(:entry).invoice_items.first.unit_cost).to eq 10.0
+      expect(controller.send(:entry).calculated[:total]).to eq 1000
+    end
+
+    it "calculates totals from net unit cost for invoices without prices including vat" do
+      get :new, xhr: true, params: {group_id: group.id, invoice: {
+        prices_include_vat: "false", invoice_items_attributes: {"0" => item_attrs}
+      }}
+
+      expect(controller.send(:entry).calculated[:total]).to eq BigDecimal("999.95")
     end
   end
 end

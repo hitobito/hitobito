@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2022, Die Mitte Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Die Mitte Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -24,6 +24,7 @@ class Message::LetterWithInvoice < Message::Letter
     @invoice ||= Invoice.new.tap do |invoice|
       invoice.group = group.layer_group
       invoice.title = subject
+      invoice.prices_include_vat = invoice_prices_include_vat?
       invoice_attributes.to_h.fetch("invoice_items_attributes", {}).values.each do |v|
         invoice.invoice_items.build(v.except("_destroy"))
       end
@@ -40,6 +41,10 @@ class Message::LetterWithInvoice < Message::Letter
   end
 
   private
+
+  def invoice_prices_include_vat?
+    ActiveModel::Type::Boolean.new.cast(invoice_attributes.to_h["prices_include_vat"]) || false
+  end
 
   def recipients_from_invoices
     invoices = Invoice.joins(:invoice_run).where(invoice_run_id: invoice_run_id)

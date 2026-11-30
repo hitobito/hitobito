@@ -83,4 +83,35 @@ describe PeriodInvoiceTemplate::RoleCountItem do
       expect(item.invoice_item_class).to eq(Invoice::RoleCountItem)
     end
   end
+
+  context "with prices including vat" do
+    before do
+      period_invoice_template.prices_include_vat = true
+      item.vat_rate = 8.1
+      item.dynamic_cost_parameters = {role_types: [Group::TopGroup::Leader.name], unit_cost_gross: "10"}
+    end
+
+    it "derives net unit cost from gross unit cost" do
+      expect(item).to be_valid
+      expect(item.unit_cost).to eq BigDecimal("9.25")
+      expect(item.dynamic_cost_parameters[:unit_cost_gross]).to eq "10.00"
+    end
+
+    it "passes gross unit cost on to invoice items which calculate their cost from it" do
+      item.valid?
+      result = item.to_invoice_item_for_groups(invoice: Invoice.new(prices_include_vat: true))
+      result.count = 100
+
+      expect(result.unit_cost_gross).to eq 10
+      expect(result.cost).to eq BigDecimal("925.07")
+    end
+
+    it "calculates from net unit cost on invoices without prices including vat" do
+      item.valid?
+      result = item.to_invoice_item_for_groups(invoice: Invoice.new(prices_include_vat: false))
+      result.count = 100
+
+      expect(result.cost).to eq 925
+    end
+  end
 end

@@ -5,6 +5,10 @@
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
+# Invoices and period invoice templates store whether their prices include VAT. Their forms read
+# this mode from the edited record via #prices_include_vat?, which including controllers define.
+# The invoice config of the layer only provides the default for new records, so changing it
+# does not affect existing invoices.
 module VatInclusivePrices
   extend ActiveSupport::Concern
 
@@ -14,17 +18,7 @@ module VatInclusivePrices
 
   private
 
-  def prices_include_vat?
+  def default_prices_include_vat
     group.layer_group.invoice_config.prices_include_vat?
-  end
-
-  def convert_unit_costs_to_net(items_attributes)
-    items_attributes&.each_value { |attrs| convert_unit_cost_to_net(attrs) }
-  end
-
-  def convert_unit_cost_to_net(attrs, vat_rate = attrs[:vat_rate])
-    return unless prices_include_vat? && attrs&.key?(:unit_cost)
-
-    attrs[:unit_cost] = Invoice::VatInclusivePrice.net(attrs[:unit_cost], vat_rate)
   end
 end

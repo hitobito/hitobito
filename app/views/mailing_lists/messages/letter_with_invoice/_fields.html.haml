@@ -5,6 +5,7 @@
 
 = render 'mailing_lists/messages/letter/fields', f: f
 = f.fields_for :invoice do |fi|
+  = fi.hidden_field :prices_include_vat
   = field_set_tag do
     = fi.labeled_date_field(:issued_at)
   = field_set_tag do

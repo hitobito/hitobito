@@ -21,8 +21,10 @@ module Invoice::VatInclusivePrice
     (net * vat_factor(vat_rate)).round(2)
   end
 
+  # VAT rates of -100 % or less make no sense and are ignored instead of dividing by zero.
   def vat_factor(vat_rate)
-    1 + (decimal(vat_rate) || 0) / 100
+    factor = 1 + (decimal(vat_rate) || 0) / 100
+    factor.positive? ? factor : 1
   end
 
   def decimal(value)

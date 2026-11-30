@@ -57,13 +57,26 @@ class Invoice::PeriodItem < InvoiceItem
 
   validates :period_start_on, presence: true
   validates :name, :unit_cost, presence: true
-  validates :unit_cost, money: true, unless: proc { |i| i.unit_cost.nil? }
+  validates :unit_cost, money: true,
+    unless: proc { |i| i.unit_cost.nil? || i.calculated_from_gross? }
 
   before_validation :enforce_unit_cost_precision
 
   def cost = dynamic_cost
 
-  def dynamic_cost = unit_cost * count
+  def dynamic_cost
+    return unit_cost * count unless calculated_from_gross?
+
+    Invoice::VatInclusivePrice.net(unit_cost_gross * count, vat_rate)
+  end
+
+  # Set by period invoice templates with prices including VAT, see InvoiceItem
+  def unit_cost_gross
+    value = dynamic_cost_parameters[:unit_cost_gross]
+    BigDecimal(value.to_s) if value.present?
+  rescue ArgumentError
+    nil
+  end
 
   def unit_cost
     return nil if dynamic_cost_parameters[:unit_cost].nil?

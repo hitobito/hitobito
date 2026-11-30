@@ -7,18 +7,19 @@
 #
 # Table name: invoice_articles
 #
-#  id          :integer          not null, primary key
-#  account     :string
-#  category    :string
-#  cost_center :string
-#  description :text
-#  name        :string
-#  number      :string
-#  unit_cost   :decimal(12, 2)
-#  vat_rate    :decimal(5, 2)
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  group_id    :integer          not null
+#  id              :integer          not null, primary key
+#  account         :string
+#  category        :string
+#  cost_center     :string
+#  description     :text
+#  name            :string
+#  number          :string
+#  unit_cost       :decimal(12, 2)
+#  unit_cost_gross :decimal(12, 2)
+#  vat_rate        :decimal(5, 2)
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  group_id        :integer          not null
 #
 # Indexes
 #
@@ -33,9 +34,14 @@ class InvoiceArticle < ActiveRecord::Base
 
   validates :name, presence: true, uniqueness: {scope: :group_id, case_sensitive: false}
   validates :number, presence: true, uniqueness: {scope: :group_id, case_sensitive: false}
-  validates :unit_cost, money: true, allow_nil: true
+  validates :unit_cost, money: true, allow_nil: true, if: -> { unit_cost_gross.nil? }
+  validates :unit_cost_gross, money: true, allow_nil: true
 
   validates_by_schema
+
+  # Articles of layers with prices including VAT store the entered gross unit cost.
+  # The net unit cost is derived from it, see InvoiceItem.
+  before_validation :derive_unit_cost_from_gross
 
   def self.categories
     pluck(:category).uniq
@@ -51,5 +57,13 @@ class InvoiceArticle < ActiveRecord::Base
 
   def to_s
     [number, name].compact.join(" - ")
+  end
+
+  private
+
+  def derive_unit_cost_from_gross
+    return if unit_cost_gross.nil?
+
+    self.unit_cost = Invoice::VatInclusivePrice.net(unit_cost_gross, vat_rate)
   end
 end

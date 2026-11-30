@@ -35,6 +35,7 @@
 #  payment_purpose              :text
 #  payment_slip                 :string           default("ch_es"), not null
 #  pp_post                      :string
+#  prices_include_vat           :boolean          default(FALSE), not null
 #  recipient_address_addition   :string
 #  recipient_address_care_of    :string
 #  recipient_company_name       :string

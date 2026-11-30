@@ -7,7 +7,12 @@
   = f.labeled_input_fields :number, :name, :description
   = f.labeled_input_field(:category, data: { provide: :typeahead, source: InvoiceArticle.categories })
 
-  = f.labeled_input_field :unit_cost, label: InvoiceArticle.human_attribute_name(unit_cost_attr), value: number_with_precision(displayed_unit_cost(entry))
+  - if prices_include_vat?
+    = f.labeled_input_field :unit_cost_gross, value: number_with_precision(unit_cost_gross_value(entry))
+  - else
+    = f.labeled_input_field :unit_cost
+    -# Drops a gross unit cost entered while the layer had prices including VAT
+    = f.hidden_field :unit_cost_gross, value: ""
   = f.labeled_input_field :vat_rate
   = f.labeled_input_field(:cost_center, data: { provide: :typeahead, source: InvoiceArticle.cost_centers })
   = f.labeled_input_field(:account,     data: { provide: :typeahead, source: InvoiceArticle.accounts })

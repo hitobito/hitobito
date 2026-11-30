@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -648,6 +648,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.integer "group_id", null: false
+    t.decimal "unit_cost_gross", precision: 12, scale: 2
     t.index ["number", "group_id"], name: "index_invoice_articles_on_number_and_group_id", unique: true
   end
 
@@ -711,6 +712,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.string "type", default: "InvoiceItem", null: false
     t.decimal "cost", precision: 12, scale: 2
     t.text "dynamic_cost_parameters"
+    t.decimal "unit_cost_gross", precision: 12, scale: 2
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id"
   end
 
@@ -811,6 +813,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.date "cancelled_at"
     t.date "original_due_at"
     t.string "recipient_address_addition"
+    t.boolean "prices_include_vat", default: false, null: false
     t.index ["esr_number"], name: "index_invoices_on_esr_number"
     t.index ["group_id"], name: "index_invoices_on_group_id"
     t.index ["invoice_run_id"], name: "index_invoices_on_invoice_run_id"
@@ -1285,6 +1288,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.datetime "updated_at", null: false
     t.string "recipient_source_type"
     t.integer "recipient_source_id"
+    t.boolean "prices_include_vat", default: false, null: false
     t.index ["group_id"], name: "index_period_invoice_templates_on_group_id"
     t.index ["recipient_source_type", "recipient_source_id"], name: "index_period_invoice_templates_on_recipient_source"
   end

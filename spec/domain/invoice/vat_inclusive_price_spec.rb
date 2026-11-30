@@ -18,6 +18,10 @@ describe Invoice::VatInclusivePrice do
       expect(described_class.net("10.00", nil)).to eq BigDecimal("10.00")
     end
 
+    it "ignores vat rates of -100 % or less" do
+      expect(described_class.net("10.00", "-100")).to eq BigDecimal("10.00")
+    end
+
     it "keeps blank and invalid prices for validation" do
       expect(described_class.net("", "8.1")).to eq ""
       expect(described_class.net(nil, "8.1")).to be_nil

@@ -54,4 +54,18 @@ RSpec.describe InvoiceArticle, type: :model do
       expect(subject).to be_valid
     end
   end
+
+  describe "unit cost including vat" do
+    it "derives net unit cost from gross unit cost" do
+      subject.update!(unit_cost_gross: 21.62, vat_rate: 8.1)
+
+      expect(subject.reload.unit_cost).to eq 20
+    end
+
+    it "keeps net unit cost without gross unit cost" do
+      subject.update!(unit_cost: 15, unit_cost_gross: nil, vat_rate: 8.1)
+
+      expect(subject.reload.unit_cost).to eq 15
+    end
+  end
 end

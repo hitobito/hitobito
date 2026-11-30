@@ -10,6 +10,7 @@
 #  id                    :bigint           not null, primary key
 #  end_on                :date
 #  name                  :string           not null
+#  prices_include_vat    :boolean          default(FALSE), not null
 #  recipient_source_type :string
 #  start_on              :date             not null
 #  created_at            :datetime         not null

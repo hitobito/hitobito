@@ -540,13 +540,18 @@ describe InvoiceRunsController do
       end
     end
 
-    it "POST#create stores unit cost of invoice items without vat" do
+    it "POST#create passes vat mode and gross unit cost on to the invoices" do
       group.invoice_config.update_columns(prices_include_vat: true)
-      attrs = invoice_attrs.deep_merge(invoice_items_attributes: {"1" => {unit_cost: "10.81", vat_rate: "8.1"}})
+      attrs = invoice_attrs.deep_merge(prices_include_vat: "true",
+        invoice_items_attributes: {"1" => {unit_cost_gross: "10.81", vat_rate: "8.1"}})
 
       post :create, params: {group_id: group.id, ids: person.id, invoice_run: {title: "Title", invoice: attrs}}
 
-      expect(InvoiceRun.last.invoices.first.invoice_items.find_by(name: "item1").unit_cost).to eq 10.0
+      invoice = InvoiceRun.last.invoices.first
+      item = invoice.invoice_items.find_by(name: "item1")
+      expect(invoice.prices_include_vat).to eq true
+      expect(item.unit_cost_gross).to eq BigDecimal("10.81")
+      expect(item.unit_cost).to eq 10.0
     end
   end
 

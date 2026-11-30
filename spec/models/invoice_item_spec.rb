@@ -151,4 +151,50 @@ describe InvoiceItem do
       expect(item.total).to be_nil
     end
   end
+
+  context "with prices including vat" do
+    let(:invoice) { Invoice.new(prices_include_vat: true) }
+    let(:item) do
+      InvoiceItem.new(invoice:, name: :pens, unit_cost_gross: 10, vat_rate: 8.1, count: 100)
+    end
+
+    it "calculates cost from gross unit cost without multiplying rounding differences" do
+      expect(item.cost).to be_nil
+      expect(item.total.round(2)).to eq BigDecimal("1000.00")
+      expect(item.cost).to eq BigDecimal("925.07")
+      expect(InvoiceItems::Calculation.round(item.total)).to eq 1000
+    end
+
+    it "derives net unit cost before validation" do
+      item.valid?
+
+      expect(item.unit_cost).to eq BigDecimal("9.25")
+    end
+
+    it "calculates from net unit cost if gross unit cost is missing" do
+      item = InvoiceItem.new(invoice:, name: :pens, unit_cost: 9.25, vat_rate: 8.1, count: 100)
+
+      expect(item.recalculate.cost).to eq 925
+    end
+
+    it "ignores gross unit cost if invoice prices do not include vat" do
+      invoice.prices_include_vat = false
+      item.unit_cost = 9.25
+
+      expect(item.recalculate.cost).to eq 925
+    end
+
+    it "recalculates invoice after update of gross unit cost" do
+      new_invoice = Fabricate(:invoice, group: invoices(:invoice).group,
+        recipient: people(:bottom_member), prices_include_vat: true,
+        invoice_items_attributes: {"0" => {name: :pens, count: 1, unit_cost_gross: 10, vat_rate: 8.1}})
+      item = new_invoice.invoice_items.first
+
+      expect {
+        item.update!(unit_cost_gross: 20)
+        new_invoice.reload
+      }.to change { new_invoice.total }.from(10).to(20)
+      expect(item.reload.unit_cost).to eq BigDecimal("18.50")
+    end
+  end
 end

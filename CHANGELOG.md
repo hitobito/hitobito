@@ -2,7 +2,7 @@
 
 ## unreleased
 
-- In den Rechnungseinstellungen kann eingestellt werden, dass Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfasst werden. Gespeichert werden sie weiterhin exkl. MWSt. (hitobito_florist#22)
+- In den Rechnungseinstellungen kann eingestellt werden, dass Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfasst werden. Rechnungen und Sammelrechnungsvorlagen übernehmen die Einstellung beim Erstellen, die Kosten werden aus dem Preis inkl. MWSt. berechnet. (hitobito_florist#22)
 - Die Zahlungsliste einer Ebene und deren Export sind nur noch mit Finanzberechtigung auf dieser Ebene zugänglich
 - Zahlungen ohne Rechnung werden der Ebene zugeordnet, die sie importiert hat, und nur noch dort in der Zahlungsliste und im Export angezeigt. Früher importierte Zahlungen ohne Rechnung erscheinen auf der obersten Ebene (#4684)
 - Rechnungen werden auch für Empfänger\*innen erstellt, in deren Sprache die Rechnungsposten nicht übersetzt sind. Es wird die vorhandene Übersetzung verwendet (#4667)

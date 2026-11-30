@@ -28,6 +28,7 @@ class PeriodInvoiceTemplates::InvoiceRunsController < InvoiceRunsController
   def assign_attributes
     super
     entry.group = group
+    entry.invoice.prices_include_vat = period_invoice_template.prices_include_vat
     assign_invoice_items
   end
 

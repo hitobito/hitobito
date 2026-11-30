@@ -6,6 +6,7 @@
 = entry_form(data: { group: group_path(group) }, class: 'form') do |f|
   = f.hidden_field :recipient_id
   = f.hidden_field :recipient_type
+  = f.hidden_field :prices_include_vat
 
   = field_set_tag do
     = render "message_template", f: f, group: group, recipient: entry.recipient

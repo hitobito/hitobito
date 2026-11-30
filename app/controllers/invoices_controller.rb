@@ -36,12 +36,13 @@ class InvoicesController < CrudController # rubocop:disable Metrics/ClassLength
     :recipient_first_name, :recipient_last_name, :recipient_address_care_of,
     :recipient_address_addition, :recipient_street, :recipient_housenumber, :recipient_postbox,
     :recipient_town, :recipient_zip_code, :recipient_country, :payment_information,
-    :payment_purpose, :hide_total, :shipping_method, :pp_post,
+    :payment_purpose, :hide_total, :shipping_method, :pp_post, :prices_include_vat,
     invoice_items_attributes: [
       :id,
       :name,
       :description,
       :unit_cost,
+      :unit_cost_gross,
       :vat_rate,
       :count,
       :cost_center,
@@ -120,11 +121,15 @@ class InvoicesController < CrudController # rubocop:disable Metrics/ClassLength
     @payment_valid = payment_attrs ? @payment.valid? : true
   end
 
-  def permitted_params
-    super.merge(creator_id: current_user.id).tap do |permitted|
-      convert_unit_costs_to_net(permitted[:invoice_items_attributes])
-    end
+  def build_entry
+    super.tap { |invoice| invoice.prices_include_vat = default_prices_include_vat }
   end
+
+  def permitted_params
+    super.merge(creator_id: current_user.id)
+  end
+
+  def prices_include_vat? = entry.prices_include_vat?
 
   def recipient_type_param = model_params.try(:[], :recipient_type).presence
 

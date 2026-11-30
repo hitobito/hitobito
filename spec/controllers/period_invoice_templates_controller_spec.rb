@@ -176,26 +176,46 @@ describe PeriodInvoiceTemplatesController do
 
       before { Group.root.invoice_config.update_columns(prices_include_vat: true) }
 
-      it "GET#edit shows unit cost including vat" do
+      before do
         period_invoice_template.items.first.update!(vat_rate: 8.1,
           dynamic_cost_parameters: {unit_cost: "10", role_types: [Group::BottomLayer::LocalGuide.name]})
+      end
+
+      it "GET#edit shows net unit cost of template created without prices including vat" do
+        get :edit, params: {group_id: Group.root.id, id: period_invoice_template.id}
+
+        expect(dom).to have_css "input[name$='[dynamic_cost_parameters][unit_cost]'][value='10.00']"
+        expect(dom).not_to have_css "input[name$='[dynamic_cost_parameters][unit_cost_gross]']"
+      end
+
+      it "GET#edit shows gross unit cost of template with prices including vat" do
+        period_invoice_template.update_columns(prices_include_vat: true)
 
         get :edit, params: {group_id: Group.root.id, id: period_invoice_template.id}
 
-        expect(dom).to have_css "input[name$='[dynamic_cost_parameters][unit_cost]'][value='10.81']"
+        expect(dom).to have_css "input[name$='[dynamic_cost_parameters][unit_cost_gross]'][value='10.81']"
         expect(dom).to have_css "input[placeholder='Preis inkl. MWSt.*']"
       end
 
-      it "PUT#update stores unit cost without vat" do
+      it "GET#new with source_id takes the current vat mode of the layer" do
+        get :new, params: {group_id: Group.root.id, source_id: period_invoice_template.id}
+
+        expect(assigns(:period_invoice_template).prices_include_vat).to eq true
+        expect(dom).to have_css "input[name$='[dynamic_cost_parameters][unit_cost_gross]'][value='10.81']"
+      end
+
+      it "PUT#update stores gross unit cost and derives net unit cost" do
+        period_invoice_template.update_columns(prices_include_vat: true)
         item = period_invoice_template.items.first
 
         put :update, params: {group_id: Group.root.id, id: period_invoice_template.id,
-                              period_invoice_template: {items_attributes: {"0" => {
+                              period_invoice_template: {prices_include_vat: "true", items_attributes: {"0" => {
                                 id: item.id, vat_rate: "8.1",
-                                dynamic_cost_parameters: {unit_cost: "10.81", role_types: item.role_types}
+                                dynamic_cost_parameters: {unit_cost_gross: "10.81", role_types: item.role_types}
                               }}}}
 
         expect(item.reload.unit_cost).to eq 10.0
+        expect(item.unit_cost_gross).to eq BigDecimal("10.81")
       end
     end
   end

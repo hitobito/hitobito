@@ -17,12 +17,14 @@ class MailingLists::MessagesController < CrudController
     :pp_post, :shipping_method, :date_location_text,
     invoice_attributes: [
       :issued_at,
+      :prices_include_vat,
       invoice_items_attributes: [
         :name,
         :description,
         :cost_center,
         :account,
         :unit_cost,
+        :unit_cost_gross,
         :vat_rate,
         :count,
         :type,
@@ -88,10 +90,15 @@ class MailingLists::MessagesController < CrudController
     message = Message.find_message_type!(type).new
     message.mailing_list = parent
     message.sender = current_user
+    if message.is_a?(Message::LetterWithInvoice)
+      message.invoice_attributes = {"prices_include_vat" => default_prices_include_vat}
+    end
     message
   end
 
   def group = parent.group
+
+  def prices_include_vat? = entry.invoice.prices_include_vat?
 
   def preview?
     true?(params[:preview])
@@ -110,7 +117,6 @@ class MailingLists::MessagesController < CrudController
           index, :dynamic_cost_parameters)
         attrs[:dynamic_cost_parameters] = parameters&.to_unsafe_hash || {}
       end
-      convert_unit_costs_to_net(permitted.dig(:invoice_attributes, :invoice_items_attributes))
     end
   end
 

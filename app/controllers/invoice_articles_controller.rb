@@ -11,24 +11,25 @@ class InvoiceArticlesController < SimpleCrudController
   self.nesting = Group
 
   self.permitted_attrs =
-    [:number, :name, :description, :category, :unit_cost, :vat_rate, :cost_center, :account]
+    [:number, :name, :description, :category, :unit_cost, :unit_cost_gross, :vat_rate,
+      :cost_center, :account]
 
   self.sort_mappings = {
     name: "invoice_article_translations.name",
     description: "invoice_article_translations.description"
   }
 
+  # Provides both unit costs, so the invoice form can take the one matching its VAT mode
   def show
-    render json: entry.as_json.merge("unit_cost" => helpers.displayed_unit_cost(entry))
+    render json: entry.as_json.merge("unit_cost_gross" => helpers.unit_cost_gross_value(entry))
   end
 
   private
 
   def group = parent
 
-  def permitted_params
-    super.tap { |permitted| convert_unit_cost_to_net(permitted) }
-  end
+  # Articles do not belong to an invoice, so their form follows the setting of the layer
+  def prices_include_vat? = default_prices_include_vat
 
   def authorize_class
     authorize!(:index_issued_invoices, parent)

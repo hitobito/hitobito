@@ -10,14 +10,14 @@ class PeriodInvoiceTemplatesController < CrudController
 
   helper_method :group, :placeholder
 
-  self.permitted_attrs = [:name, :start_on, :end_on,
+  self.permitted_attrs = [:name, :start_on, :end_on, :prices_include_vat,
     {
       recipient_source_attributes: [:type, :group_type]
     },
     {
       items_attributes: [
         :id, :type, :name, :cost_center, :account, :vat_rate, :_destroy,
-        dynamic_cost_parameters: [:unit_cost] +
+        dynamic_cost_parameters: [:unit_cost, :unit_cost_gross] +
           Settings.groups.period_invoice_templates.item_classes.to_h.values.flatten
       ]
     }]
@@ -44,18 +44,18 @@ class PeriodInvoiceTemplatesController < CrudController
 
   private
 
+  # Duplicates are templates for a new period, so they also take the current VAT mode of the
+  # layer. Unit costs entered in the other mode are converted when the form is rendered.
   def build_entry
-    return super unless params[:source_id]
-    group.period_invoice_templates.find(params[:source_id]).duplicate
+    template = if params[:source_id]
+      group.period_invoice_templates.find(params[:source_id]).duplicate
+    else
+      super
+    end
+    template.tap { |t| t.prices_include_vat = default_prices_include_vat }
   end
 
-  def permitted_params
-    super.tap do |permitted|
-      permitted[:items_attributes]&.each_value do |attrs|
-        convert_unit_cost_to_net(attrs[:dynamic_cost_parameters], attrs[:vat_rate])
-      end
-    end
-  end
+  def prices_include_vat? = entry.prices_include_vat?
 
   def placeholder(attr, suffix: nil)
     PeriodInvoiceTemplate::Item.human_attribute_name(attr) + suffix.to_s

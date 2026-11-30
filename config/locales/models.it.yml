@@ -1430,6 +1430,7 @@ it:
           reminded: Sollecitato
           cancelled: Cancellato
         recipient: Destinatario
+        recipient_id: Empfängernummer
         recipient_email: Email del destinatario
         recipient_company_name: Nome della ditta
         recipient_name: Nome

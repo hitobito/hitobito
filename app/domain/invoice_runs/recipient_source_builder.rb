@@ -65,7 +65,7 @@ module InvoiceRuns
     def recipient_ids
       return [] unless params[:ids]
 
-      params[:ids].split(",").map(&:to_i)
+      Array(params[:ids]).join(",").scan(/\d+/).map(&:to_i)
     end
 
     def filter_params

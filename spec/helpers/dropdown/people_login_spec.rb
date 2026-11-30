@@ -34,17 +34,20 @@ describe Dropdown::PeopleLogin do
   context "on own profile" do
     let(:person) { current_user }
 
-    it "offers setup without disable if totp is not registered" do
+    it "offers setup without confirmation and without disable if totp is not registered" do
       expect(html).to have_link "Zwei-Faktor-Authentifizierung einrichten",
         href: totp_reset_group_person_path(parent, person)
+      expect(html).not_to have_css "a[data-confirm]"
       expect(html).not_to have_link "Zwei-Faktor-Authentifizierung deaktivieren"
     end
 
-    it "offers setup and disable if totp is registered" do
+    it "offers setup with confirmation and disable if totp is registered" do
       register_totp(person)
 
       expect(html).to have_link "Zwei-Faktor-Authentifizierung einrichten",
         href: totp_reset_group_person_path(parent, person)
+      expect(html.find_link("Zwei-Faktor-Authentifizierung einrichten")["data-confirm"])
+        .to start_with("Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt")
       expect(html).to have_link "Zwei-Faktor-Authentifizierung deaktivieren",
         href: totp_disable_group_person_path(parent, person)
     end

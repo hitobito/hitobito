@@ -57,8 +57,13 @@ module Dropdown
     def setup_totp
       if @user == template.current_user && template.can?(:totp_reset, @user)
         add_item(translate(".setup_totp"),
-          template.totp_reset_group_person_path(template.parent, @user), method: :post)
+          template.totp_reset_group_person_path(template.parent, @user), method: :post,
+          data: {confirm: setup_totp_confirmation})
       end
+    end
+
+    def setup_totp_confirmation
+      translate(".setup_totp_confirmation") if @user.two_factor_authentication_registered?
     end
 
     def disable_totp

@@ -254,6 +254,7 @@ de:
     button: "Login"
     send_login: Login schicken
     setup_totp: Zwei-Faktor-Authentifizierung einrichten
+    setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
     disable_totp: Zwei-Faktor-Authentifizierung deaktivieren
     unblock_person: Login entsperren
 

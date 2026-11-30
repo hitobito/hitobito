@@ -22,13 +22,11 @@ class Authenticatable::TwoFactors::Totp < Authenticatable::TwoFactor
   end
 
   def registered?
-    person&.two_factor_authentication_registered?
+    person&.two_factor_authentication_registered? && session[:pending_totp_secret].blank?
   end
 
   def secret
-    person.two_factor_authentication_registered? ?
-      person.two_fa_secret :
-      session[:pending_totp_secret]
+    registered? ? person.two_fa_secret : session[:pending_totp_secret]
   end
 
   private

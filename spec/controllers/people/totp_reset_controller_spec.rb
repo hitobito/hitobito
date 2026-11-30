@@ -23,14 +23,14 @@ describe People::TotpResetController do
       end
     end
 
-    it "resets own totp and redirects to setup" do
-      post :create, params: {group_id: top_group.id, id: top_leader.id}
-
-      top_leader.reload
+    it "keeps own totp until the new one is verified and redirects to setup" do
+      expect do
+        post :create, params: {group_id: top_group.id, id: top_leader.id}
+      end.not_to change { top_leader.reload.two_fa_secret }
 
       expect(response).to redirect_to(new_users_second_factor_path(second_factor: "totp"))
-      expect(top_leader.two_factor_authentication).to eq("totp")
-      expect(top_leader.two_fa_secret).to eq("")
+      expect(session[:pending_totp_secret]).to be_present
+      expect(session[:after_2fa_path]).to eq(group_person_path(top_group, top_leader))
     end
 
     it "does not reset totp of other person" do

@@ -205,6 +205,26 @@ describe SecondFactorAuthenticationController do
           expect(bottom_member.two_factor_authentication_registered?).to be(false)
           expect(flash[:alert]).to include("One-Time Code inkorrekt")
         end
+
+        context "with registered totp" do
+          let(:old_secret) { People::OneTimePassword.generate_secret }
+
+          before do
+            bottom_member.update!(two_factor_authentication: :totp, two_fa_secret: old_secret)
+          end
+
+          it "replaces it with the pending secret when the code is correct" do
+            post :create, params: {second_factor_code: totp_authenticator.now}
+
+            expect(bottom_member.reload.two_fa_secret).to eq(@secret)
+          end
+
+          it "keeps it when the code is incorrect" do
+            post :create, params: {second_factor_code: totp_authenticator.now.to_i - 1}
+
+            expect(bottom_member.reload.two_fa_secret).to eq(old_secret)
+          end
+        end
       end
     end
   end

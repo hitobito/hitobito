@@ -9,7 +9,8 @@
 class People::TotpResetController < ApplicationController
   def create
     authorize!(:totp_reset, person)
-    authenticator.reset!
+    authenticator.prepare_registration!
+    session[:after_2fa_path] = group_person_path(params[:group_id], person)
     redirect_to new_users_second_factor_path(second_factor: "totp")
   end
 

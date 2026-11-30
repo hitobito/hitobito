@@ -114,7 +114,10 @@ describe InvoiceArticlesController do
     let(:article) { invoice_articles(:beitrag) }
     let(:dom) { Capybara::Node::Simple.new(response.body) }
 
-    before { group.invoice_config.update_columns(prices_include_vat: true) }
+    before do
+      allow(Settings.invoices.prices_include_vat).to receive(:enabled).and_return(true)
+      group.invoice_config.update_columns(prices_include_vat: true)
+    end
 
     it "GET#show renders unit cost including vat as json" do
       get :show, params: {group_id: group.id, id: article.id}, format: :json
@@ -140,6 +143,29 @@ describe InvoiceArticlesController do
                               invoice_article: {unit_cost: "21.62", vat_rate: "8.1"}}
 
       expect(article.reload.unit_cost).to eq 20.0
+    end
+  end
+
+  context "with prices including vat but disabled feature" do
+    render_views
+
+    let(:article) { invoice_articles(:beitrag) }
+    let(:dom) { Capybara::Node::Simple.new(response.body) }
+
+    before { group.invoice_config.update_columns(prices_include_vat: true) }
+
+    it "GET#index shows unit cost without vat" do
+      get :index, params: {group_id: group.id}
+
+      expect(dom).not_to have_css "th", text: "Preis inkl. MWSt."
+      expect(dom).to have_css "td", text: "CHF 10.00"
+    end
+
+    it "PATCH#update stores unit cost as entered" do
+      patch :update, params: {group_id: group.id, id: article.id,
+                              invoice_article: {unit_cost: "21.62", vat_rate: "8.1"}}
+
+      expect(article.reload.unit_cost).to eq BigDecimal("21.62")
     end
   end
 end

@@ -15,7 +15,8 @@ module VatInclusivePrices
   private
 
   def prices_include_vat?
-    group.layer_group.invoice_config.prices_include_vat?
+    FeatureGate.enabled?("invoices.prices_include_vat") &&
+      group.layer_group.invoice_config.prices_include_vat?
   end
 
   def convert_unit_costs_to_net(items_attributes)

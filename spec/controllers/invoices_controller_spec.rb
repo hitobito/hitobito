@@ -598,7 +598,10 @@ describe InvoicesController do
 
     let(:dom) { Capybara::Node::Simple.new(response.body) }
 
-    before { group.invoice_config.update_columns(prices_include_vat: true) }
+    before do
+      allow(Settings.invoices.prices_include_vat).to receive(:enabled).and_return(true)
+      group.invoice_config.update_columns(prices_include_vat: true)
+    end
 
     it "GET#edit shows unit cost of invoice items including vat" do
       get :edit, params: {group_id: group.id, id: invoice.id}

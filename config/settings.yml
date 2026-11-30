@@ -299,6 +299,10 @@ invoices:
     # except for oneself, managed people and groups in the user's finance layers.
     # When disabled, the pre-#4277 behavior is used and all invoices are shown.
     enabled: true
+  prices_include_vat:
+    # When enabled, layers can choose in their invoice config to enter the prices of invoice
+    # items, invoice articles and period invoice templates including VAT (hitobito_florist#22).
+    enabled: false
   ebics:
     legacy_ebics_25:
       # When enabled, a legacy EBICS 2.5 payment provider config is kept alongside

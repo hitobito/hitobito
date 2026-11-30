@@ -174,7 +174,10 @@ describe PeriodInvoiceTemplatesController do
 
       let(:dom) { Capybara::Node::Simple.new(response.body) }
 
-      before { Group.root.invoice_config.update_columns(prices_include_vat: true) }
+      before do
+        allow(Settings.invoices.prices_include_vat).to receive(:enabled).and_return(true)
+        Group.root.invoice_config.update_columns(prices_include_vat: true)
+      end
 
       it "GET#edit shows unit cost including vat" do
         period_invoice_template.items.first.update!(vat_rate: 8.1,

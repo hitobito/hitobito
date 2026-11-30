@@ -49,7 +49,10 @@ describe Invoices::RecalculateController do
   context "with prices including vat" do
     let(:user) { people(:bottom_member) }
 
-    before { group.invoice_config.update_columns(prices_include_vat: true) }
+    before do
+      allow(Settings.invoices.prices_include_vat).to receive(:enabled).and_return(true)
+      group.invoice_config.update_columns(prices_include_vat: true)
+    end
 
     it "calculates totals from unit cost including vat" do
       get :new, xhr: true, params: {group_id: group.id, invoice: {invoice_items_attributes: {

@@ -541,6 +541,7 @@ describe InvoiceRunsController do
     end
 
     it "POST#create stores unit cost of invoice items without vat" do
+      allow(Settings.invoices.prices_include_vat).to receive(:enabled).and_return(true)
       group.invoice_config.update_columns(prices_include_vat: true)
       attrs = invoice_attrs.deep_merge(invoice_items_attributes: {"1" => {unit_cost: "10.81", vat_rate: "8.1"}})
 

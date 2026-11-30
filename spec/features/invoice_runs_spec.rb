@@ -223,6 +223,7 @@ describe InvoiceRunsController, js: true do
   end
 
   it "creates invoice run with prices including vat" do
+    allow(Settings.invoices.prices_include_vat).to receive(:enabled).and_return(true)
     group.invoice_config.update_columns(prices_include_vat: true)
     InvoiceArticle.create!(group: group, number: "MEM-001", name: "Adult Membership",
       unit_cost: 75.00, vat_rate: 7.7)

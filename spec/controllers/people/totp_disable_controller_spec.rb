@@ -33,7 +33,7 @@ describe People::TotpDisableController do
     end
 
     it "disables totp of bottom_member when enforced" do
-      allow_any_instance_of(bottom_member.roles.first.class)
+      allow(Group::BottomLayer::Member)
         .to receive(:two_factor_authentication_enforced)
         .and_return(true)
 
@@ -43,7 +43,7 @@ describe People::TotpDisableController do
     end
 
     it "does not disable own totp when enforced" do
-      allow_any_instance_of(Group::TopGroup::Leader)
+      allow(Group::TopGroup::Leader)
         .to receive(:two_factor_authentication_enforced)
         .and_return(true)
 

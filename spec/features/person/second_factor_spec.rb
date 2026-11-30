@@ -21,7 +21,8 @@ describe "second factor" do
 
   it "sets up second factor" do
     click_on "Login"
-    expect(page).to have_link("Zwei-Faktor-Authentifizierung", count: 2)
+    expect(page).to have_link "Zwei-Faktor-Authentifizierung einrichten"
+    expect(page).to have_link "Zwei-Faktor-Authentifizierung deaktivieren"
     click_on "Zwei-Faktor-Authentifizierung einrichten"
     expect(page).to have_content "Bitte scanne den QR-Code"
     expect(page).to have_css(".qr-code img")

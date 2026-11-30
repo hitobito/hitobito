@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2018, Schweizer Blasmusikverband. This file is part of
+#  Copyright (c) 2012-2026, Schweizer Blasmusikverband. This file is part of
 #  hitobito_sbv and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sbv.
@@ -15,9 +15,11 @@ module PeopleFilterHelper
   def people_filter_attribute_controls(filter)
     return unless filter
 
-    filter.args.each_with_index.map do |(_k, attr), i|
-      people_filter_attribute_control(attr, i)
-    end.join.html_safe
+    filter.args.values
+      .select { |attr| Person.filter_attrs.key?(attr[:key].to_s.to_sym) }
+      .each_with_index.map do |attr, i|
+        people_filter_attribute_control(attr, i)
+      end.join.html_safe
   end
 
   def people_filter_attribute_value(key, value)

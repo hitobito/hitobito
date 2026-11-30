@@ -24,3 +24,14 @@ Unterstützt der assozierte Event Applications, wird für jede Participation ein
 Anmeldungen an einen Anlass müssen dadurch erst durch die Anlassverwaltung bestätigt werden.
 
 Bei Events welche keine Event::Application unterstützen, ist auch kein Application record auf der Participation vorhanden.
+
+## Anmeldung
+
+Die Geschäftslogik einer Anmeldung liegt in Domänenklassen, damit alle Wege der Anmeldung dieselben Regeln verwenden:
+
+| Klasse | Aufgabe |
+| ------ | ------- |
+| `Event::Registration::SignUp` | Baut die Teilnahme mit Teilnehmerrolle, bestimmt ob sie direkt aktiv ist, vergibt bei automatischer Zuteilung einen Platz und stellt Bestätigung und Benachrichtigung in die Warteschlange |
+| `Event::ParticipantAssigner` | Entscheidet, ob eine neue Teilnahme bei automatischer Zuteilung direkt einen Platz erhält, und vergibt ihn samt Bestätigung |
+
+Ob Bestätigung und Benachrichtigung verschickt werden, entscheidet der Aufrufer, da die Bedingungen dafür vom Weg der Anmeldung abhängen (z. B. "Mail senden", Anmeldung für andere). Ebenso bleiben das Speichern der Teilnahme und die Transaktion darum beim Aufrufer.

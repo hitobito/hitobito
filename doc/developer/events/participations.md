@@ -31,6 +31,7 @@ Die Geschäftslogik einer Anmeldung liegt in Domänenklassen, damit alle Wege de
 
 | Klasse | Aufgabe |
 | ------ | ------- |
+| `Event::ContactRequirements` | Prüft die Pflichtangaben eines Anlasses an der Person selbst |
 | `Event::Registration::PersonCreator` | Erstellt die Person einer externen Anmeldung samt Zustimmung zur Datenschutzerklärung, nachdem der Aufrufer ihre Kontaktangaben geprüft hat |
 | `Event::Registration::SignUp` | Baut die Teilnahme mit Teilnehmerrolle, bestimmt ob sie direkt aktiv ist, vergibt bei automatischer Zuteilung einen Platz und stellt Bestätigung und Benachrichtigung in die Warteschlange |
 | `Event::ParticipantAssigner` | Entscheidet, ob eine neue Teilnahme bei automatischer Zuteilung direkt einen Platz erhält, und vergibt ihn samt Bestätigung |
@@ -49,3 +50,15 @@ end
 ```
 
 `creator` gibt Zugriff auf `event`, `group` und `person`. Der Callback läuft, sobald die Person gespeichert ist, unabhängig davon, ob danach eine Teilnahme entsteht. Was von der Teilnahme abhängt, gehört nicht in diesen Callback.
+
+Regeln zu den Kontaktangaben, die für alle Wege der Anmeldung gelten sollen, gehören in `Event::ContactRequirements` statt in das Formularobjekt `Event::ParticipationContactData`. Nur so gelten sie für alle Wege der Anmeldung, nicht nur für das Formular:
+
+```ruby
+module MyWagon::Event::ContactRequirements
+  extend ActiveSupport::Concern
+
+  included do
+    validate :assert_emergency_contact_given
+  end
+end
+```

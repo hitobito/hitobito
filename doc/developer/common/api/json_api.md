@@ -37,6 +37,7 @@ Currently the following endpoints are provided:
 | GET    | /api/mailing_lists/                | List all accessible mailing lists                                                          |
 | GET    | /api/mailing_lists/:id             | Fetch a single mailing_list, replace :id with the list's primary key                       |
 | GET    | /api/groups/:id/self_registrations | Create a new person in a group that allows it, replace :id with the group's primary key    |
+| POST   | /api/events/:id/registrations      | Register a person for an event that allows it, replace :id with the event's primary key    |
 | GET    | /api/role_types/                   | List all role types of this hitobito instance. Accessible without authentication.          |
 | GET    | /api/group_types/                  | List all group types of this hitobito instance. Accessible without authentication.         |
 
@@ -130,6 +131,9 @@ Personal OAuth access tokens have the same permissions as the corresponding user
 to implement an application where users log in using Hitobito as an OAuth authentication provider.
 
 To use the API, the provided access token is required to have the `api` scope, see [OAuth](/doc/developer/people/oauth.md) for more information.
+
+Registering people for events (`POST /api/events/:id/registrations`) is only possible with service
+tokens, as no permission of a person grants it.
 
 #### Active user session
 
@@ -391,6 +395,60 @@ Response **201 Created**
 }
 ```
 
+#### POST event registrations - register a person for an event
+
+Pre-requisites:
+- The event must allow external applications and its application period must be open (see `filter[application_open]` on events)
+- The service token needs register_event_participations and write permissions, and the event must belong to a group within the token's permission range. OAuth access tokens can't be used
+- Existing people are matched by email, new people are created
+- The event's `required_contact_attrs` must be given, attributes outside its `contact_attrs` are ignored
+- `phone_numbers` takes a single mobile number as `[{"number": "079 123 45 67"}]`
+- `answers` refer to the event's `questions`. Choices are given by their position starting at 0, as an array for questions with multiple choices
+- `privacy_policy_accepted` is required if the event lists `privacy_policies`
+
+Request
+
+```curl
+curl -X 'POST' \
+  'http://hitobito.example.com/api/events/42/registrations' \
+  -H 'X-TOKEN: u-j3QQoPoSg8pwwgqe3W9CMVPVPFCFykFK2A2VCSq1BzznDuUA' \
+  -H 'Content-Type: application/vnd.api+json' \
+  -d '{
+  "data": {
+    "type": "event_registrations",
+    "attributes": {
+      "first_name": "Tom",
+      "last_name": "Tester",
+      "email": "test@email.com",
+      "phone_numbers": [{"number": "079 123 45 67"}],
+      "privacy_policy_accepted": true,
+      "answers": [
+        {"question_id": 7, "answer": "Vegetarian"},
+        {"question_id": 8, "answer": 1},
+        {"question_id": 9, "answer": [0, 2]}
+      ]
+    }
+  }
+}'
+```
+
+Response **201 Created**
+
+The response contains only the `registration_status`: `participant`, `waiting_list` or `pending` (awaiting approval). For an existing registration, it is the status a new one would get, so the response does not reveal whether the person was registered before.
+
+```json
+{
+  "data": {
+    "id": "4b1f0c52-8a2e-4d3b-9f61-0c7e5a3d2b19",
+    "type": "event_registrations",
+    "attributes": {
+      "registration_status": "pending"
+    }
+  },
+  "meta": {}
+}
+```
+
 ### ServiceToken Permission
 
 The following table shows required Service Token permissions per endpoint.
@@ -407,6 +465,7 @@ The following table shows required Service Token permissions per endpoint.
 | /event_kind_categories          | events                             |
 | /mailing_lists                  | mailing_lists                      |
 | /groups/{id}/self_registrations | register_people + write permission |
+| /events/{id}/registrations      | register_event_participations + write permission |
 
 ### Hitobito Developer
 

@@ -4,6 +4,7 @@
 
 - JSON:API: Anlässe liefern neu `external_application_possible`, `places_available` und `waiting_list_available`, damit Anmeldeformulare vorab anzeigen können, ob eine externe Anmeldung möglich oder der Anlass ausgebucht ist (#4700)
 - JSON:API: Anlässe liefern über `extra_fields[events]=privacy_policies` die Datenschutzerklärungen, welche bei einer Anmeldung akzeptiert werden müssen (#4700)
+- JSON:API: Über `POST /api/events/:id/registrations` können Personen für Anlässe mit externer Anmeldung angemeldet werden, inklusive Antworten auf die Anmeldefragen. Bestehende Personen werden über die E-Mail-Adresse gefunden; Wagons können festlegen, welche ihrer Angaben dabei überschrieben werden. Dazu braucht der Service-Token den neuen Scope "Personen an Anlässen anmelden" (#4701)
 - JSON:API: Anlässe enthalten neu die Attribute `contact_attrs` (die verlangten Kontaktangaben) und `required_contact_attrs` (die davon zwingenden, inklusive der immer verlangten) (#4700)
 - JSON:API: Anlässe können mit `filter[application_open]` auf jene eingeschränkt werden, die externe Anmeldungen erlauben und deren Anmeldefrist heute läuft; neues Attribut `external_applications` (#4699)
 - JSON:API: Die Anmeldefragen eines Anlasses können über `include=questions` mitgeladen werden, mit Fragetext und Auswahlmöglichkeiten in der angefragten Sprache (#4699)

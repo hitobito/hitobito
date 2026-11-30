@@ -1237,6 +1237,7 @@ it:
     general_fields:
       payment: "Versamento per"
       payment_information_help: "Viene indicato su ogni fattura, può essere modificato in ogni fattura"
+      prices_include_vat_caption: "Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfassen"
       deprecated_payee_help: "Vecchio beneficiario prima del passaggio al nuovo formato di fattura QR"
       address_help: "Compare sulla lettera come indirizzo del mittente"
       payee_help: "Compare sulla polizza di versamento"

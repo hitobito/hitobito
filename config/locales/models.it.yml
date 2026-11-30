@@ -1482,12 +1482,14 @@ it:
         description: Descrizione
         category: Categoria
         unit_cost: Prezzo
+        unit_cost_incl_vat: Preis inkl. MWSt.
         vat_rate: IVA
         cost_center: Centro di costo
         account: Conto
 
       invoice_config:
         currency: Valuta
+        prices_include_vat: Preise inkl. MWSt.
         payment_information: Informazioni sul pagamento
         address: Indirizzo del mittente
         account_number: Numero di conto
@@ -1529,6 +1531,7 @@ it:
         description: Descrizione
         vat_rate: IVA
         unit_cost: Prezzo
+        unit_cost_incl_vat: Preis inkl. MWSt.
         count: Numero
         cost: Importo
         cost_center: Centro di costo
@@ -1633,6 +1636,7 @@ it:
       period_invoice_template/item:
         name: Nome
         unit_cost: Prezzo
+        unit_cost_incl_vat: Preis inkl. MWSt.
         cost_center: Centro di costo
         account: Conto
         vat_rate: IVA

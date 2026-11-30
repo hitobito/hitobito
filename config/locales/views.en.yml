@@ -1224,6 +1224,7 @@ en:
     general_fields:
       payment: "Einzahlung für"
       payment_information_help: "Listed in each invoice, can be adjusted per invoice"
+      prices_include_vat_caption: "Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfassen"
       deprecated_payee_help: "Alter Zahlungsempfänger vor Umstellung auf neues QR-Rechnungsformat"
       address_help: "Sender address on letter"
       payee_help: "for the payment slip"

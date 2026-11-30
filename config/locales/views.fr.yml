@@ -1239,6 +1239,7 @@ fr:
     general_fields:
       payment: "Paiement à"
       payment_information_help: "Apparaît sur chaque facture, mais peut être adapté pour une facture"
+      prices_include_vat_caption: "Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfassen"
       deprecated_payee_help: "Ancien bénéficiaire avant le passage au nouveau format de facture QR"
       address_help: "Adresse de l'expéditeur qui apparaît sur la lettre"
       payee_help: "apparaît sur le bulletin de versement"

@@ -1887,25 +1887,35 @@ describe PersonAbility do
   end
 
   context :totp_reset do
-    let(:role) { Fabricate(Group::TopGroup::Leader.name.to_sym, group: groups(:top_group)) }
+    context "on herself" do
+      let(:role) { roles(:bottom_member) }
 
-    it "can reset herself" do
-      is_expected.to be_able_to(:totp_reset, person)
+      it "can reset herself" do
+        is_expected.to be_able_to(:totp_reset, person)
+      end
+
+      it "can reset herself when enforced" do
+        allow(person).to receive(:two_factor_authentication_enforced?).and_return(true)
+        is_expected.to be_able_to(:totp_reset, person)
+      end
     end
 
-    it "can reset herself when enforced" do
-      allow(person).to receive(:two_factor_authentication_enforced?).and_return(true)
-      is_expected.to be_able_to(:totp_reset, person)
+    context "with write permission on other person" do
+      let(:role) { Fabricate(Group::BottomLayer::Leader.name.to_sym, group: groups(:bottom_layer_one)) }
+
+      it "can not reset other person" do
+        is_expected.to_not be_able_to(:totp_reset, people(:bottom_member))
+      end
     end
 
-    it "can not reset other person" do
-      is_expected.to_not be_able_to(:totp_reset, people(:bottom_member))
-    end
+    context "as manager" do
+      let(:role) { roles(:bottom_member) }
 
-    it "can not reset managed person" do
-      managed = Fabricate(:person)
-      PeopleManager.create!(managed: managed, manager: person)
-      is_expected.to_not be_able_to(:totp_reset, managed)
+      it "can not reset managed person" do
+        managed = Fabricate(:person)
+        PeopleManager.create!(managed: managed, manager: person)
+        is_expected.to_not be_able_to(:totp_reset, managed)
+      end
     end
   end
 
@@ -1914,17 +1924,8 @@ describe PersonAbility do
       allow(person).to receive(:two_factor_authentication_enforced?).and_return(true)
     end
 
-    context "as admin" do
-      let(:role) { Fabricate(Group::TopGroup::Leader.name.to_sym, group: groups(:top_group)) }
-
-      it "can disable other person" do
-        is_expected.to be_able_to(:totp_disable, people(:bottom_member))
-      end
-
-      it "can disable other person when enforced" do
-        enforce_totp(people(:bottom_member))
-        is_expected.to be_able_to(:totp_disable, people(:bottom_member))
-      end
+    context "on herself" do
+      let(:role) { roles(:bottom_member) }
 
       it "can disable herself" do
         is_expected.to be_able_to(:totp_disable, person)
@@ -1936,10 +1937,14 @@ describe PersonAbility do
       end
     end
 
-    context "layer full" do
+    context "with layer_full" do
       let(:role) { Fabricate(Group::TopGroup::LocalGuide.name.to_sym, group: groups(:top_group)) }
       let(:other) do
         Fabricate(Group::TopGroup::Member.name.to_sym, group: groups(:top_group)).person
+      end
+
+      it "can disable other person in same layer" do
+        is_expected.to be_able_to(:totp_disable, other)
       end
 
       it "can disable other person in same layer when enforced" do
@@ -1957,15 +1962,45 @@ describe PersonAbility do
       end
     end
 
-    context "as non admin" do
-      let(:role) { Fabricate(Group::BottomLayer::Member.name.to_sym, group: groups(:bottom_layer_one)) }
+    context "with layer_and_below_full" do
+      let(:role) { Fabricate(Group::TopGroup::Leader.name.to_sym, group: groups(:top_group)) }
+      let(:other) do
+        Fabricate(Group::TopGroup::Member.name.to_sym, group: groups(:top_group)).person
+      end
+
+      before do
+        allow(Group::TopGroup::Leader).to receive(:permissions).and_return([:layer_and_below_full])
+      end
+
+      it "can disable other person in same layer when enforced" do
+        enforce_totp(other)
+        is_expected.to be_able_to(:totp_disable, other)
+      end
+
+      it "can disable other person in layer below when enforced" do
+        enforce_totp(people(:bottom_member))
+        is_expected.to be_able_to(:totp_disable, people(:bottom_member))
+      end
+
+      it "can not disable herself when enforced" do
+        enforce_totp(person)
+        is_expected.to_not be_able_to(:totp_disable, person)
+      end
+    end
+
+    context "with layer_and_below_full in other layer" do
+      let(:role) { Fabricate(Group::BottomLayer::Leader.name.to_sym, group: groups(:bottom_layer_two)) }
 
       it "can not disable other person" do
         is_expected.to_not be_able_to(:totp_disable, people(:bottom_member))
       end
+    end
 
-      it "can disable herself" do
-        is_expected.to be_able_to(:totp_disable, person)
+    context "without write permission on other person" do
+      let(:role) { Fabricate(Group::BottomLayer::Member.name.to_sym, group: groups(:bottom_layer_one)) }
+
+      it "can not disable other person" do
+        is_expected.to_not be_able_to(:totp_disable, people(:bottom_member))
       end
     end
 

@@ -1483,12 +1483,14 @@ fr:
         description: Description
         category: Catégorie
         unit_cost: Prix
+        unit_cost_incl_vat: Preis inkl. MWSt.
         vat_rate: TVA
         cost_center: Centre de coûts
         account: Compte
 
       invoice_config:
         currency: Devise
+        prices_include_vat: Preise inkl. MWSt.
         payment_information: Information sur le paiement
         address: Adresse de l'expéditeur
         account_number: Numéro de compte
@@ -1530,6 +1532,7 @@ fr:
         description: Description
         vat_rate: TVA
         unit_cost: Prix
+        unit_cost_incl_vat: Preis inkl. MWSt.
         count: Quantité
         cost: Montant
         cost_center: Poste
@@ -1634,6 +1637,7 @@ fr:
       period_invoice_template/item:
         name: Nom
         unit_cost: Prix
+        unit_cost_incl_vat: Preis inkl. MWSt.
         cost_center: Centre de coûts
         account: Compte
         vat_rate: TVA

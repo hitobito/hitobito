@@ -2,6 +2,7 @@
 
 ## unreleased
 
+- Die offenen Fortbildungstage einer Qualifikation zeigen an, wie viele Tage bis zum Ablauf resp. bis zum Ende der Reaktivierbarkeit noch zu absolvieren sind, statt per heute (hitobito_sac_cas#2730)
 - Der Rechnungsposten-Export enthält neu die Empfänger-ID sowie das Rechnungsdatum (hitobito_florist#20)
 - Die Datums-Spalten im Rechnungen- und Rechnungsposten-Export werden als Datum formatiert (hitobito_florist#20)
 - Die Zahlungsliste einer Ebene und deren Export sind nur noch mit Finanzberechtigung auf dieser Ebene zugänglich

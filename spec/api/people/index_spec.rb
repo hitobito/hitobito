@@ -35,6 +35,16 @@ RSpec.describe "people#index", type: :request do
       end
     end
 
+    describe "malformed param include" do
+      let(:params) { {include: "[layer_group]"} }
+
+      it "reports 400 instead of server error" do
+        make_request
+        expect(response.status).to eq(400), response.body
+        expect(response.body).to include("Unsupported include parameter")
+      end
+    end
+
     describe "unsupported param stats" do
       let(:params) { {stats: {total: "count,sum"}} }
 

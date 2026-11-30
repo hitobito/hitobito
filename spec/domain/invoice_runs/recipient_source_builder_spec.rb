@@ -84,5 +84,15 @@ describe InvoiceRuns::RecipientSourceBuilder do
         }
       )
     end
+
+    context "as array" do
+      let(:params) { ActionController::Parameters.new(ids: [top_leader.id.to_s, bottom_member.id.to_s]) }
+
+      it "builds people_filter with attribute filter_chain" do
+        expect(recipient_source_builder.recipient_source.filter_chain.to_params.dig(
+          "attributes", "0", "value"
+        )).to eq([top_leader.id, bottom_member.id])
+      end
+    end
   end
 end

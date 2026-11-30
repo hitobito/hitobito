@@ -74,7 +74,7 @@ describe Event::ParticipationContactDatasController, type: :controller do
 
     it "validates contact attributes and person attributes" do
       contact_data_params = {first_name: "Hans", last_name: "Gugger", email: "invalid",
-                             nickname: ""}
+                             nickname: "", street: ""}
 
       post :update,
         params: {group_id: group.id, event_id: course.id,

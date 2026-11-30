@@ -65,6 +65,14 @@ describe PeopleFilterHelper do
       expect(node).to have_field(class: "string_field",
         with: "hiking")
     end
+
+    it "skips attributes which are no longer filterable" do
+      attributes << [0, {key: "removed_attribute", constraint: "equal", value: "foo"}]
+      attributes << [1, {key: "gender", constraint: "equal", value: "m"}]
+
+      expect(node).to have_css(".filter_attribute_form", count: 1)
+      expect(node).to have_select selected: "Geschlecht", disabled: true
+    end
   end
 
   describe "#people_filter_attribute_control_template" do

@@ -203,7 +203,7 @@ describe SecondFactorAuthenticationController do
           expect(bottom_member.two_factor_authentication).to be_nil
           expect(bottom_member.encrypted_two_fa_secret).to be_nil
           expect(bottom_member.two_factor_authentication_registered?).to be(false)
-          expect(flash[:alert]).to include("One-Time Code inkorrekt")
+          expect(flash[:alert]).to include("Einmalcode ungültig")
         end
 
         context "with registered totp" do
@@ -232,7 +232,7 @@ describe SecondFactorAuthenticationController do
                                    second_factor_code: totp_authenticator.now.to_i - 1}
 
             expect(response).to redirect_to new_users_second_factor_path(second_factor: "totp")
-            expect(flash[:alert]).to include("One-Time Code inkorrekt")
+            expect(flash[:alert]).to include("Einmalcode ungültig")
           end
         end
       end

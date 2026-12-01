@@ -251,8 +251,8 @@ fr:
   dropdown/people_login:
     button: "Login"
     send_login: Envoyer login
-    activate_totp: Configurer la validation en deux étapes
-    reset_totp: Réinitialiser la validation en deux étapes
+    setup_totp: Zwei-Faktor-Authentifizierung einrichten
+    setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
     disable_totp: Désactiver la validation en deux étapes
     unblock_person: Débloquer le login
 
@@ -670,7 +670,7 @@ fr:
         registered: Validation en deux étapes activée correctement
         signed_in: Connexion réussie
 
-      failure: Code à usage unique incorrect
+      failure: Einmalcode ungültig
     new:
       title: Validation en deux étapes
       hint_registered_html: "Saisis le code affiché dans ton application Authenticator pour confirmer ton identité."
@@ -678,7 +678,7 @@ fr:
       copy_secret: "ici"
       hint_copy_secret_html: "Si tu veux copier directement la clé 2FA, tu peux cliquer sur %{link} pour la copier."
     form:
-      totp_code: Code à usage unique
+      totp_code: Einmalcode
       totp_code_placeholder: Saisir le code à 6 chiffres
       submit: Envoyer
   events:
@@ -2101,10 +2101,6 @@ fr:
       remove_tags: Enlever les tags
       add_tags: Rajouter des tags
       add_to_mailing_list: Ajouter à l'abonnement
-
-    totp_reset:
-      flashes:
-        success: Lors de ta prochaine connexion, tu seras invité à reconfigurer l'authentification à deux facteurs.
 
     totp_disable:
       flashes:

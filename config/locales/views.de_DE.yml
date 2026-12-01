@@ -250,8 +250,8 @@ de_DE:
   dropdown/people_login:
     button: "Login"
     send_login: Login schicken
-    activate_totp: Zwei-Faktor-Authentifizierung einrichten
-    reset_totp: Zwei-Faktor-Authentifizierung zurücksetzen
+    setup_totp: Zwei-Faktor-Authentifizierung einrichten
+    setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
     disable_totp: Zwei-Faktor-Authentifizierung deaktivieren
     unblock_person: Login entsperren
 
@@ -664,7 +664,7 @@ de_DE:
         registered: Zwei-Faktor-Authentifizierung erfolgreich aktiviert
         signed_in: Erfolgreich eingeloggt
 
-      failure: One-Time Code inkorrekt
+      failure: Einmalcode ungültig
     new:
       title: Zwei-Faktor-Authentifizierung
       hint_registered_html: "Bitte gib den angezeigten Code aus deiner Authenticator-App an, um deine Identität zu bestätigen."
@@ -672,7 +672,7 @@ de_DE:
       copy_secret: "hier"
       hint_copy_secret_html: "Wenn du den 2FA-Schlüssel direkt kopieren möchtest, kannst du %{link} klicken, um ihn zu kopieren."
     form:
-      totp_code: One-Time Code
+      totp_code: Einmalcode
       totp_code_placeholder: Bitte sechsstelligen Code eingeben...
       submit: Absenden
   events:
@@ -2050,10 +2050,6 @@ de_DE:
       remove_tags: Tags entfernen
       add_tags: Tags hinzufügen
       add_to_mailing_list: Zu Abo hinzufügen
-
-    totp_reset:
-      flashes:
-        success: Du wirst beim nächsten Login aufgefordert, Zwei-Faktor-Authentifizierung erneut einzurichten
 
     totp_disable:
       flashes:

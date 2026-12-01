@@ -43,7 +43,13 @@ class Person::AddRequest < ActiveRecord::Base
                "ON primary_groups.id = people.primary_group_id")
         .where("primary_groups.layer_group_id = ? OR people.id IN (?)",
           layer_group.id,
-          ::Group::DeletedPeople.deleted_for(layer_group, :add_requests).select(:id))
+          requested_people.with_last_non_restricted_role_in_layer(layer_group).select(:id))
+    end
+
+    private
+
+    def requested_people
+      Person.not_minimized.where(id: unscoped.select(:person_id))
     end
   end
 

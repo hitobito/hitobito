@@ -8,8 +8,8 @@
 
 class Group::DeletedPeople
   class << self
-    def deleted_for(layer_group, person_joins = nil, include_minimized: false)
-      subquery = new(person_joins)
+    def deleted_for(layer_group, include_minimized: false)
+      subquery = new
         .roles_of_deleted_people
         .joins(:group)
         .where(groups: {layer_group_id: Array(layer_group).map(&:id)})
@@ -22,10 +22,6 @@ class Group::DeletedPeople
       Group.where(id: new.roles_of_deleted_people.where(person_id: person.id).select(:group_id))
         .first
     end
-  end
-
-  def initialize(person_joins = nil)
-    @person_joins = person_joins
   end
 
   def roles_of_deleted_people
@@ -44,20 +40,9 @@ class Group::DeletedPeople
       .where(end_on: ...Date.current)
       .group("roles.person_id")
       .select("roles.person_id, MAX(end_on) AS max_end_on")
-      .then { with_person_joins(_1) }
   end
 
   def active_roles
-    Role.active.select(:person_id).distinct.then { with_person_joins(_1) }
-  end
-
-  # limiting the scope to only people that have entries on a given join table
-  # drastically improves performance
-  def with_person_joins(scope)
-    if @person_joins
-      scope.joins(person: @person_joins)
-    else
-      scope
-    end
+    Role.active.select(:person_id).distinct
   end
 end

@@ -32,6 +32,7 @@
 - Rechnungen ohne Einzahlungsschein enthalten im PDF keine Felder des alten Einzahlungsscheins mehr, und die Druckoptionen für den Einzahlungsschein entfallen (hitobito_pfadi_de#87)
 - Neue Telefonnummern und zusätzliche E-Mail-Adressen sind standardmässig nicht mehr öffentlich sichtbar (#4085)
 - Bevorzugte E-Mail-Kategorien einer Mailing-Liste werden über ein Mehrfachauswahlfeld statt Freitext gepflegt (#4482)
+- Anfragen für Personen mit ausschliesslich zukünftigen Rollen werden im Tab "Anfragen" der zuständigen Ebene angezeigt (#4709)
 
 ## Version 2.11
 

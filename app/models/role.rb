@@ -168,6 +168,12 @@ class Role < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
     with_inactive.where("roles.end_on >= :today OR roles.end_on IS NULL", today: Date.current)
   }
 
+  scope :last_non_restricted_first, -> {
+    with_inactive
+      .where.not(type: all_types.select(&:restricted?).map(&:sti_name))
+      .order(:person_id, end_on: :desc, id: :desc)
+  }
+
   ### CLASS METHODS
 
   class << self

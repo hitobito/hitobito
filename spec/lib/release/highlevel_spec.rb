@@ -6,7 +6,7 @@
 #  https://github.com/hitobito/hitobito.
 
 require "spec_helper"
-require Rails.root.join("lib/release/main").to_s
+require Rails.root.join("lib", "release", "main").to_s
 
 describe Release::Highlevel do
   subject(:releaser) { Release::Main.new([]) }
@@ -75,6 +75,48 @@ describe Release::Highlevel do
       releaser.send(:upload_translation_sources)
 
       expect(releaser).to have_received(:execute).with("tx push -s")
+    end
+
+    it "pulls translations" do
+      releaser.send(:update_translations)
+
+      expect(releaser).to have_received(:execute).with(/\Atx pull/)
+    end
+  end
+
+  context "in dry-run mode" do
+    before { releaser.dry_run = true }
+
+    it "lists pulling translations on the default translations branch" do
+      releaser.send(:update_translations)
+
+      expect(releaser).to have_received(:execute).with(/\Atx pull/)
+    end
+
+    context "on another branch" do
+      let(:branch) { "stable" }
+
+      it "does not list pushing translation sources" do
+        releaser.send(:upload_translation_sources)
+
+        expect(releaser).not_to have_received(:execute).with(/\Atx /)
+      end
+
+      it "does not list pulling translations" do
+        releaser.send(:update_translations)
+
+        expect(releaser).not_to have_received(:execute).with(/\Atx /)
+      end
+    end
+
+    context "without transifex configuration" do
+      before { FileUtils.rm(".tx/config") }
+
+      it "does not list pulling translations" do
+        releaser.send(:update_translations)
+
+        expect(releaser).not_to have_received(:execute).with(/\Atx /)
+      end
     end
   end
 end

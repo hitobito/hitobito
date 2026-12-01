@@ -63,15 +63,17 @@ module Release
     def translations_configured?
       execute_check "test -f .tx/config",
         success: "Transifex is configured",
-        failure: "Transifex seems not configured"
+        failure: "Transifex seems not configured",
+        also_on_dry_run: true
     end
 
     def on_translations_branch?
-      translations_branch = ENV.fetch("TRANSLATIONS_BRANCH", "master")
+      translations_branch = ENV.fetch("TRANSLATIONS_BRANCH", "master") # rubocop:disable Rails/EnvironmentVariableAccess -- not run inside rails
 
       execute_check "test \"$(git rev-parse --abbrev-ref HEAD)\" = \"#{translations_branch}\"",
         success: "Translations are synced on #{translations_branch}",
-        failure: "Translations are only synced on #{translations_branch}, skipping"
+        failure: "Translations are only synced on #{translations_branch}, skipping",
+        also_on_dry_run: true
     end
 
     def translations_changed?

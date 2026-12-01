@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2020-2023, Puzzle ITC. This file is part of
+#  Copyright (c) 2020-2026, Puzzle ITC. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -69,8 +69,8 @@ module Release
       execute cmd if confirm(question: question)
     end
 
-    def execute_check(cmd, success: "so it seems", failure: "not the case")
-      result = execute cmd, allow_failure: true
+    def execute_check(cmd, success: "so it seems", failure: "not the case", also_on_dry_run: false)
+      result = execute cmd, allow_failure: true, also_on_dry_run: also_on_dry_run
       message = result ? success : failure
 
       visual_prefix = " ->"
@@ -79,11 +79,11 @@ module Release
       result
     end
 
-    def execute(cmd, allow_failure: false)
+    def execute(cmd, allow_failure: false, also_on_dry_run: false)
       visual_prefix = "==>" unless command_list?
       puts [visual_prefix, cmd].compact.join(" ")
 
-      return true if dry_run?
+      return true if dry_run? && !also_on_dry_run
 
       system(cmd).tap do |result|
         visual_prefix = " ->"

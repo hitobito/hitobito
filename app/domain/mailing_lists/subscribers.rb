@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Grünliberale Partei Schweiz. This file is part of
+#  Copyright (c) 2024-2026, Grünliberale Partei Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -40,34 +40,57 @@ class MailingLists::Subscribers
 
   private
 
-  # rubocop:disable Layout/LineLength, Metrics/MethodLength, Metrics/AbcSize
+  # A person is subscribed if one of their active roles (or no role at all) satisfies the
+  # conditions. Tag conditions of group subscriptions covering a role's group also restrict
+  # event and person subscriptions.
   def unfiltered_people_as_configured(use_people_subscriptions:)
-    conditions = OrCondition.new
-    conditions.or("group_subscriptions.role_type = roles.type")
-    conditions.or("event_subscriptions.subscriber_id IS NOT NULL and event_participations.active = ?", true)
-    conditions.or("people.id = person_including_subscriptions.subscriber_id") if use_people_subscriptions
-
     people_scope
       .with(person_tag_ids: person_tag_ids)
       .with(group_subscriptions: group_subscriptions)
-      .with(event_subscriptions: event_subscriptions)
-      .with(person_including_subscriptions: person_including_subscriptions)
-      .with(person_excluding_subscriptions: person_excluding_subscriptions)
-      .left_joins(:taggings)
       .left_joins(roles: :group)
-      .left_joins(:event_participations)
-      .joins("LEFT OUTER JOIN group_subscriptions ON #{Group.below_or_at_condition("group_subscriptions.lft", "group_subscriptions.rgt")}")
-      .joins("LEFT OUTER JOIN event_subscriptions ON event_subscriptions.subscriber_id = event_participations.event_id ")
-      .joins("LEFT OUTER JOIN person_including_subscriptions ON people.id = person_including_subscriptions.subscriber_id")
-      .joins("LEFT OUTER JOIN person_excluding_subscriptions ON people.id = person_excluding_subscriptions.subscriber_id")
-      .joins("LEFT OUTER JOIN person_tag_ids ON people.id = person_tag_ids.person_id")
       .where(roles: {archived_at: [[nil], Time.zone.now..]})
+      .where(subscribed_role_condition(use_people_subscriptions))
+      .where.not(id: person_excluding_subscriptions.select(:subscriber_id))
+  end
+
+  def subscribed_role_condition(use_people_subscriptions)
+    otherwise_subscribed = [event_subscribed_person_ids]
+    otherwise_subscribed << included_person_ids if use_people_subscriptions
+    otherwise_subscribed = otherwise_subscribed.map { |ids| "people.id IN (#{ids.to_sql})" }
+
+    <<~SQL.squish
+      roles.id IN (#{covered_role_ids.where("group_subscriptions.role_type = roles.type").to_sql})
+      OR ((#{otherwise_subscribed.join(" OR ")})
+        AND (roles.id IS NULL
+          OR roles.id NOT IN (#{covered_role_ids(check_tags: false).to_sql})
+          OR roles.id IN (#{covered_role_ids.to_sql})))
+    SQL
+  end
+
+  # rubocop:disable Layout/LineLength
+  def covered_role_ids(check_tags: true)
+    roles = Role
+      .joins(:group)
+      .joins("INNER JOIN group_subscriptions ON groups.lft >= group_subscriptions.lft " \
+             "AND groups.rgt <= group_subscriptions.rgt")
+      .select(:id)
+    return roles unless check_tags
+
+    roles
+      .joins("LEFT OUTER JOIN person_tag_ids ON roles.person_id = person_tag_ids.person_id")
       .where("array_length(including_tag_ids, 1) IS NULL OR including_tag_ids && person_tag_ids")
       .where("array_length(excluding_tag_ids, 1) IS NULL OR array_length(person_tag_ids, 1) IS NULL OR NOT(excluding_tag_ids && person_tag_ids)")
-      .where(conditions.to_a)
-      .where(person_excluding_subscriptions: {subscriber_id: nil})
   end
-  # rubocop:enable Layout/LineLength,Metrics/MethodLength, Metrics/AbcSize
+  # rubocop:enable Layout/LineLength
+
+  def event_subscribed_person_ids
+    Event::Participation
+      .where(active: true, participant_type: Person.sti_name)
+      .where(event_id: event_subscriptions.select(:subscriber_id))
+      .select(:participant_id)
+  end
+
+  def included_person_ids = person_including_subscriptions.select(:subscriber_id)
 
   def group_subscriptions = Subscription.groups
     .with(including_tags: subscription_tags(excluded: false))

@@ -634,8 +634,7 @@ en:
       required_caption: 'This question must be answered during registration. '
       visibility_fields:
         caption: "Einsehbar für"
-      visibility_explanation:
-        Antworten sind für %{roles} immer einsehbar. Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
+      visibility_explanation: Antworten sind für %{roles} immer einsehbar. Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
 
   assignments:
     attachment: "Show attachment"
@@ -1255,7 +1254,7 @@ en:
         title: Delete billing run
         non_draft_info: 'The invoice run contains at least one invoice that does not have the status ‘Draft’ or ‘Cancelled’. Therefore, the invoice run cannot be deleted.'
         confirm_delete: Are you sure you want to delete this billing run?
-        message_info: 'Der Brief, mit dem dieser Rechnungslauf erstellt wurde, bleibt bestehen:'
+        message_info: "Der Brief, mit dem dieser Rechnungslauf erstellt wurde, bleibt bestehen:"
     form:
       invoice_articles:
         variable_donation:
@@ -1762,6 +1761,10 @@ en:
         training_days:
           one: "%{count} Training day"
           other: "%{count} Training days"
+      qualifications:
+        current_qualifications: Aktuelle Qualifikationen
+        expired_qualifications: Vergangene Qualifikationen
+
     family:
       fields:
         is_in_family_with: "Is part of the family of"

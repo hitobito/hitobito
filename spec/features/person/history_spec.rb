@@ -8,53 +8,140 @@
 require "spec_helper"
 
 describe :person_history, js: true do
-  let(:role) { roles(:top_leader) }
-  let(:person) { role.person }
+  context "admin" do
+    let(:role) { roles(:top_leader) }
+    let(:person) { role.person }
+    let(:group) { role.group }
 
-  before { sign_in(person) }
+    before { sign_in(person) }
 
-  context "termination links" do
-    it "is not visible for role with terminatable?=false" do
-      allow_any_instance_of(Role).to receive(:terminatable?).and_return(false)
+    context "termination links" do
+      it "is not visible for role with terminatable?=false" do
+        allow_any_instance_of(Role).to receive(:terminatable?).and_return(false)
 
-      visit history_group_person_path(group_id: role.group_id, id: person.id)
+        visit history_group_person_path(group_id: role.group_id, id: person.id)
 
-      expect(page).to have_no_link(nil,
-        href: new_group_role_termination_path(role.group_id, role.id))
+        expect(page).to have_no_link(nil,
+                                     href: new_group_role_termination_path(role.group_id, role.id))
+      end
+
+      it "is visible for role with terminatable?=true" do
+        allow_any_instance_of(Role).to receive(:terminatable?).and_return(true)
+
+        visit history_group_person_path(group_id: role.group_id, id: person.id)
+
+        expect(page).to have_link("Austritt",
+                                  href: new_group_role_termination_path(role.group_id, role.id))
+      end
     end
 
-    it "is visible for role with terminatable?=true" do
-      allow_any_instance_of(Role).to receive(:terminatable?).and_return(true)
+    context "sections" do
+      before do
+        Fabricate(Group::TopGroup::Member.name.to_sym, group: role.group, person: person,
+                  start_on: 3.years.ago, end_on: 2.years.ago)
+        visit history_group_person_path(group_id: role.group_id, id: person.id)
+      end
 
-      visit history_group_person_path(group_id: role.group_id, id: person.id)
+      it "toggles each section independently by clicking its title" do
+        active = find("section#roles")
+        inactive = find("section#inactive_roles")
+        expect(active).to have_css("button[aria-expanded='true']", text: "Rollen")
+        expect(active).to have_css("td", text: role.group.name)
 
-      expect(page).to have_link("Austritt",
-        href: new_group_role_termination_path(role.group_id, role.id))
+        active.click_button("Rollen")
+        expect(active).to have_css("button.collapsed[aria-expanded='false']", text: "Rollen")
+        expect(active).to have_css(".collapse:not(.show)", visible: :hidden)
+        expect(active).to have_no_css("td")
+        expect(inactive).to have_css("td")
+
+        active.click_button("Rollen")
+        expect(active).to have_css("button[aria-expanded='true']", text: "Rollen")
+        expect(active).to have_css("td", text: role.group.name)
+      end
+    end
+
+    context "roles" do
+      it "can edit a inactive role" do
+        inactive_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person, start_on: 3.years.ago, end_on: 2.years.ago)
+        visit history_group_person_path(group_id: group.id, id: person.id)
+        role_html = find("tr", id: "role_#{inactive_role.id}")
+
+        role_html.click_link(title: "Bearbeiten")
+
+        expect(page).to have_current_path(edit_group_role_path(group.id, inactive_role.id))
+      end
+
+      it "can edit a active role" do
+        visit history_group_person_path(group_id: group.id, id: person.id)
+        role_html = find("tr", id: "role_#{role.id}")
+
+        role_html.click_link(title: "Bearbeiten")
+
+        expect(page).to have_current_path(edit_group_role_path(group.id, role.id))
+      end
+
+      it "can edit a role from future" do
+        future_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person, start_on: 3.years.from_now)
+        visit history_group_person_path(group_id: group.id, id: person.id)
+        role_html = find("tr", id: "role_#{future_role.id}")
+
+        role_html.click_link(title: "Bearbeiten")
+
+        expect(page).to have_current_path(edit_group_role_path(group.id, future_role.id))
+      end
+
+      it "can end a active role" do
+        visit history_group_person_path(group_id: group.id, id: person.id)
+        role_html = find("tr", id: "role_#{role.id}")
+
+        role_html.click_link(title: "Beenden")
+
+        accept_confirm("Willst du diese Rolle wirklich beenden?") do
+          click_link "OK"
+        end
+
+        expect(page).to have_current_path(history_group_person_path(group_id: group.id, id: person.id))
+        expect(flash[:notice]).to include "wurde erfolgreich gelöscht."
+      end
+
+      it "can deleta a role from future" do
+        future_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person, start_on: 3.years.from_now)
+        visit history_group_person_path(group_id: group.id, id: person.id)
+        role_html = find("tr", id: "role_#{future_role.id}")
+
+        role_html.click_link(title: "Löschen")
+
+        accept_confirm("Wollen Sie diesen Eintrag wirklich löschen?") do
+          click_link "OK"
+        end
+
+        expect(page).to have_current_path(history_group_person_path(group_id: group.id, id: person.id))
+        expect(flash[:notice]).to include "wurde erfolgreich gelöscht."
+      end
     end
   end
+  context "user" do
+    let(:role) { roles(:bottom_member) }
+    let(:person) { role.person }
+    let(:group) { role.group }
 
-  context "sections" do
-    before do
-      Fabricate(Group::TopGroup::Member.name.to_sym, group: role.group, person: person,
-        start_on: 3.years.ago, end_on: 2.years.ago)
-      visit history_group_person_path(group_id: role.group_id, id: person.id)
-    end
+    before { sign_in(person) }
 
-    it "toggles each section independently by clicking its title" do
-      active = find("section#roles")
-      inactive = find("section#inactive_roles")
-      expect(active).to have_css("button[aria-expanded='true']", text: "Rollen")
-      expect(active).to have_css("td", text: role.group.name)
+    context "roles" do
 
-      active.click_button("Rollen")
-      expect(active).to have_css("button.collapsed[aria-expanded='false']", text: "Rollen")
-      expect(active).to have_css(".collapse:not(.show)", visible: :hidden)
-      expect(active).to have_no_css("td")
-      expect(inactive).to have_css("td")
+      it "can not edit a role" do
+        visit history_group_person_path(group_id: group.id, id: person.id)
+        role_html = find("tr", id: "role_#{role.id}")
 
-      active.click_button("Rollen")
-      expect(active).to have_css("button[aria-expanded='true']", text: "Rollen")
-      expect(active).to have_css("td", text: role.group.name)
+        expect(role_html).to have_no_link(title: "Bearbeiten")
+      end
+
+      it "can not end a role" do
+        visit history_group_person_path(group_id: group.id, id: person.id)
+        role_html = find("tr", id: "role_#{role.id}")
+
+        expect(role_html).to have_no_link(title: "Beenden")
+      end
     end
   end
 end

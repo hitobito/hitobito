@@ -397,6 +397,8 @@ Response **201 Created**
 
 #### POST event registrations - register a person for an event
 
+See [Building an event registration form](event_registration_form.md) for a step-by-step guide.
+
 Pre-requisites:
 - The event must allow external applications and its application period must be open (see `filter[application_open]` on events)
 - The feature toggle `event.api_registrations` must be enabled in the settings

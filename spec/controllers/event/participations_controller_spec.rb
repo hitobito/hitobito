@@ -195,6 +195,32 @@ describe Event::ParticipationsController do
         get :index, params: {group_id: group, event_id: course.id, sort: :roles, sort_dir: :asc}
         expect(assigns(:participations)).to eq([@leader, @participant])
       end
+
+      context "when ordering by role in settings" do
+        let(:participant_type) { course.participant_types.first.sti_name }
+        let!(:guest) do
+          Fabricate(:event_participation, event: course, active: true,
+            participant: Fabricate(:event_guest, first_name: "Bea", last_name: "Adams"),
+            roles: [Fabricate(:event_role, type: participant_type)])
+        end
+        let!(:other_participant) do
+          participation = create(participant_type.constantize).first
+          update_person(participation, first_name: "Zoe", last_name: "Zeller")
+          participation
+        end
+
+        before { allow(Settings.people).to receive_messages(default_sort: "role") }
+
+        it "sorts based on role and name of people and guests" do
+          get :index, params: {group_id: group, event_id: course.id, sort: :roles, sort_dir: :asc}
+          expect(assigns(:participations)).to eq([@leader, guest, @participant, other_participant])
+        end
+
+        it "sorts based on role and name descending" do
+          get :index, params: {group_id: group, event_id: course.id, sort: :roles, sort_dir: :desc}
+          expect(assigns(:participations)).to eq([other_participant, @participant, guest, @leader])
+        end
+      end
     end
 
     it "participant can index other participants" do

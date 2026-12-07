@@ -47,6 +47,9 @@ fr:
         many: Foyers
         other: Foyers
     attributes:
+      event/api_registration:
+        answers: Antworten
+        privacy_policy_accepted: Datenschutzerklärung
       roles/termination:
         terminate_on: Date de sortie
       household:
@@ -59,6 +62,18 @@ fr:
         blank: "doit être renseigné"
         record_invalid: 'Échec du contrôle de validité: %{errors}'
       models:
+        event/api_registration:
+          event_not_open: Für diesen Anlass ist zurzeit keine Anmeldung möglich
+          event_full: Dieser Anlass ist ausgebucht
+        event/api_registration/answers:
+          unknown_question: enthalten die unbekannte Frage %{question_id}
+          duplicate_question: enthalten die Frage %{question_id} mehrfach
+          invalid_answer: "zur Frage «%{question}» sind ungültig"
+          required: "zur Frage «%{question}» fehlen"
+        event/api_registration/applicant:
+          not_registrable: gehört zu einer Person, die über diesen Zugang nicht angemeldet werden kann
+          unknown_category: enthalten die unbekannte Kategorie %{category_key}
+          category_required: brauchen eine Kategorie, da keine Standardkategorie für Mobilnummern besteht
         event/participation_contact_datas/managed:
           attributes:
             base:
@@ -1663,6 +1678,7 @@ fr:
         last_access: Dernier accès
         people: Personnes
         register_people: Enregistrer de nouvelles personnes (nécessite des droits d'écriture)
+        register_event_participations: Personen an Anlässen anmelden (braucht Schreibrechte)
         groups: Groupes
         events: Événements
         invoices: Factures

@@ -45,6 +45,9 @@ en:
         one: Household
         other: Households
     attributes:
+      event/api_registration:
+        answers: Antworten
+        privacy_policy_accepted: Datenschutzerklärung
       roles/termination:
         terminate_on: Leaving date
       household:
@@ -57,6 +60,18 @@ en:
         blank: "muss ausgefüllt werden"
         record_invalid: 'Validity check has failed: %{errors}'
       models:
+        event/api_registration:
+          event_not_open: Für diesen Anlass ist zurzeit keine Anmeldung möglich
+          event_full: Dieser Anlass ist ausgebucht
+        event/api_registration/answers:
+          unknown_question: enthalten die unbekannte Frage %{question_id}
+          duplicate_question: enthalten die Frage %{question_id} mehrfach
+          invalid_answer: "zur Frage «%{question}» sind ungültig"
+          required: "zur Frage «%{question}» fehlen"
+        event/api_registration/applicant:
+          not_registrable: gehört zu einer Person, die über diesen Zugang nicht angemeldet werden kann
+          unknown_category: enthalten die unbekannte Kategorie %{category_key}
+          category_required: brauchen eine Kategorie, da keine Standardkategorie für Mobilnummern besteht
         event/participation_contact_datas/managed:
           attributes:
             base:
@@ -1572,6 +1587,7 @@ en:
         last_access: Last access
         people: People
         register_people: Register new persons (requires write authorization)
+        register_event_participations: Personen an Anlässen anmelden (braucht Schreibrechte)
         groups: Groups
         events: Events
         invoices: Invoices

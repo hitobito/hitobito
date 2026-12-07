@@ -27,7 +27,7 @@ gem "config"
 gem "country_select"
 gem "csv-safe"
 gem "daemons"
-gem "dalli"
+gem "dalli", "~> 3.2.16" # security fixes ship within 3.x; major upgrades are a separate change
 gem "delayed_job_active_record"
 gem "delayed_job_heartbeat_plugin"
 gem "devise"
@@ -60,7 +60,7 @@ gem "mail" # add mail here to have it loaded
 gem "matrix" # required but removed from stlib since ruby 3.2
 gem "mime-types"
 gem "net-sftp"
-gem "net-ssh"
+gem "net-ssh", "~> 7.3.10" # security fixes ship within 7.x; major upgrades are a separate change
 gem "nokogiri"
 gem "oat"
 gem "paper_trail"
@@ -75,7 +75,7 @@ gem "prometheus_exporter"
 gem "propshaft"
 gem "protective"
 gem "pry-rails"
-gem "puma"
+gem "puma", "~> 7.2.3" # security fixes ship within 7.x; major upgrades are a separate change
 gem "rack-cors"
 gem "rack-mini-profiler", require: false
 gem "rails-i18n"

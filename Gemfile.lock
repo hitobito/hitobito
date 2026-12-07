@@ -110,7 +110,7 @@ GEM
     acts-as-taggable-on (13.0.0)
       activerecord (>= 7.1, < 8.2)
       zeitwerk (>= 2.4, < 3.0)
-    addressable (2.9.0)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     afm (1.0.0)
     airbrake (13.0.5)
@@ -214,7 +214,8 @@ GEM
     csv-safe (3.3.1)
       csv (~> 3.0)
     daemons (1.4.1)
-    dalli (3.2.8)
+    dalli (3.2.17)
+      logger
     database_cleaner (2.1.0)
       database_cleaner-active_record (>= 2, < 3)
     database_cleaner-active_record (2.2.2)
@@ -382,11 +383,10 @@ GEM
     http_accept_language (2.1.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    icalendar (2.12.0)
+    icalendar (2.14.0)
       base64
       ice_cube (~> 0.16)
       logger
-      ostruct
     ice_cube (0.17.0)
     ice_nine (0.11.2)
     image_processing (1.14.0)
@@ -482,7 +482,8 @@ GEM
       net-ssh (>= 5.0.0, < 8.0.0)
     net-smtp (0.5.2)
       net-protocol
-    net-ssh (7.0.1)
+    net-ssh (7.3.10)
+      logger
     netrc (0.11.0)
     niceql (0.6.2)
     nio4r (2.7.5)
@@ -557,10 +558,10 @@ GEM
       binding_of_caller (>= 1.0)
       pry (~> 0.13)
     public_suffix (7.0.5)
-    puma (7.2.1)
+    puma (7.2.4)
       nio4r (~> 2.0)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-cors (3.0.0)
       logger
       rack (>= 3.0.14)
@@ -887,7 +888,7 @@ DEPENDENCIES
   country_select
   csv-safe
   daemons
-  dalli
+  dalli (~> 3.2.16)
   database_cleaner
   delayed_job_active_record
   delayed_job_heartbeat_plugin
@@ -931,7 +932,7 @@ DEPENDENCIES
   matrix
   mime-types
   net-sftp
-  net-ssh
+  net-ssh (~> 7.3.10)
   nokogiri
   oat
   open_api-schema_validator
@@ -953,7 +954,7 @@ DEPENDENCIES
   pry-rails
   pry-remote
   pry-stack_explorer
-  puma
+  puma (~> 7.2.3)
   rack-cors
   rack-mini-profiler
   rails (~> 8.1.4)

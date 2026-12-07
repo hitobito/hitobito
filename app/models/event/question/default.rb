@@ -30,12 +30,10 @@ class Event::Question::Default < Event::Question
   def validate_answer(answer)
     # still allow answer to be nil because otherwise participations could not
     # be created without answering all questions (required to create roles for other people)
-    if with_choices? &&
-        answer &&
-        multiple_choices? &&
-        choice_items.include?(answer)
-      answer.errors.add(:answer, :inclusion)
-    end
+    return unless with_radio_buttons? && answer.will_save_change_to_answer?
+    return if answer.answer.blank?
+
+    answer.errors.add(:answer, :inclusion) unless choice_items.include?(answer.answer)
   end
 
   # Override to handle array values submitted from checkboxes and escape commas in multiple

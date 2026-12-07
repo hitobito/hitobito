@@ -113,13 +113,84 @@ describe Event::Question::Default do
     context "answer= for string values (radiobuttons)" do
       it "should escape commas from answer" do
         question.choices = "Antwort\\u002C aber mit Komma, Antwort 2, Antwort 3"
-        answer = question.reload.answers.build
+        answer = question.answers.build
         answer.answer = "Antwort, aber mit Komma"
         answer.valid?
 
         expect(answer.answer).to eql("Antwort, aber mit Komma")
         expect(answer.escaped_answer).to eql("Antwort\\u002C aber mit Komma")
         expect(answer.errors_on(:answer).count).to eql(0)
+      end
+    end
+
+    context "validates radio button answers against the choices" do
+      let(:question) { Fabricate(:event_question, choices: "Ja,Nein", multiple_choices: false) }
+
+      it "accepts a listed choice" do
+        expect(question.answers.build(answer: "Nein")).to have(0).errors_on(:answer)
+      end
+
+      it "rejects a value that is not a listed choice" do
+        answer = question.answers.build(answer: "Vielleicht")
+
+        expect(answer).to have(1).errors_on(:answer)
+      end
+
+      it "accepts a blank answer" do
+        expect(question.answers.build(answer: "")).to have(0).errors_on(:answer)
+      end
+
+      context "for stored answers" do
+        let(:participation) { Fabricate(:event_participation, event: question.event) }
+        let!(:answer) do
+          participation.answers.find_or_initialize_by(question:).tap { _1.update!(answer: "Nein") }
+        end
+
+        before { question.update!(choices: "Ja,Vielleicht") }
+
+        it "keeps an unchanged answer that is no longer a listed choice valid" do
+          expect(answer.reload).to have(0).errors_on(:answer)
+        end
+
+        it "rejects changing the answer to a value that is not a listed choice" do
+          answer.answer = "Unbekannt"
+
+          expect(answer).to have(1).errors_on(:answer)
+        end
+
+        it "accepts changing the answer to a listed choice" do
+          answer.answer = "Ja"
+
+          expect(answer).to have(0).errors_on(:answer)
+        end
+      end
+    end
+
+    context "validates answers against the choices of the current locale" do
+      context "for radio buttons" do
+        let(:question) do
+          Fabricate(:event_question, choices_de: "Ja,Nein", choices_fr: "Oui,Non", multiple_choices: false)
+        end
+
+        it "accepts a choice translated into the current locale" do
+          I18n.with_locale(:fr) do
+            expect(question.answers.build(answer: "Oui")).to have(0).errors_on(:answer)
+          end
+        end
+
+        it "rejects a choice that is only translated into another locale" do
+          I18n.with_locale(:fr) do
+            expect(question.answers.build(answer: "Ja")).to have(1).errors_on(:answer)
+          end
+        end
+
+        it "accepts a choice in the default locale when the current locale has no translation" do
+          question.update!(choices_fr: "")
+
+          I18n.with_locale(:fr) do
+            expect(question.answers.build(answer: "Ja")).to have(0).errors_on(:answer)
+          end
+        end
       end
     end
 

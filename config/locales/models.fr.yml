@@ -129,9 +129,6 @@ fr:
               not_after_start: 'doit être ultérieur à la date indiquée sous "depuis"'
         event/question:
           attributes:
-            choices:
-              requires_more_than_one_choice: 'doit au moins contenir deux réponses'
-              requires_exactly_one_choice: 'doit contenir exactement une réponse'
             question:
               application_blank: pour données pour l'inscription doit être rempli
               admin_blank: pour données administratives doit être rempli

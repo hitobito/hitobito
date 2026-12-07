@@ -129,9 +129,6 @@ it:
               not_after_start: 'deve essere dopo "da"'
         event/question:
           attributes:
-            choices:
-              requires_more_than_one_choice: 'deve contenere almeno due risposte'
-              requires_exactly_one_choice: 'deve contenere esattamente una risposta'
             question:
               application_blank: per la registrazione è necessario compilare i dati
               admin_blank: per l'amministrazione i dati devono essere compilati

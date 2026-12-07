@@ -7,7 +7,7 @@ app = window.App ||= {}
 
 class app.ApplicationMarket
   updateCount: ->
-    applications = $('tbody#applications tr').size()
+    applications = $('tbody#applications tr').length
     selector = if applications == 1 then 'one' else 'other'
     text = "#{applications} "
     text += $(".pending_applications_info .#{selector}").text()

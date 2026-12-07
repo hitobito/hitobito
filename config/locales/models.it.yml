@@ -1451,6 +1451,7 @@ it:
         payee_zip_code: 'Codice postale del beneficiario '
         payee_town: Luogo del beneficiario
         payee_country: Paese del beneficiario
+        payee_iban: Zahlungsempfänger IBAN
         due_at: Scade il
         issued_at: Emesso il
         sent_at: 'Spedito il '

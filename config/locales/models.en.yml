@@ -1361,6 +1361,7 @@ en:
         payee_zip_code: Payee's postcode
         payee_town: Payee Town
         payee_country: Payee country
+        payee_iban: Zahlungsempfänger IBAN
         due_at: Due at
         issued_at: Issued at
         sent_at: Sent at

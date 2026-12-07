@@ -14,7 +14,6 @@
     "@stimulus-components/rails-nested-form": "^5.0.0",
     "@tarekraafat/autocomplete.js": "^10.2.7",
     "bootstrap": "^5.2.0",
-    "cipher-base": "1.0.6",
     "core-js": "^3.50.0",
     "jquery": "^3.7.1",
     "jquery-ui": "~1.13.2",
@@ -22,7 +21,6 @@
     "lodash.debounce": "^4.0.8",
     "moment": "~2.31.0",
     "regenerator-runtime": "^0.14.1",
-    "sha.js": "2.4.12",
     "tom-select": "^2.2.2",
     "trix": "^2.1.19"
   },

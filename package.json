@@ -10,13 +10,13 @@
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": "^8.0.2",
     "@popperjs/core": "^2.11.6",
-    "@rails/actiontext": "^6.0.3-3",
+    "@rails/actiontext": "~8.1.4",
     "@stimulus-components/rails-nested-form": "^5.0.0",
     "@tarekraafat/autocomplete.js": "^10.2.7",
     "bootstrap": "^5.2.0",
     "cipher-base": "1.0.6",
     "core-js": "^3.50.0",
-    "jquery": "~1.12.4",
+    "jquery": "^3.7.1",
     "jquery-ui": "~1.13.2",
     "jquery-ujs": "~1.2.2",
     "lodash.debounce": "^4.0.8",
@@ -24,7 +24,7 @@
     "regenerator-runtime": "^0.14.1",
     "sha.js": "2.4.12",
     "tom-select": "^2.2.2",
-    "trix": "^1.3.2"
+    "trix": "^2.1.19"
   },
   "devDependencies": {
     "coffeescript": "1.12.7",
@@ -33,11 +33,11 @@
     "sass": "^1.49.7"
   },
   "resolutions": {
-    "jquery": "~1.12.4",
     "brace-expansion": "^2.1.7",
     "braces": "^3.0.3",
     "cross-spawn": "^7.1.1",
     "source-map-js": "^1.2.2",
-    "immutable": "^4.3.9"
+    "immutable": "^4.3.9",
+    "jquery": "^3.7.1"
   }
 }

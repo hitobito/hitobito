@@ -6,7 +6,7 @@
 replaceContent = (e, data, status, xhr) ->
   replace = $(this).data('replace')
   el = if replace is true then $(this).closest('form') else $("##{replace}")
-  console.warn "found no element to replace" if el.size() is 0
+  console.warn "found no element to replace" if el.length is 0
   el.html(data)
 
 setDataType = (xhr) ->

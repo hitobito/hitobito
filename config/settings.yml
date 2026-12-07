@@ -171,6 +171,8 @@ people:
     enabled: true
   blocklist:
     enabled: false
+  add_tags_by_person_ids:
+    enabled: true
 
 event:
   attachments:

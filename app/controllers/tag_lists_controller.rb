@@ -8,7 +8,11 @@ class TagListsController < ListController
 
   helper_method :group, :people_ids
 
-  respond_to :js, only: [:new, :deletable]
+  MISSING_IDS_LIMIT = 50
+
+  respond_to :js, only: [:new, :deletable, :new_import]
+
+  before_action :authorize_import, only: [:new_import, :import]
 
   def create
     Bulk::TagAddJob.new(people_ids, tag_names).enqueue!
@@ -22,6 +26,20 @@ class TagListsController < ListController
 
   def new
     @people_count = people.count
+  end
+
+  def new_import
+    @tag_query_person = importable_people.first
+  end
+
+  def import
+    found_ids = importable_people.where(id: import_ids).pluck(:id)
+    tagged_ids = tag_names.present? ? found_ids : []
+    Bulk::TagAddJob.new(tagged_ids, tag_names).enqueue! if tagged_ids.present?
+
+    redirect_to(group_people_path(group),
+      notice: flash_message(:success, count: tagged_ids.size),
+      alert: missing_ids_message(import_ids - found_ids))
   end
 
   def deletable
@@ -45,6 +63,28 @@ class TagListsController < ListController
 
   def flash_message(type, attrs = {})
     I18n.t("#{controller_name}.#{action_name}.#{type}", **attrs)
+  end
+
+  def authorize_import
+    authorize!(:import_person_tags, group)
+  end
+
+  def importable_people
+    Person
+      .where(id: Person.in_or_below(group).select(:id))
+      .merge(Person.accessible_by(PersonWritables.new(current_user)))
+  end
+
+  def import_ids
+    @import_ids ||= params[:import_ids].to_s.split(/[\s,;]+/).grep(/\A\d+\z/).map(&:to_i).uniq
+  end
+
+  def missing_ids_message(ids)
+    return if ids.empty?
+
+    flash_message(:missing,
+      ids: ids.sort.first(MISSING_IDS_LIMIT).join(", "),
+      count: [ids.size - MISSING_IDS_LIMIT, 0].max)
   end
 
   def group

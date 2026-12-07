@@ -227,6 +227,8 @@ Hitobito::Application.routes.draw do
 
       resource :tag_list, only: [:destroy, :create, :new] do
         get "deletable" => "tag_lists#deletable"
+        get "import" => "tag_lists#new_import"
+        post "import" => "tag_lists#import"
       end
 
       resource :role_list, only: [:destroy, :create, :new] do

@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2018, Schweizer Blasmusikverband. This file is part of
+#  Copyright (c) 2012-2026, Schweizer Blasmusikverband. This file is part of
 #  hitobito_sbv and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -195,6 +195,167 @@ describe TagListsController do
 
       post :destroy, params: {group_id: group.id, ids: people_ids.join(","), tags: "existing"}
       expect(flash[:notice]).to include "Tags auf 17 Personen werden im Hintergrund entfernt"
+    end
+  end
+
+  context "ID list import" do
+    let(:group) { groups(:bottom_layer_one) }
+    let(:writable) do
+      Fabricate.times(2, Group::BottomGroup::Leader.sti_name, group: groups(:bottom_group_one_one))
+        .map(&:person)
+    end
+
+    before { sign_in(Fabricate(Group::BottomLayer::Leader.sti_name, group: group).person) }
+
+    context "GET new_import" do
+      it "renders modal with writable person for tag query" do
+        get :new_import, xhr: true, params: {group_id: group.id}, format: :js
+
+        expect(response).to have_http_status(:ok)
+        expect(response).to render_template("tag_lists/new_import")
+        expect(assigns(:tag_query_person)).to be_present
+      end
+
+      it "is denied without import_person_tags permission" do
+        sign_in(bottom_member)
+
+        expect do
+          get :new_import, xhr: true, params: {group_id: group.id}, format: :js
+        end.to raise_error(CanCan::AccessDenied)
+      end
+
+      it "is denied if feature is disabled" do
+        allow(FeatureGate).to receive(:enabled?).and_call_original
+        allow(FeatureGate).to receive(:enabled?).with("people.add_tags_by_person_ids").and_return(false)
+
+        expect do
+          get :new_import, xhr: true, params: {group_id: group.id}, format: :js
+        end.to raise_error(CanCan::AccessDenied)
+      end
+
+      it "is denied on non-layer group" do
+        sign_in(leader)
+
+        expect do
+          get :new_import, xhr: true, params: {group_id: groups(:top_group).id}, format: :js
+        end.to raise_error(CanCan::AccessDenied)
+      end
+    end
+
+    context "POST import" do
+      def import(ids, tags: "CSS_Versand_2026", **params)
+        post :import, params: {group_id: group.id, import_ids: ids, tags: tags, **params}
+      end
+
+      def enqueued_ids
+        job = Delayed::Job.last.payload_object
+        job.instance_variable_get(:@ids)
+      end
+
+      it "parses ids separated by whitespace, comma or semicolon" do
+        ids = [bottom_member.id, *writable.map(&:id)]
+
+        expect do
+          import("#{ids[0]}\n  #{ids[1]}; #{ids[2]}\t;,")
+        end.to change { Delayed::Job.count }.by(1)
+
+        expect(enqueued_ids).to match_array ids
+        expect(flash[:notice]).to eq "Tags auf 3 Personen werden im Hintergrund erstellt"
+        expect(flash[:alert]).to be_nil
+      end
+
+      it "silently ignores strings instead of ids" do
+        import("foo, #{bottom_member.id}; 12abc #{writable.first.id}x -3 4.5 Müller")
+
+        expect(enqueued_ids).to eq [bottom_member.id]
+        expect(flash[:notice]).to eq "Tags auf einer Person werden im Hintergrund erstellt"
+        expect(flash[:alert]).to be_nil
+      end
+
+      it "adds tags to the imported people" do
+        import(writable.map(&:id).join(" "), tags: "CSS_Versand_2025, CSS_Versand_2026")
+        Delayed::Worker.new.work_off
+
+        writable.each do |person|
+          expect(person.reload.tag_list).to match_array %w[CSS_Versand_2025 CSS_Versand_2026]
+        end
+      end
+
+      it "reports ids not found in or below the group" do
+        other_layer = Fabricate(Group::BottomLayer::Member.sti_name,
+          group: groups(:bottom_layer_two)).person
+        ended = Fabricate(Group::BottomLayer::Member.sti_name, group: group,
+          start_on: 1.year.ago, end_on: 1.month.ago).person
+        missing = [other_layer.id, ended.id, leader.id, 999999999].sort
+        import([bottom_member.id, *missing, -1].shuffle.join(","))
+
+        expect(enqueued_ids).to eq [bottom_member.id]
+        expect(flash[:alert]).to eq "Folgende Personennummern wurden nicht gefunden oder du hast keine " \
+          "entsprechenden Berechtigungen: #{missing.join(", ")}"
+      end
+
+      it "reports ids not writable" do
+        invisible = Fabricate(Group::BottomGroup::Member.sti_name,
+          group: groups(:bottom_group_one_one)).person
+        sign_in(leader)
+        post :import, params: {
+          group_id: groups(:top_layer).id,
+          import_ids: "#{invisible.id} #{bottom_member.id}",
+          tags: "CSS_Versand_2026"
+        }
+
+        expect(enqueued_ids).to eq [bottom_member.id]
+        expect(flash[:alert]).to eq "Folgende Personennummern wurden nicht gefunden oder du hast keine " \
+          "entsprechenden Berechtigungen: #{invisible.id}"
+      end
+
+      it "limits reported ids to 50" do
+        max = Person.maximum(:id)
+        import(((max + 1)..(max + 55)).to_a.join(" "))
+
+        listed = ((max + 1)..(max + 50)).to_a.join(", ")
+        expect(flash[:alert]).to eq "Folgende Personennummern wurden nicht gefunden oder du hast keine " \
+          "entsprechenden Berechtigungen: #{listed} und 5 weitere"
+      end
+
+      it "reports single id beyond limit" do
+        max = Person.maximum(:id)
+        import(((max + 1)..(max + 51)).to_a.join(" "))
+
+        listed = ((max + 1)..(max + 50)).to_a.join(", ")
+        expect(flash[:alert]).to eq "Folgende Personennummern wurden nicht gefunden oder du hast keine " \
+          "entsprechenden Berechtigungen: #{listed} und eine weitere"
+      end
+
+      it "ignores list filter params" do
+        filter = PeopleFilter.create!(
+          name: "Leaders",
+          group: group,
+          range: "deep",
+          visible: true,
+          filter_chain: {role: {role_type_ids: Group::BottomGroup::Leader.type_id.to_s}}
+        )
+
+        import("#{bottom_member.id} #{writable.first.id}", ids: "all", filter_id: filter.id)
+
+        expect(enqueued_ids).to contain_exactly(bottom_member.id, writable.first.id)
+      end
+
+      it "does not enqueue a job without valid ids" do
+        expect { import("foo bar") }.not_to change { Delayed::Job.count }
+        expect(flash[:notice]).to eq "Es wurden keine Tags erstellt"
+      end
+
+      it "does not enqueue a job without tags" do
+        expect { import(bottom_member.id.to_s, tags: "") }.not_to change { Delayed::Job.count }
+        expect(flash[:notice]).to eq "Es wurden keine Tags erstellt"
+      end
+
+      it "is denied without import_person_tags permission" do
+        sign_in(bottom_member)
+
+        expect { import(bottom_member.id.to_s) }.to raise_error(CanCan::AccessDenied)
+      end
     end
   end
 end

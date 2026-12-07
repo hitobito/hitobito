@@ -60,8 +60,14 @@ describe Export::Tabular::Invoices::Row do
        "payee_housenumber" => "37",
        "payee_zip_code" => "3007",
        "payee_town" => "Bern",
-       "payee_country" => "CH"}
+       "payee_country" => "CH",
+       "payee_iban" => nil}
     )
+  end
+
+  it "reads the iban of the invoice as payee iban" do
+    invoice.iban = "CH93 0076 2011 6238 5295 7"
+    expect(subject.fetch(:payee_iban)).to eq "CH93 0076 2011 6238 5295 7"
   end
 
   it "does not include separators for large numbers" do

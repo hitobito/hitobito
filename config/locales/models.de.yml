@@ -1366,6 +1366,7 @@ de:
         payee_zip_code: Zahlungsempfänger PLZ
         payee_town: Zahlungsempfänger Ort
         payee_country: Zahlungsempfänger Land
+        payee_iban: Zahlungsempfänger IBAN
         due_at: Fällig am
         issued_at: Gestellt am
         sent_at: Verschickt am

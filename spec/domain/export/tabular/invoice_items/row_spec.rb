@@ -35,6 +35,11 @@ describe Export::Tabular::InvoiceItems::Row do
     expect(row.fetch(:payee_name)).to eq "Hitobito AG"
   end
 
+  it "takes the payee iban from the invoice" do
+    invoice.update_columns(iban: "CH93 0076 2011 6238 5295 7")
+    expect(row.fetch(:payee_iban)).to eq "CH93 0076 2011 6238 5295 7"
+  end
+
   it "takes the recipient id and the invoice dates from the invoice" do
     invoice.update_columns(issued_at: Date.new(2026, 1, 15), sent_at: Date.new(2026, 1, 16))
 

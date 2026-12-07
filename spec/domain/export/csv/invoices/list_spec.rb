@@ -27,7 +27,7 @@ describe Export::Tabular::Invoices::List do
       "Empfänger Postfach",
       "Empfänger PLZ", "Empfänger Ort", "Empfänger Land", "Zahlungsempfänger Name", "Zahlungsempfänger Strasse",
       "Zahlungsempfänger Hausnummer", "Zahlungsempfänger PLZ", "Zahlungsempfänger Ort",
-      "Zahlungsempfänger Land"
+      "Zahlungsempfänger Land", "Zahlungsempfänger IBAN"
     ]
   end
 
@@ -68,6 +68,7 @@ describe Export::Tabular::Invoices::List do
     its(["Zahlungsempfänger PLZ"]) { should == invoices(:invoice).payee_zip_code }
     its(["Zahlungsempfänger Ort"]) { should == invoices(:invoice).payee_town }
     its(["Zahlungsempfänger Land"]) { should == invoices(:invoice).payee_country }
+    its(["Zahlungsempfänger IBAN"]) { should.nil? }
   end
 
   context "second row" do

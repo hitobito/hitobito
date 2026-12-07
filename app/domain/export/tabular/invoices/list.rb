@@ -15,7 +15,7 @@ module Export::Tabular::Invoices
       recipient_last_name recipient_address_care_of recipient_address_addition
       recipient_street recipient_housenumber recipient_postbox recipient_zip_code
       recipient_town recipient_country payee_name payee_street payee_housenumber payee_zip_code
-      payee_town payee_country]
+      payee_town payee_country payee_iban]
 
     self.model_class = Invoice
     self.row_class = Export::Tabular::Invoices::Row

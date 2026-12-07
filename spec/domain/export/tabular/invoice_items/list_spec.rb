@@ -23,7 +23,7 @@ describe Export::Tabular::InvoiceItems::List do
       :recipient_housenumber,
       :recipient_postbox, :recipient_zip_code, :recipient_town, :recipient_country,
       :payee_name, :payee_street, :payee_housenumber, :payee_zip_code, :payee_town,
-      :payee_country
+      :payee_country, :payee_iban
     ]
   end
 
@@ -39,9 +39,10 @@ describe Export::Tabular::InvoiceItems::List do
       "Titel", "Nummer", "Status", "Referenz Nummer", "Text", "Empfängernummer",
       "Empfänger E-Mail", "Empfänger Adresse", "Gestellt am", "Verschickt am", "Fällig am"
     ]
-    expect(list.labels.last(6)).to eq [
+    expect(list.labels.last(7)).to eq [
       "Zahlungsempfänger Name", "Zahlungsempfänger Strasse", "Zahlungsempfänger Hausnummer",
-      "Zahlungsempfänger PLZ", "Zahlungsempfänger Ort", "Zahlungsempfänger Land"
+      "Zahlungsempfänger PLZ", "Zahlungsempfänger Ort", "Zahlungsempfänger Land",
+      "Zahlungsempfänger IBAN"
     ]
   end
 

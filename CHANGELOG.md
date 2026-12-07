@@ -6,6 +6,7 @@
 - Im Login-Menü kann die Zwei-Faktor-Authentifizierung auf dem eigenen Profil neu eingerichtet oder deaktiviert werden, auf anderen Personen nur noch deaktiviert (#1798)
 - Der Rechnungsposten-Export enthält neu die Empfänger-ID sowie das Rechnungsdatum (hitobito_florist#20)
 - Die Datums-Spalten im Rechnungen- und Rechnungsposten-Export werden als Datum formatiert (hitobito_florist#20)
+- Der Rechnungen- und der Rechnungsposten-Export enthalten neu die IBAN des Zahlungsempfängers (hitobito_florist#27)
 - In den Rechnungseinstellungen kann eingestellt werden, dass Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfasst werden. Gespeichert werden sie weiterhin exkl. MWSt. Die Einstellung ist nur mit dem Feature-Gate `invoices.prices_include_vat` verfügbar. (hitobito_florist#22)
 - Die Zahlungsliste einer Ebene und deren Export sind nur noch mit Finanzberechtigung auf dieser Ebene zugänglich
 - Zahlungen ohne Rechnung werden der Ebene zugeordnet, die sie importiert hat, und nur noch dort in der Zahlungsliste und im Export angezeigt. Früher importierte Zahlungen ohne Rechnung erscheinen auf der obersten Ebene (#4684)

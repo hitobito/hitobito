@@ -126,6 +126,10 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
 
   normalizes :recipient_email, with: ->(attribute) { attribute.downcase }
 
+  # The iban is the account of the payee. The alias groups it with the other payee
+  # attributes, e.g. in the exports.
+  alias_attribute :payee_iban, :iban
+
   accepts_nested_attributes_for :invoice_items, allow_destroy: true
 
   # To generate invoice pdfs with custom data, allow setting these attributes manually.

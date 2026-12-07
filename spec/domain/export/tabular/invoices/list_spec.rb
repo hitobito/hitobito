@@ -45,7 +45,8 @@ describe Export::Tabular::Invoices::List do
       :payee_housenumber,
       :payee_zip_code,
       :payee_town,
-      :payee_country]
+      :payee_country,
+      :payee_iban]
 
     expect(subject.labels).to eq ["Titel",
       "Nummer",
@@ -80,6 +81,7 @@ describe Export::Tabular::Invoices::List do
       "Zahlungsempfänger Hausnummer",
       "Zahlungsempfänger PLZ",
       "Zahlungsempfänger Ort",
-      "Zahlungsempfänger Land"]
+      "Zahlungsempfänger Land",
+      "Zahlungsempfänger IBAN"]
   end
 end

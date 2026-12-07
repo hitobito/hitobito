@@ -1452,6 +1452,7 @@ fr:
         payee_zip_code: Code postal du bénéficiaire
         payee_town: Ville du Bénéficiaire
         payee_country: Pays du Bénéficiaire
+        payee_iban: Zahlungsempfänger IBAN
         due_at: Échue le
         issued_at: Établie le
         sent_at: Envoyée le

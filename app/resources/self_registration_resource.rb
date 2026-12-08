@@ -6,12 +6,10 @@
 #  https://github.com/hitobito/hitobito.
 
 class SelfRegistrationResource < ApplicationResource
+  include NestedEndpointResource
+
   self.model = ::Person
-  # For graphiti to find the controller associated with this resource, we have to set a specific
-  # value for the group id in the path here. Graphiti-openapi will recognize the /1/ and replace
-  # it with an actual variable parameter in the API docs.
-  # This is necessary because graphiti by default does not allow path parameters at all.
-  primary_endpoint "groups/1/self_registrations", [:create]
+  nested_endpoint "groups", "self_registrations", [:create]
 
   with_options filterable: false, sortable: false do
     attribute :first_name, :string
@@ -33,14 +31,6 @@ class SelfRegistrationResource < ApplicationResource
 
   def base_scope
     Person.none
-  end
-
-  def self.allow_request?(request_path, params, action)
-    # Due to the graphiti manipulations above, we have to implement this method ourselves.
-    # This is an intended feature of graphiti, it's fine to override this method.
-    return false unless action == :create
-    route = ::Rails.application.routes.recognize_path(request_path, method: :post)
-    route[:controller] == "json_api/self_registrations"
   end
 
   private

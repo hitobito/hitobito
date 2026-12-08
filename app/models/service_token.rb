@@ -7,23 +7,24 @@
 #
 # Table name: service_tokens
 #
-#  id                   :integer          not null, primary key
-#  description          :text
-#  event_participations :boolean          default(FALSE), not null
-#  events               :boolean          default(FALSE)
-#  groups               :boolean          default(FALSE)
-#  invoices             :boolean          default(FALSE), not null
-#  last_access          :datetime
-#  mailing_lists        :boolean          default(FALSE), not null
-#  name                 :string           not null
-#  people               :boolean          default(FALSE)
-#  permission           :string           default("layer_read"), not null
-#  qualifications       :boolean          default(FALSE), not null
-#  register_people      :boolean          default(FALSE), not null
-#  token                :string           not null
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
-#  layer_group_id       :integer          not null
+#  id                            :integer          not null, primary key
+#  description                   :text
+#  event_participations          :boolean          default(FALSE), not null
+#  events                        :boolean          default(FALSE)
+#  groups                        :boolean          default(FALSE)
+#  invoices                      :boolean          default(FALSE), not null
+#  last_access                   :datetime
+#  mailing_lists                 :boolean          default(FALSE), not null
+#  name                          :string           not null
+#  people                        :boolean          default(FALSE)
+#  permission                    :string           default("layer_read"), not null
+#  qualifications                :boolean          default(FALSE), not null
+#  register_event_participations :boolean          default(FALSE), not null
+#  register_people               :boolean          default(FALSE), not null
+#  token                         :string           not null
+#  created_at                    :datetime         not null
+#  updated_at                    :datetime         not null
+#  layer_group_id                :integer          not null
 #
 class ServiceToken < ActiveRecord::Base
   include I18nEnums
@@ -37,6 +38,9 @@ class ServiceToken < ActiveRecord::Base
     id name description permission last_access token
     layer_group_id created_at updated_at
   ]
+
+  # Scopes that no permission of a person grants, so OAuth access tokens could never use them.
+  SERVICE_TOKEN_ONLY_SCOPES = %w[register_event_participations]
 
   i18n_enum :permission, PERMISSIONS, queries: true
 
@@ -84,9 +88,13 @@ class ServiceToken < ActiveRecord::Base
   def self.possible_scopes
     return [] unless ActiveRecord::Base.connection.data_source_exists?(table_name)
 
-    ServiceToken.column_names - NON_SCOPE_ATTRIBUTES
+    ServiceToken.column_names - NON_SCOPE_ATTRIBUTES - disabled_scopes
   rescue ActiveRecord::NoDatabaseError
     []
+  end
+
+  def self.disabled_scopes
+    FeatureGate.enabled?("event.api_registrations") ? [] : %w[register_event_participations]
   end
 
   def scopes

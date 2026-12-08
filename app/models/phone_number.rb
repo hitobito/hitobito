@@ -39,6 +39,11 @@ class PhoneNumber < ActiveRecord::Base
 
   validates_by_schema
 
+  def self.mobile_category_for(contactable_class)
+    ContactAccountCategory.order(:position).find_by(contact_account_type: sti_name,
+      contactable_type: contactable_class.sti_name, key: mobile_category_keys)
+  end
+
   def home?
     home_category_keys.include?(category&.key)
   end

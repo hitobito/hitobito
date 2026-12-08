@@ -46,4 +46,27 @@ describe ServiceToken do
       expect(service_token.token).to eq(token)
     end
   end
+
+  describe ".possible_scopes" do
+    before { allow(FeatureGate).to receive(:enabled?).and_call_original }
+
+    it "offers register_event_participations if the feature is enabled" do
+      allow(FeatureGate).to receive(:enabled?).with("event.api_registrations").and_return(true)
+      expect(ServiceToken.possible_scopes).to include("register_event_participations", "events")
+    end
+
+    it "hides register_event_participations if the feature is disabled" do
+      allow(FeatureGate).to receive(:enabled?).with("event.api_registrations").and_return(false)
+      expect(ServiceToken.possible_scopes).to include("events")
+      expect(ServiceToken.possible_scopes).not_to include("register_event_participations")
+    end
+  end
+
+  describe "OAuth scopes" do
+    it "offers the scopes of service tokens except those without a permission of people" do
+      scopes = Doorkeeper.configuration.scopes.to_a
+      expect(scopes).to include("register_people", "events")
+      expect(scopes).not_to include("register_event_participations")
+    end
+  end
 end

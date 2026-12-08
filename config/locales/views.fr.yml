@@ -2011,6 +2011,7 @@ fr:
       add_person: Ajouter une personne
       import_list: Importer une liste
       person_duplicate_list: Duplicatas
+      tag_import: Tags hinzufügen
 
     add_requests:
       approve_title: "Accepter la requête"
@@ -2382,6 +2383,27 @@ fr:
         one: "Créer des tags sur une personne"
         many: "Créer des tags sur %{count} personnes"
         other: "Créer des tags sur %{count} personnes"
+    new_import:
+      title: Welche Tags sollen den Personen mit diesen Personennummern hinzugefügt werden?
+      no_entries: Auf keiner Person in dieser Gruppe können Tags erstellt werden
+      tags: Tags
+      separate_multiple_tags_with_comma: Mehrere Tags können mit Kommas abgetrennt werden
+      import_ids: Personennummern
+      import_ids_help: >
+          Personennummern der Personen mit einer aktiven Rolle in dieser Gruppe oder
+          einer Untergruppe, getrennt durch Leerzeichen, Zeilenumbrüche, Kommas oder
+          Semikolons
+      submit: Tags erstellen
+    import:
+      success:
+        zero: Es wurden keine Tags erstellt
+        one: Tags auf einer Person werden im Hintergrund erstellt
+        other: "Tags auf %{count} Personen werden im Hintergrund erstellt"
+      missing:
+        zero: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids}"
+        one: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und eine weitere"
+        other: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und %{count} weitere"
+
   service_tokens:
     abilities:
       read: Lecture

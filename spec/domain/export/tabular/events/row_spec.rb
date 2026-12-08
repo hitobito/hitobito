@@ -84,14 +84,49 @@ describe Export::Tabular::Events::Row do
   end
 
   context "dates" do
-    let(:start_at) { Date.parse "Sun, 09 Jun 2013" }
-    let(:finish_at) { Date.parse "Wed, 12 Jun 2013" }
+    let(:start_at) { Time.zone.local(2013, 6, 9, 8, 30) }
+    let(:finish_at) { Time.zone.local(2013, 6, 12, 17, 15) }
     let(:date) { Fabricate(:event_date, event: course, start_at: start_at, finish_at: finish_at) }
 
     before { allow(course).to receive_messages(dates: [date]) }
 
     it { expect(row.fetch(:date_0_label)).to eq "Hauptanlass" }
-    it { expect(row.fetch(:date_0_duration)).to eq "So 09.06.2013 - Mi 12.06.2013" }
+    it { expect(row.fetch(:date_0_duration)).to eq "So 09.06.2013 08:30 - Mi 12.06.2013 17:15" }
+    it { expect(row.fetch(:date_0_start_at)).to eq "09.06.2013 08:30" }
+    it { expect(row.fetch(:date_0_finish_at)).to eq "12.06.2013 17:15" }
+
+    context "for xlsx" do
+      let(:row) { Export::Tabular::Events::Row.new(course, :xlsx) }
+
+      it "keeps start and finish as times" do
+        expect(row.fetch(:date_0_start_at)).to eq start_at
+        expect(row.fetch(:date_0_finish_at)).to eq finish_at
+      end
+    end
+
+    context "at midnight" do
+      let(:start_at) { Time.zone.local(2013, 6, 9) }
+      let(:finish_at) { Time.zone.local(2013, 6, 12) }
+
+      it "includes the time" do
+        expect(row.fetch(:date_0_start_at)).to eq "09.06.2013 00:00"
+        expect(row.fetch(:date_0_finish_at)).to eq "12.06.2013 00:00"
+      end
+
+      context "for xlsx" do
+        let(:row) { Export::Tabular::Events::Row.new(course, :xlsx) }
+
+        it "keeps start and finish as times" do
+          expect(row.fetch(:date_0_start_at)).to eq start_at
+          expect(row.fetch(:date_0_finish_at)).to eq finish_at
+        end
+      end
+    end
+
+    it "is empty without finish" do
+      date.finish_at = nil
+      expect(row.fetch(:date_0_finish_at)).to be_nil
+    end
 
     it "has keys for two more dates" do
       expect(row.fetch(:date_1_label)).to eq nil

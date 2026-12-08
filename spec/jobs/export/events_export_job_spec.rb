@@ -1,4 +1,4 @@
-#  Copyright (c) 2017-2022, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2017-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -36,7 +36,7 @@ describe Export::EventsExportJob do
       lines = read_data_from_generated_file(file).lines
       expect(lines.size).to eq(3)
       expect(lines[0]).to match(/Name;Organisatoren;Beschreibung;.*/)
-      expect(lines[0].split(";").count).to match(34)
+      expect(lines[0].split(";").count).to match(40)
     end
   end
 

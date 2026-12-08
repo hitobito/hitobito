@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2017, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -62,7 +62,9 @@ describe Export::Tabular::Events::List do
       its([7]) { is_expected.to eq "Hauptanlass" }
       its([8]) { is_expected.to eq "somewhere" }
       its([9]) { is_expected.to eq "So 09.06.2013 - Mi 12.06.2013" }
-      its([10]) { is_expected.to eq "" }
+      its([10]) { is_expected.to eq "09.06.2013 00:00" }
+      its([11]) { is_expected.to eq "12.06.2013 00:00" }
+      its([12]) { is_expected.to eq "" }
     end
 
     context "contact" do
@@ -70,17 +72,17 @@ describe Export::Tabular::Events::List do
 
       before { course.update!(contact: person) }
 
-      its([16]) { is_expected.to eq person.to_s }
-      its([21]) { is_expected.to eq "'#{person.phone_numbers.first}" }
-      its([21]) { is_expected.to_not eq "" }
+      its([22]) { is_expected.to eq person.to_s }
+      its([27]) { is_expected.to eq "'#{person.phone_numbers.first}" }
+      its([27]) { is_expected.to_not eq "" }
     end
 
     context "leader" do
       let(:participation) { Fabricate(:event_participation, event: course) }
       let!(:leader) { Fabricate(Event::Role::Leader.name.to_sym, participation: participation).person }
 
-      its([22]) { is_expected.to_not eq "" }
-      its([22]) { is_expected.to eq leader.to_s }
+      its([28]) { is_expected.to_not eq "" }
+      its([28]) { is_expected.to eq leader.to_s }
     end
   end
 
@@ -108,7 +110,7 @@ describe Export::Tabular::Events::List do
       let(:row) { csv[0].split(";") }
 
       it "should contain contain the additional course fields" do
-        expect(row[28..]).to eq ["Motto", "Kosten", "Anmeldebeginn", "Anmeldeschluss",
+        expect(row[34..]).to eq ["Motto", "Kosten", "Anmeldebeginn", "Anmeldeschluss",
           "Maximale Teilnehmendenzahl", "Externe Anmeldungen",
           "Priorisierung", "Anzahl Leitungsteam", "Anzahl Teilnehmende",
           "Anzahl Anmeldungen"]
@@ -119,7 +121,7 @@ describe Export::Tabular::Events::List do
       let(:row) { csv[1].split(";") }
 
       it "should contain contain the additional course and record fields" do
-        expect(row[28..]).to eq ["All for one", "1000", "01.01.2000", "01.02.2000", "10",
+        expect(row[34..]).to eq ["All for one", "1000", "01.01.2000", "01.02.2000", "10",
           "nein", "nein", "1", "1", "2"]
       end
     end
@@ -128,7 +130,7 @@ describe Export::Tabular::Events::List do
       let(:row) { csv[2].split(";") }
 
       it "should contain the additional course fields" do
-        expect(row[28..]).to eq ["", "", "", "", "", "nein", "ja", "0", "0", "0"]
+        expect(row[34..]).to eq ["", "", "", "", "", "nein", "ja", "0", "0", "0"]
       end
     end
   end

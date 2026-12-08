@@ -21,8 +21,8 @@ class Person::TopController < ApplicationController
 
   def redirect_to_home
     flash.keep if html_request?
-    format = request.format.to_sym
-    format = (format == :html) ? nil : format
+    format = params[:format]
+    format = nil if format == "html"
     redirect_to person_home_path(entry, format: format)
   end
 

@@ -1,0 +1,3 @@
+$('#modal-placeholder').html("#{escape_javascript(render(partial: 'tag_lists/new_import'))}")
+$('[data-provide=entity]').each(window.App.setupEntityTypeahead)
+$('#tag-lists-import').modal('show')

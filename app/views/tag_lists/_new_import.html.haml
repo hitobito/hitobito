@@ -1,0 +1,30 @@
+#tag-lists-import.modal.fade
+  .modal-dialog
+    .modal-content
+      .modal-header
+        %h5.bold.modal-title
+          %b=t('.title')
+
+      = standard_form(:import_tag_list, url: import_group_tag_list_path(group), method: :post) do |f|
+        .modal-body
+          - if @tag_query_person
+            .mb-3
+              = label_tag(:tags, t('.tags'), class: 'form-label required')
+              = text_field_tag(:tags, nil,
+                               required: true,
+                               class: 'form-control form-control-sm',
+                               data: { provide: 'entity',
+                                       url: group_person_tags_query_path(group_id: group.id, person_id: @tag_query_person.id) })
+              = f.help_inline t('.separate_multiple_tags_with_comma')
+            .mb-3
+              = label_tag(:import_ids, t('.import_ids'), class: 'form-label required')
+              = text_area_tag(:import_ids, nil, rows: 10, required: true, class: 'form-control form-control-sm')
+              = f.help_inline t('.import_ids_help')
+          - else
+            = t('.no_entries')
+
+        .modal-footer
+          = submit_button(f, t('.submit')) if @tag_query_person
+          = link_to(ti('button.cancel'), '#',
+            class: 'link cancel',
+            onclick: "event.preventDefault(); $('#tag-lists-import').modal('hide')")

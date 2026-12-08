@@ -53,8 +53,8 @@ class GroupAbility < AbilityDsl::Base
       .may(:index_person_add_requests, :index_notes, :index_deleted_people, :show_statistics,
         :index_calendars, :deleted_subgroups).in_same_layer
     permission(:layer_full)
-      .may(:update, :reactivate,
-        :manage_person_tags, :activate_person_add_requests, :deactivate_person_add_requests)
+      .may(:update, :reactivate, :manage_person_tags, :import_person_tags,
+        :activate_person_add_requests, :deactivate_person_add_requests)
       .in_same_layer_if_active
 
     permission(:layer_and_below_read)
@@ -73,7 +73,8 @@ class GroupAbility < AbilityDsl::Base
     permission(:layer_and_below_full).may(:destroy).in_same_layer_or_below_except_permission_giving
     permission(:layer_and_below_full)
       .may(:update, :reactivate, :index_person_add_requests, :index_notes, :show_statistics,
-        :manage_person_tags, :index_deleted_people, :deleted_subgroups).in_same_layer_or_below
+        :manage_person_tags, :import_person_tags, :index_deleted_people, :deleted_subgroups)
+      .in_same_layer_or_below
     permission(:layer_and_below_full).may(:modify_superior).in_below_layers_if_active
     permission(:layer_and_below_full).may(:index_service_tokens).service_token_in_same_layer
     permission(:layer_and_below_full).may(:index_question_templates).in_same_layer
@@ -113,6 +114,11 @@ class GroupAbility < AbilityDsl::Base
       :activate_person_add_requests,
       :deactivate_person_add_requests)
       .if_layer_group
+    general(:import_person_tags).if_layer_group_with_add_tags_by_person_ids
+  end
+
+  def if_layer_group_with_add_tags_by_person_ids
+    if_layer_group && FeatureGate.enabled?("people.add_tags_by_person_ids")
   end
 
   def if_permission_in_layer

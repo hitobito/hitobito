@@ -5,7 +5,7 @@
 
 class Role
   class List
-    attr_reader :ability, :params, :counts
+    attr_reader :ability, :params, :counts, :error_messages
 
     delegate :authorize!, :can?, to: :ability
 
@@ -13,6 +13,7 @@ class Role
       @ability = ability
       @params = params
       @counts = {success: 0, failure: 0}
+      @error_messages = []
     end
 
     def create
@@ -73,9 +74,17 @@ class Role
 
     def with_counts(role, method)
       role.send(method).tap do |success|
+        add_error_messages(role) unless success
         next if @skip_counts
         success ? counts[:success] += 1 : counts[:failure] += 1
       end
+    end
+
+    def add_error_messages(role)
+      messages = role.errors.full_messages
+      return if messages.empty?
+
+      error_messages << "#{role.person.full_name}: #{messages.join(", ")}"
     end
 
     def build_new_roles

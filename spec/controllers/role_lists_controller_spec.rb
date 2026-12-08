@@ -270,5 +270,45 @@ describe RoleListsController do
       expect(flash[:notice]).to include "Eine Rolle wurde verschoben"
       expect(flash[:alert]).to eq "Eine Rolle konnte nicht verschoben werden"
     end
+
+    context "with validation errors" do
+      before do
+        allow_any_instance_of(Role).to receive(:save) do |role|
+          role.errors.add(:base, "Rolle ist ungültig")
+          false
+        end
+      end
+
+      def move_roles
+        put :update, params: {
+          group_id: group,
+          ids: [person1.id, person2.id].join(","),
+          role: {types: {Group::TopGroup::Member => 1,
+                         Group::TopGroup::Leader => 1},
+                 type: Group::TopLayer::TopAdmin,
+                 group_id: groups(:top_layer)}
+        }
+      end
+
+      it "lists the error messages of the roles not moved" do
+        move_roles
+
+        expect(flash[:alert]).to match_array [
+          "2 Rollen konnten nicht verschoben werden",
+          "#{person1.full_name}: Rolle ist ungültig",
+          "#{person2.full_name}: Rolle ist ungültig"
+        ]
+      end
+
+      it "limits the number of error messages" do
+        stub_const("RoleListsController::MAX_ERROR_MESSAGES", 1)
+
+        move_roles
+
+        expect(flash[:alert].size).to eq 3
+        expect(flash[:alert].first).to eq "2 Rollen konnten nicht verschoben werden"
+        expect(flash[:alert].last).to eq "… und eine weitere Meldung"
+      end
+    end
   end
 end

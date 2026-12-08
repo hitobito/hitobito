@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2014, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -28,7 +28,8 @@ module Export::Tabular::Events
     def date_attribute(date_attr)
       _, index, attr = date_attr.to_s.split("_", 3)
       date = entry.dates[index.to_i]
-      date.try(attr).try(:to_s)
+      value = date.try(attr)
+      value.is_a?(Time) ? value : value&.to_s
     end
 
     # only the first leader is taken into account

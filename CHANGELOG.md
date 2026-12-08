@@ -4,6 +4,7 @@
 
 - Im PDF-Export von Briefen mit Versandinformation steht die Empfängeradresse ab dem zweiten Brief nicht mehr 2 mm zu hoch
 - In der Personenliste von Ebenen können über "Tags hinzufügen" Tags auf eine eingefügte Liste von Personennummern gesetzt werden. Die Funktion kann mit dem Feature-Gate `people.add_tags_by_person_ids` deaktiviert werden. (hitobito_sac_cas#2786)
+- Der Anlass-Export enthält neu Beginn und Ende der Daten in separaten Spalten, im Excel als Datum mit Zeit formatiert (hitobito_sac_cas#2731)
 - Die Ansicht Verlauf auf der Person wurde neu strukturiert. Einzelne Bereich können neu auf- und zugeklappt werden (hitobito_sac_cas#2687)
 - Im Login-Menü kann die Zwei-Faktor-Authentifizierung auf dem eigenen Profil neu eingerichtet oder deaktiviert werden, auf anderen Personen nur noch deaktiviert (#1798)
 - Der Rechnungsposten-Export enthält neu die Empfänger-ID sowie das Rechnungsdatum (hitobito_florist#20)

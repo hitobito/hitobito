@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2014, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -8,7 +8,8 @@ module Export::Tabular::Events
     include Translatable
 
     self.styled_attrs = {
-      date: [:application_opening_at, :application_closing_at]
+      date: [:application_opening_at, :application_closing_at],
+      datetime: [/\Adate_\d+_(start|finish)_at\z/]
     }
 
     MAX_DATES = 3
@@ -69,6 +70,8 @@ module Export::Tabular::Events
         labels[:"date_#{i}_label"] = "#{prefix} #{Event::Date.human_attribute_name(:label)}"
         labels[:"date_#{i}_location"] = "#{prefix} #{Event::Date.human_attribute_name(:location)}"
         labels[:"date_#{i}_duration"] = "#{prefix} #{translate("duration")}"
+        labels[:"date_#{i}_start_at"] = "#{prefix} #{Event::Date.human_attribute_name(:start_at)}"
+        labels[:"date_#{i}_finish_at"] = "#{prefix} #{Event::Date.human_attribute_name(:finish_at)}"
       end
     end
 

@@ -176,4 +176,5 @@ end
 # Do not check Wagonfile into source control.
 #
 # To create a Wagonfile suitable for development, run "rake wagon:file"
-eval_gemfile("Wagonfile") if File.exist?(File.expand_path("Wagonfile", __dir__))
+wagonfile = File.expand_path("Wagonfile", __dir__)
+instance_eval(File.read(wagonfile), wagonfile) if File.exist?(wagonfile)

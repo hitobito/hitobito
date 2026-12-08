@@ -93,7 +93,7 @@ describe :login, js: true do
 
       visit "/#{requested_locale}/users/sign_in"
       expect(page).to have_current_path("/#{requested_locale}/groups/#{person.primary_group_id}/" \
-        "people/#{person.id}.html")
+        "people/#{person.id}")
     end
 
     it "preserves the requested login locale when stored path has query params" do

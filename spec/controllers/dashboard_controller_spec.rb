@@ -17,7 +17,7 @@ describe DashboardController do
         person = people(:top_leader)
         sign_in(person)
         get :index
-        is_expected.to redirect_to(group_person_path(person.groups.first, person, format: :html))
+        is_expected.to redirect_to(group_person_path(person.groups.first, person))
       end
     end
 

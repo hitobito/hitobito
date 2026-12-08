@@ -33,7 +33,7 @@ describe GroupsController do
       context "html" do
         it "keeps flash" do
           get :index
-          is_expected.to redirect_to(group_path(Group.root, format: :html))
+          is_expected.to redirect_to(group_path(Group.root))
         end
       end
 

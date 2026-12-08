@@ -60,7 +60,7 @@ describe :self_registration, js: true do
       expect(page).to have_text("TopGroup")
       expect(page).to have_text("Max Muster")
       expect(person.roles.map(&:type)).to eq([self_registration_role.to_s])
-      expect(current_path).to eq("#{group_person_path(group_id: group, id: person)}.html")
+      expect(current_path).to eq(group_person_path(group_id: group, id: person))
     end
 
     describe "with adult consent" do

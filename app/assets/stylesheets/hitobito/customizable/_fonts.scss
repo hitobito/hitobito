@@ -5,10 +5,12 @@
 
 /* noto-sans-regular - latin-ext_latin */
 @font-face {
-    font-family: 'Noto Sans';
-    font-style: normal;
-    font-weight: 400;
-    src: local('Noto Sans'), local("Noto-Sans-Regular"),
-         url('NotoSans-Regular.woff2') format('woff2'), /* Modern Browsers */
-         url('NotoSans-Regular.ttf') format('truetype') /* Fallback */
-  }
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 400;
+  src:
+    local("Noto Sans"),
+    local("Noto-Sans-Regular"),
+    url("NotoSans-Regular.woff2") format("woff2"),
+    /* Modern Browsers */ url("NotoSans-Regular.ttf") format("truetype"); /* Fallback */
+}

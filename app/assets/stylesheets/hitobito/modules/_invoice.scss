@@ -73,6 +73,7 @@
 
     table tr th:last-child,
     table tr td:last-child {
+      // stylelint-disable-next-line scss/at-extend-no-missing-placeholder -- .right is a plain class in _table.scss
       @extend .right;
     }
 
@@ -97,7 +98,7 @@
 }
 
 .invoice-form-recipient-fields {
-  background-color: $gray-lighter
+  background-color: $gray-lighter;
 }
 
 .invoices-filter {
@@ -108,10 +109,10 @@
   margin-top: -2rem;
 }
 
-.invoices-filter+div+div {
+.invoices-filter + div + div {
   margin-top: 20px;
 }
 
-.invoice-evaluation-actions>div {
+.invoice-evaluation-actions > div {
   margin-bottom: 0.3rem;
 }

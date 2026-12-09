@@ -68,6 +68,7 @@ th.right {
 .table-responsive {
   .table {
     background-color: #fff;
+    margin-bottom: 0;
   }
 
   width: 100%;
@@ -75,10 +76,6 @@ th.right {
   overflow-y: inherit;
   -ms-overflow-style: -ms-autohiding-scrollbar;
   -webkit-overflow-scrolling: touch;
-
-  .table {
-    margin-bottom: 0;
-  }
 }
 
 .table-fixed {
@@ -105,13 +102,11 @@ table.roles {
   td {
     border: none;
     padding: 0px;
+    min-width: 20px;
   }
   td:first-child {
     padding-left: 10px;
     width: 100%;
-  }
-  td {
-    min-width: 20px;
   }
 }
 

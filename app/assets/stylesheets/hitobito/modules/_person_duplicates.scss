@@ -1,3 +1,4 @@
+// stylelint-disable scss/no-global-function-names
 .person-duplicate-options {
   margin: 1rem 0;
 
@@ -44,11 +45,11 @@
   #merge-hint {
     padding-top: 10px;
   }
-
 }
 
 .person-duplicates-table {
-  td:first-child, th:first-child {
+  td:first-child,
+  th:first-child {
     padding-left: 8px;
   }
 }

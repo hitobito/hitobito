@@ -62,7 +62,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     margin-right: $stepwizard-size;
-
   }
 
   @include responsive(mediaPhone) {
@@ -72,7 +71,7 @@
     }
   }
 
-  @include responsive(mediaTablet){
+  @include responsive(mediaTablet) {
     font-size: 100%;
   }
 
@@ -80,7 +79,7 @@
     .stepwizard-number {
       background-color: $blue;
     }
-    .stepwizard-title  {
+    .stepwizard-title {
       color: $blue;
     }
   }

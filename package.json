@@ -5,9 +5,12 @@
     "build": "node config/esbuild.mjs",
     "build:css": "node config/build_css.mjs",
     "lint:js": "biome lint app/javascript",
-    "lint": "yarn lint:js",
+    "lint:scss": "stylelint \"app/assets/stylesheets/**/*.scss\"",
+    "lint": "yarn lint:js && yarn lint:scss",
     "format:js": "biome format --write app/javascript",
-    "format": "yarn format:js"
+    "format:scss": "prettier --write \"app/assets/stylesheets/**/*.scss\"",
+    "format": "yarn format:js && yarn format:scss",
+    "format:check": "prettier --check \"app/assets/stylesheets/**/*.scss\""
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.0.0",
@@ -33,7 +36,10 @@
     "coffeescript": "1.12.7",
     "esbuild": "0.25.0",
     "glob": "^14.0.6",
-    "sass": "^1.49.7"
+    "prettier": "^3.10.2",
+    "sass": "^1.49.7",
+    "stylelint": "^16.26.1",
+    "stylelint-config-recommended-scss": "^14"
   },
   "resolutions": {
     "brace-expansion": "^2.1.7",

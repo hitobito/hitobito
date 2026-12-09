@@ -3,7 +3,6 @@
 // or later. See the COPYING file at the top-level directory or at
 // https://github.com/hitobito/hitobito
 
-
 // CSS custom properties (--pass-bg, --pass-text, --pass-text-muted, --pass-text-label)
 // are set dynamically via the pass_card_style helper based on background luminance
 
@@ -206,7 +205,7 @@
 @media (max-width: 380px) {
   .pass-card-wrapper {
     padding: 0;
-    transform: scale(calc(2/3));
+    transform: scale(calc(2 / 3));
     transform-origin: top left;
     width: 150%;
   }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -345,6 +345,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.integer "grouping"
     t.string "validity", default: "valid_or_expired", null: false
     t.index ["category"], name: "index_event_kind_qualification_kinds_on_category"
+    t.index ["event_kind_id"], name: "index_event_kind_qualification_kinds_on_event_kind_id"
+    t.index ["qualification_kind_id"], name: "index_event_kind_qualification_kinds_on_qualification_kind_id"
     t.index ["role"], name: "index_event_kind_qualification_kinds_on_role"
   end
 
@@ -985,6 +987,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.text "value"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["entry_type", "entry_id", "key"], name: "index_mounted_attributes_on_entry_type_and_entry_id_and_key", unique: true
   end
 
   create_table "notes", id: :serial, force: :cascade do |t|
@@ -1229,6 +1232,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.index ["first_name"], name: "index_people_on_first_name"
     t.index ["household_key"], name: "index_people_on_household_key"
     t.index ["last_name"], name: "index_people_on_last_name"
+    t.index ["membership_verify_token"], name: "index_people_on_membership_verify_token", unique: true, where: "(membership_verify_token IS NOT NULL)"
     t.index ["reset_password_token"], name: "index_people_on_reset_password_token", unique: true
     t.index ["self_registration_reason_id"], name: "index_people_on_self_registration_reason_id"
     t.index ["unlock_token"], name: "index_people_on_unlock_token", unique: true
@@ -1439,6 +1443,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_155512) do
     t.string "permission", default: "layer_read", null: false
     t.boolean "register_people", default: false, null: false
     t.boolean "qualifications", default: false, null: false
+    t.index ["token"], name: "index_service_tokens_on_token", unique: true
   end
 
   create_table "sessions", id: :serial, force: :cascade do |t|

@@ -32,8 +32,8 @@ describe Event::Answer do
   context "with question specific values" do
     it "calls the questions custom before_validation implementation" do
       expect(question).to receive(:before_validate_answer).and_return(true)
-      answer.update!(answer: "Test")
-      expect(answer.answer).to eq("Test")
+      answer.update!(answer: "GA")
+      expect(answer.answer).to eq("GA")
     end
   end
 
@@ -78,7 +78,7 @@ describe Event::Answer do
     context "paper trails", versioning: true do
       it "sets main to participation on create with event update" do
         expect do
-          participation.answers.create!(answer: "Foo", question: participation.event.questions.first)
+          participation.answers.create!(answer: "GA", question:)
         end.to change { PaperTrail::Version.count }.by(1)
 
         version = PaperTrail::Version.order(:created_at, :id).last
@@ -87,9 +87,9 @@ describe Event::Answer do
       end
 
       it "sets main to participation on update" do
-        answer = participation.answers.create!(answer: "Foo", question: participation.event.questions.first)
+        answer = participation.answers.create!(answer: "GA", question:)
         expect do
-          answer.update!(answer: "some other answer, still wrong tho")
+          answer.update!(answer: "Halbtax")
         end.to change { PaperTrail::Version.count }.by(1)
 
         version = PaperTrail::Version.order(:created_at, :id).last

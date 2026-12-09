@@ -26,7 +26,7 @@ export default class extends Controller {
 
   clear() {
     const elem = this.element.querySelector("[data-action='autosubmit#submit']");
-    if(elem) {
+    if (elem) {
       elem.value = "";
       this.element.requestSubmit();
     }
@@ -38,9 +38,9 @@ export default class extends Controller {
       this.#withoutFrontendFormValidation(() => {
         this.#withTurboFrame(event.target.dataset.turboFrame, () => {
           this.element.requestSubmit();
-        })
-      })
-    })
+        });
+      });
+    });
   }
 
   /**
@@ -62,7 +62,7 @@ export default class extends Controller {
    * fields. To make this work, we temporarily add a novalidate attribute to the form.
    */
   #withoutFrontendFormValidation(callback) {
-    const form = this.element.closest('form');
+    const form = this.element.closest("form");
     if (!form) return callback();
     const previous = form.noValidate;
     form.noValidate = true;

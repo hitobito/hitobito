@@ -167,6 +167,54 @@ jobs:
         run: |
           bundle exec brakeman -q --exit-on-warn --ensure-ignore-notes
 
+  wagon_frontend_lint:
+    name: JavaScript lint
+    runs-on: "ubuntu-24.04"
+    # Non-blocking until the wagon sources pass the core lint configuration
+    continue-on-error: true
+
+    steps:
+      - name: Check out core with the lint configuration
+        uses: actions/checkout@v6
+        with:
+          repository: hitobito/hitobito
+          ref: ${{ inputs.core_ref }}
+          path: hitobito
+          fetch-depth: 1
+
+      - name: Check out ${{ inputs.wagon_repository }}
+        uses: actions/checkout@v6
+        with:
+          repository: hitobito/${{ inputs.wagon_repository }}
+          ref: ${{ inputs.wagon_ref }}
+          path: ${{ inputs.wagon_repository }}
+          fetch-depth: 1
+
+      - name: Read Node.js version from core .tool-versions
+        id: node
+        run: |
+          echo "version=$(awk '$1 == "nodejs" {print $2}' hitobito/.tool-versions)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+
+      - name: Yarn install
+        working-directory: hitobito
+        run: |
+          yarn install --frozen-lockfile
+
+      - name: ${{ inputs.wagon_repository }} JavaScript lint
+        working-directory: hitobito
+        env:
+          WAGON: ${{ inputs.wagon_repository }}
+        run: |
+          if [ -d "../$WAGON/app/javascript" ]; then
+            ./node_modules/.bin/biome lint --max-diagnostics=none "../$WAGON/app/javascript"
+          fi
+
+
   wagon_seeds:
     name: seeds
     runs-on: "ubuntu-24.04"

@@ -5,18 +5,18 @@
 
 var app;
 
-app = window.App || (window.App = {});
+window.App = window.App || {};
+app = window.App;
 
 app.SubscriberLists = {
-  updatePath: function(e) {
+  updatePath: (e) => {
     var form, mailingList, metaToken;
     mailingList = JSON.parse(e);
-    form = $('form#new_subscription')[0];
-    $("#new_subscription button[type='submit']").prop('disabled', false);
-    form.action = form.action.replace('-1', mailingList['id']);
-    metaToken = $('meta[name=csrf-token]')[0].content;
-    form.elements['authenticity_token'].value = metaToken;
+    form = $("form#new_subscription")[0];
+    $("#new_subscription button[type='submit']").prop("disabled", false);
+    form.action = form.action.replace("-1", mailingList.id);
+    metaToken = $("meta[name=csrf-token]")[0].content;
+    form.elements.authenticity_token.value = metaToken;
     return mailingList.label;
-  }
+  },
 };
-

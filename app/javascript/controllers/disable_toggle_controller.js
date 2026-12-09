@@ -8,13 +8,15 @@ import { Controller } from "@hotwired/stimulus";
 export default class extends Controller {
   static targets = ["toggled", "inverted"];
 
-  toggle(event) {
-    const togglers = this.element.querySelectorAll(
-      "[data-action='disable-toggle#toggle']",
-    );
+  toggle(_event) {
+    const togglers = this.element.querySelectorAll("[data-action='disable-toggle#toggle']");
     const allChecked = Array.from(togglers).every((cb) => cb.checked === true);
 
-    this.toggledTargets.forEach((target) => (target.disabled = !allChecked));
-    this.invertedTargets.forEach((target) => (target.disabled = allChecked));
+    this.toggledTargets.forEach((target) => {
+      target.disabled = !allChecked;
+    });
+    this.invertedTargets.forEach((target) => {
+      target.disabled = allChecked;
+    });
   }
 }

@@ -7,8 +7,8 @@
 // and moment as globals rather than importing them. This must be the
 // first import in core.js so these globals exist before anything
 // else (jquery-ujs, jquery-ui, core/wagon modules) is evaluated.
-import jQuery from 'jquery';
-import moment from 'moment'; // used by events/date_period_validator.js.coffee
+import jQuery from "jquery";
+import moment from "moment"; // used by events/date_period_validator.js.coffee
 
 window.jQuery = window.$ = jQuery;
 window.moment = moment;

@@ -1,3 +1,4 @@
+// stylelint-disable scss/no-global-function-names
 //  Copyright (c) 2012-2013, Jungwacht Blauring Schweiz. This file is part of
 //  hitobito and licensed under the Affero General Public License version 3
 //  or later. See the COPYING file at the top-level directory or at
@@ -50,7 +51,6 @@ body {
   }
 
   .active {
-
     a,
     a:hover {
       color: $white;
@@ -154,7 +154,7 @@ body {
     margin: 0;
   }
 
-  &>a {
+  & > a {
     flex: 0 0 auto;
     color: $white;
     margin-left: 1rem;
@@ -260,7 +260,6 @@ body {
   clear: both;
 }
 
-
 /* Footer */
 #page-footer {
   padding-top: 0;
@@ -320,9 +319,7 @@ body {
   }
 }
 
-
 // Adaptions for phone size / Responsiveness
-
 
 @include responsive(phone, $media-tablet) {
   .logo {
@@ -354,7 +351,7 @@ body {
 
     .nav-left-overlay {
       position: fixed;
-      content: '';
+      content: "";
       top: 0;
       bottom: 0;
       left: 0;
@@ -365,7 +362,7 @@ body {
       cursor: pointer;
     }
 
-    .nav-left>nav {
+    .nav-left > nav {
       z-index: 1;
       background-color: $gray-lighter;
       width: 100%;
@@ -379,7 +376,6 @@ body {
       background-color: rgba(0, 0, 0, 0.3);
     }
 
-
     .container-fluid {
       margin: 0rem;
     }
@@ -389,12 +385,11 @@ body {
         margin-bottom: 0.5rem;
       }
 
-      &>ul.nav.nav-sub {
+      & > ul.nav.nav-sub {
         display: none;
       }
     }
   }
-
 }
 
 /* Shared */
@@ -402,7 +397,7 @@ body {
 
 // Highlight
 .highlight {
-  background-color: #FFD;
+  background-color: #ffd;
 }
 
 // Flash
@@ -413,7 +408,6 @@ body {
 .tooltip-inner {
   text-align: left;
 }
-
 
 #content section.roles {
   overflow: visible;

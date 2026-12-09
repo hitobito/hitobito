@@ -168,7 +168,7 @@ jobs:
           bundle exec brakeman -q --exit-on-warn --ensure-ignore-notes
 
   wagon_frontend_lint:
-    name: JavaScript lint
+    name: JavaScript and SCSS lint
     runs-on: "ubuntu-24.04"
     # Non-blocking until the wagon sources pass the core lint configuration
     continue-on-error: true
@@ -205,7 +205,7 @@ jobs:
         run: |
           yarn install --frozen-lockfile
 
-      - name: ${{ inputs.wagon_repository }} JavaScript lint
+      - name: ${{ inputs.wagon_repository }} JavaScript and SCSS lint
         working-directory: hitobito
         env:
           WAGON: ${{ inputs.wagon_repository }}
@@ -213,6 +213,7 @@ jobs:
           if [ -d "../$WAGON/app/javascript" ]; then
             ./node_modules/.bin/biome lint --max-diagnostics=none "../$WAGON/app/javascript"
           fi
+          ./node_modules/.bin/stylelint --config .stylelintrc.json --allow-empty-input "../$WAGON/app/assets/stylesheets/**/*.scss"
 
 
   wagon_seeds:

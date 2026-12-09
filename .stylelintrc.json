@@ -1,0 +1,26 @@
+{
+  "extends": ["stylelint-config-recommended-scss"],
+  "ignoreFiles": ["app/assets/builds/**"],
+  "overrides": [
+    {
+      "files": [
+        "app/assets/stylesheets/entrypoints/print.scss",
+        "app/assets/stylesheets/hitobito/_actiontext.scss",
+        "app/assets/stylesheets/hitobito/_form.scss",
+        "app/assets/stylesheets/hitobito/_help-texts.scss",
+        "app/assets/stylesheets/hitobito/_layout.scss",
+        "app/assets/stylesheets/hitobito/_navigation.scss",
+        "app/assets/stylesheets/hitobito/_table.scss",
+        "app/assets/stylesheets/hitobito/_typography.scss",
+        "app/assets/stylesheets/hitobito/modules/_invoice.scss",
+        "app/assets/stylesheets/hitobito/modules/_nav_left.scss",
+        "app/assets/stylesheets/hitobito/modules/_note.scss",
+        "app/assets/stylesheets/hitobito/modules/_step_wizard.scss",
+        "app/assets/stylesheets/hitobito/modules/_ui-datepicker.scss"
+      ],
+      "rules": {
+        "no-descending-specificity": null
+      }
+    }
+  ]
+}

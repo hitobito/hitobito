@@ -2294,6 +2294,9 @@ de:
     available:
       no_entries: Keine für Sie löschbare Rollen vorhanden
     access_denied: Zugriff auf %{person} verweigert
+    more_error_messages:
+      one: "… und eine weitere Meldung"
+      other: "… und %{count} weitere Meldungen"
     destroy:
       success:
         zero: Es wurde keine Rolle entfernt

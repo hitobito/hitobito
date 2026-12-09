@@ -27,6 +27,47 @@ describe Role::List do
         role_list.create
       end.to raise_error(CanCan::AccessDenied, "Zugriff auf Top Leader verweigert")
     end
+
+    it "collects the error messages of roles not created" do
+      allow_any_instance_of(Role).to receive(:save) do |role|
+        role.errors.add(:base, "Rolle ist ungültig")
+        false
+      end
+
+      role_list.create
+
+      expect(role_list.counts).to eq(success: 0, failure: 1)
+      expect(role_list.error_messages).to eq ["Top Leader: Rolle ist ungültig"]
+    end
+  end
+
+  context "move" do
+    let(:params) {
+      ActionController::Parameters.new({ids: role.person_id.to_s,
+                                        group_id: group.id,
+                                        role: {types: {Group::TopGroup::Member.sti_name => 1},
+                                               type: "Group::TopGroup::Leader",
+                                               group_id: group.id}})
+    }
+
+    it "collects the error messages of roles not moved" do
+      allow_any_instance_of(Role).to receive(:save) do |role|
+        role.errors.add(:base, "Rolle ist ungültig")
+        false
+      end
+
+      role_list.move
+
+      expect(role_list.counts).to eq(success: 0, failure: 1)
+      expect(role_list.error_messages).to eq ["#{role.person.full_name}: Rolle ist ungültig"]
+    end
+
+    it "does not collect error messages when roles are moved" do
+      role_list.move
+
+      expect(role_list.counts).to eq(success: 1, failure: 0)
+      expect(role_list.error_messages).to be_empty
+    end
   end
 
   context "available role types" do

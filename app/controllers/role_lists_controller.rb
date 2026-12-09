@@ -1,6 +1,8 @@
 class RoleListsController < CrudController
   include FilteredPeople # provides all_filtered_or_listed_people, person_filter, list_filter_args
 
+  MAX_ERROR_MESSAGES = 10
+
   self.nesting = Group
 
   self.permitted_attrs = [:type, :group_id] + Role.used_attributes
@@ -36,7 +38,7 @@ class RoleListsController < CrudController
     redirect_to(
       group_people_path(group),
       notice: (flash_message(:success, count: success) if success.positive?),
-      alert: (flash_message(:failure, count: failure) if failure.positive?)
+      alert: (failure_alert(failure) if failure.positive?)
     )
   end
 
@@ -87,6 +89,18 @@ class RoleListsController < CrudController
 
   def flash_message(type, attrs = {})
     I18n.t("#{controller_name}.#{action_name}.#{type}", **attrs)
+  end
+
+  def failure_alert(count)
+    messages = role_list.error_messages.uniq
+    return flash_message(:failure, count:) if messages.empty?
+
+    [flash_message(:failure, count:), *messages.first(MAX_ERROR_MESSAGES),
+      *more_error_messages(messages.size - MAX_ERROR_MESSAGES)]
+  end
+
+  def more_error_messages(count)
+    I18n.t("role_lists.more_error_messages", count:) if count.positive?
   end
 
   def role_type

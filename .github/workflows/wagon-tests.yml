@@ -211,7 +211,7 @@ jobs:
           WAGON: ${{ inputs.wagon_repository }}
         run: |
           if [ -d "../$WAGON/app/javascript" ]; then
-            ./node_modules/.bin/biome lint --max-diagnostics=none "../$WAGON/app/javascript"
+            ./node_modules/.bin/biome lint --no-errors-on-unmatched --max-diagnostics=none "../$WAGON/app/javascript"
           fi
           ./node_modules/.bin/stylelint --config .stylelintrc.json --allow-empty-input "../$WAGON/app/assets/stylesheets/**/*.scss"
 

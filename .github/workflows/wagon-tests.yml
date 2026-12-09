@@ -193,16 +193,16 @@ jobs:
           path: ${{ inputs.wagon_repository }}
           fetch-depth: 1
 
-      - name: Read Node.js version from core .tool-versions
-        id: node
-        working-directory: .
-        run: |
-          echo "version=$(awk '$1 == "nodejs" {print $2}' hitobito/.tool-versions)" >> "$GITHUB_OUTPUT"
+      - name: Read tool versions
+        id: toolVersions
+        uses: ./hitobito/.github/actions/read-tool-versions
+        with:
+          working-directory: hitobito
 
-      - name: Set up Node.js
+      - name: Set up Node.js ${{ steps.toolVersions.outputs.node }}
         uses: actions/setup-node@v6
         with:
-          node-version: ${{ steps.node.outputs.version }}
+          node-version: ${{ steps.toolVersions.outputs.node }}
 
       - name: Yarn install
         working-directory: hitobito

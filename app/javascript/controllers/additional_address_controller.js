@@ -8,7 +8,7 @@ import { Controller } from "@hotwired/stimulus";
 export default class extends Controller {
   static targets = ["toggle"];
 
-  toggle(event) {
+  toggle(_event) {
     this.toggleTarget.classList.toggle("hidden");
   }
 }

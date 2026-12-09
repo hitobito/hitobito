@@ -4,9 +4,7 @@
 //  https://github.com/hitobito/hitobito.
 
 function registerTooltips() {
-  const tooltipTriggerList = Array.from(
-    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-  );
+  const tooltipTriggerList = Array.from(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
   tooltipTriggerList.forEach((el) => {
     new Tooltip(el, {
       placement: el.dataset.bsPlacement || "right",

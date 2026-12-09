@@ -7,22 +7,22 @@
 // in app/views/layouts/application.html.haml.
 
 // Custom scripts from all wagons
-import '../generated/wagon_scripts';
+import "../generated/wagon_scripts";
 
 // Action Text
-require("trix")
-require("@rails/actiontext")
+require("trix");
+require("@rails/actiontext");
 
 // prevent attaching files via drag and drop if the trix editor is nested below an element with class "no-attachments"
-document.addEventListener('trix-file-accept', function(event) {
-  if (event.target.closest('.no-attachments')) {
+document.addEventListener("trix-file-accept", (event) => {
+  if (event.target.closest(".no-attachments")) {
     event.preventDefault();
   }
 });
 
 // prevent attaching files via pasting if the trix editor is nested below an element with class "no-attachments"
-document.addEventListener('trix-attachment-add', function(event) {
-  if (event.target.closest('.no-attachments')) {
+document.addEventListener("trix-attachment-add", (event) => {
+  if (event.target.closest(".no-attachments")) {
     event.attachment.remove();
   }
 });

@@ -92,9 +92,7 @@ export default class extends Controller {
   }
 
   #getOptions() {
-    const multiple =
-      this.element.nodeName === "SELECT" &&
-      this.element.getAttribute("multiple");
+    const multiple = this.element.nodeName === "SELECT" && this.element.getAttribute("multiple");
 
     const options = {
       valueField: "id",
@@ -114,9 +112,7 @@ export default class extends Controller {
     if (this.optgroupsValue.length) options.optgroups = this.optgroupsValue;
     if (this.selectedValue.length) options.items = this.selectedValue;
     if (this.renderOptgroupFunctionValue.length)
-      options.render.optgroup_header = Function(
-        this.renderOptgroupFunctionValue,
-      )();
+      options.render.optgroup_header = Function(this.renderOptgroupFunctionValue)();
     if (this.renderOptionFunctionValue.length)
       options.render.option = Function(this.renderOptionFunctionValue)();
 
@@ -144,10 +140,10 @@ export default class extends Controller {
     return `<div class='no-results'>${this.noResultsValue}</div>`;
   }
 
-  #renderOption(data, escape) {
-    let label = `<div>${escape(data[this.labelValue])}</div>`;
+  #renderOption(data, escapeHtml) {
+    let label = `<div>${escapeHtml(data[this.labelValue])}</div>`;
     if (data.description) {
-      const desc = `<div class="muted small">${escape(data.description)}</div>`;
+      const desc = `<div class="muted small">${escapeHtml(data.description)}</div>`;
       label = `<div>${label}${desc}</div>`;
     }
     return label;

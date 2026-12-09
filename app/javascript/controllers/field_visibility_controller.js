@@ -50,15 +50,24 @@ export default class extends Controller {
   handleChange = (event) => {
     const element = event.target;
     const dataCondition = this.showWhenDataValue || this.hideWhenDataValue;
-    const shouldHide = !!(this.hideWhenDataValue || this.hideWhenPresentValue || this.hideWhenValue);
+    const shouldHide = !!(
+      this.hideWhenDataValue ||
+      this.hideWhenPresentValue ||
+      this.hideWhenValue
+    );
 
     let conditionMet;
     if (dataCondition) {
-      const source = element.tagName === "SELECT" ? element.options[element.selectedIndex] : element;
+      const source =
+        element.tagName === "SELECT" ? element.options[element.selectedIndex] : element;
       conditionMet = source?.dataset[dataCondition] === "true";
     } else {
-      const value = element.type === "checkbox" ? (element.checked ? element.value : "") : element.value;
-      conditionMet = this.showWhenPresentValue || this.hideWhenPresentValue ? !!value : value === (this.showWhenValue || this.hideWhenValue);
+      const value =
+        element.type === "checkbox" ? (element.checked ? element.value : "") : element.value;
+      conditionMet =
+        this.showWhenPresentValue || this.hideWhenPresentValue
+          ? !!value
+          : value === (this.showWhenValue || this.hideWhenValue);
     }
 
     (shouldHide ? !conditionMet : conditionMet) ? this.show() : this.hide();
@@ -83,7 +92,11 @@ export default class extends Controller {
 
   clear() {
     this.containerTarget.querySelectorAll("select").forEach((select) => {
-      select.tomselect ? select.tomselect.clear() : (select.value = "");
+      if (select.tomselect) {
+        select.tomselect.clear();
+      } else {
+        select.value = "";
+      }
     });
 
     this.containerTarget.querySelectorAll("input:not([type=hidden])").forEach((input) => {

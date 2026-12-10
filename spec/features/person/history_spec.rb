@@ -69,7 +69,7 @@ describe :person_history, js: true do
 
         role_html.click_link(title: "Bearbeiten")
 
-        expect(page).to have_current_path(edit_group_role_path(group.id, inactive_role.id))
+        expect(page).to have_current_path(edit_group_role_path(group.id, inactive_role.id, return_url: history_group_person_path(group.id, person.id)))
       end
 
       it "can edit a active role" do
@@ -78,7 +78,7 @@ describe :person_history, js: true do
 
         role_html.click_link(title: "Bearbeiten")
 
-        expect(page).to have_current_path(edit_group_role_path(group.id, role.id))
+        expect(page).to have_current_path(edit_group_role_path(group.id, role.id, return_url: history_group_person_path(group.id, person.id)))
       end
 
       it "can edit a role from future" do
@@ -89,37 +89,35 @@ describe :person_history, js: true do
 
         role_html.click_link(title: "Bearbeiten")
 
-        expect(page).to have_current_path(edit_group_role_path(group.id, future_role.id))
+        expect(page).to have_current_path(edit_group_role_path(group.id, future_role.id, return_url: history_group_person_path(group.id, person.id)))
       end
 
       it "can end a active role" do
+        active_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person,
+                                start_on: 1.month.ago)
         visit history_group_person_path(group_id: group.id, id: person.id)
-        role_html = find("tr", id: "role_#{role.id}")
+        role_html = find("tr", id: "role_#{active_role.id}")
 
-        role_html.click_link(title: "Beenden")
-
-        accept_confirm("Willst du diese Rolle wirklich beenden?") do
-          click_link "OK"
+        page.accept_confirm("Willst du diese Rolle wirklich beenden?") do
+          role_html.click_link(title: "Beenden")
         end
 
         expect(page).to have_current_path(history_group_person_path(group_id: group.id, id: person.id))
-        expect(flash[:notice]).to include "wurde erfolgreich gelöscht."
+        expect(page).to include "wurde erfolgreich gelöscht."
       end
 
-      it "can deleta a role from future" do
+      it "can delete a role from future" do
         future_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person,
-          start_on: 3.years.from_now)
+          start_on: 1.month.from_now)
         visit history_group_person_path(group_id: group.id, id: person.id)
         role_html = find("tr", id: "role_#{future_role.id}")
 
-        role_html.click_link(title: "Löschen")
-
-        accept_confirm("Wollen Sie diesen Eintrag wirklich löschen?") do
-          click_link "OK"
+        page.accept_confirm("Wollen Sie diesen Eintrag wirklich löschen?") do
+          role_html.click_link(title: "Löschen")
         end
 
         expect(page).to have_current_path(history_group_person_path(group_id: group.id, id: person.id))
-        expect(flash[:notice]).to include "wurde erfolgreich gelöscht."
+        expect(page).to include "wurde erfolgreich gelöscht."
       end
     end
   end

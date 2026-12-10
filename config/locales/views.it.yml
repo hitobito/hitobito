@@ -251,8 +251,8 @@ it:
   dropdown/people_login:
     button: "Login"
     send_login: Inviare login
-    activate_totp: Impostare l'autenticazione a due fattori
-    reset_totp: Reimpostare l'autenticazione a due fattori
+    setup_totp: Zwei-Faktor-Authentifizierung einrichten
+    setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
     disable_totp: Disattivare l'autenticazione a due fattori
     unblock_person: Sbloccare il login
 
@@ -261,8 +261,10 @@ it:
     print: "Stampare"
     labels: "Etichette"
     full: "Fattura con polizza di versamento inclusa"
+    full_without_payment_slip: "Rechnung"
     esr_only: "Polizza di versamento a parte"
     original_invoice: "Fattura originale con polizza di versamento"
+    original_invoice_without_payment_slip: "Originalrechnung"
     articles_only: "Fattura a parte"
     csv: "CSV"
     xlsx: "Excel"
@@ -636,8 +638,7 @@ it:
       required_caption: È necessario rispondere a questa domanda al momento della registrazione.
       visibility_fields:
         caption: "Einsehbar für"
-      visibility_explanation:
-        Antworten sind für %{roles} immer einsehbar. Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
+      visibility_explanation: Antworten sind für %{roles} immer einsehbar. Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
 
   assignments:
     attachment: "Mostrare l'allegato."
@@ -650,6 +651,9 @@ it:
       explanation: >-
           Personen auf der Ausschlussliste können nicht mehr in hitobito erfasst werden.
           Gespeichert wird nur ein Hash über %{attributes}.
+      explanation_optional: >-
+          Personen auf der Ausschlussliste können nicht mehr in hitobito erfasst werden.
+          Gespeichert werden nur Hashes über %{attributes}, jeweils mit und ohne %{optional_attributes}.
       person_help: Bestehende oder gelöschte Person suchen. Die Angaben unten werden dann ignoriert.
       manual_entry: Oder Angaben manuell erfassen
     create:
@@ -663,7 +667,7 @@ it:
         registered: Autenticazione a due fattori abilitata correttamente
         signed_in: Accesso effettuato correttamente
 
-      failure: One-Time code sbagliato
+      failure: Einmalcode ungültig
     new:
       title: Autenticazione a due fattori
       hint_registered_html: "Inserisci il codice visualizzato dalla tua app di autenticazione per confermare la tua identità."
@@ -671,7 +675,7 @@ it:
       copy_secret: "qui"
       hint_copy_secret_html: "Se si desidera copiare direttamente la chiave 2FA, è possibile fare clic su %{link} per copiarla."
     form:
-      totp_code: One-Time Code
+      totp_code: Einmalcode
       totp_code_placeholder: Si prega di inserire il codice a sei cifre...
       submit: Inviare
   events:
@@ -717,7 +721,7 @@ it:
       explain_application_questions: Qui potete richiedere ulteriori informazioni per la registrazione.
       explain_choices: "Non aggiungere opzioni per una risposta a testo libero."
       explain_admin_questions:
-        Hier kannst du weitere Angaben für Teilnehmende definieren, welche nur für die Anlassverwaltung verwendet werden.
+        Puoi definire qui ulteriori informazioni sui partecipanti, che verranno utilizzate esclusivamente nella gestione dell'evento.
       explain_contact_attrs:
         Qui puoi scegliere quali dati di contatto devono essere chiesti al momento dell'iscrizione.
       caption_applications_cancelable: I partecipanti si possono disiscrivere personalmente.
@@ -1232,6 +1236,7 @@ it:
     general_fields:
       payment: "Versamento per"
       payment_information_help: "Viene indicato su ogni fattura, può essere modificato in ogni fattura"
+      prices_include_vat_caption: "Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfassen"
       deprecated_payee_help: "Vecchio beneficiario prima del passaggio al nuovo formato di fattura QR"
       address_help: "Compare sulla lettera come indirizzo del mittente"
       payee_help: "Compare sulla polizza di versamento"
@@ -1262,6 +1267,7 @@ it:
         title: Cancellare fattura collettiva
         non_draft_info: 'La fattura collettiva contiene almeno una fattura che non ha lo stato “Bozza” né “Annullata”. Pertanto, la fattura collettiva non può essere cancellata.'
         confirm_delete: Vuoi davvero eliminare questa fattura collettiva?
+        message_info: "Der Brief, mit dem dieser Rechnungslauf erstellt wurde, bleibt bestehen:"
     form:
       invoice_articles:
         variable_donation:
@@ -1436,7 +1442,7 @@ it:
       caption_subscribers_may_post: "abbonati posso scrivere alla mailing list"
       caption_anyone_may_post: "Qualunque mittente può scrivere a questa mailing list."
       caption_delivery_report: "Spedire l'e-mail con conferma al mittente"
-      help_preferred_labels: "Se ci sono e-mails questi verranno spediti solo ad indirizzi e-mail con questa denominazione. Nel far questo verranno utilizzati anche indirizzi e-mail che non sono marcati come indirizzo di spedizione. "
+      help_preferred_labels: "E-Mails werden falls vorhanden, nur an E-Mailadressen mit einer dieser Kategorien verschickt. Dabei werden auch E-Mail Adressen verwendet, die nicht als Versand-Adresse markiert sind."
       help_mailchimp_sync: "Gli abbonati possono venir esportati alla lista MailChimp. Quest'azione sovrascrive la lista MailChimp ed i contatti esistenti vengono eliminati."
     form_tabs:
       general: Generale
@@ -1796,6 +1802,10 @@ it:
           one: "%{count} Giornata di formazione"
           many: "%{count} Giornate di formazione"
           other: "%{count} Giorni di formazione"
+      qualifications:
+        current_qualifications: Aktuelle Qualifikationen
+        expired_qualifications: Vergangene Qualifikationen
+
     family:
       fields:
         is_in_family_with: "È parte della famiglia di"
@@ -2001,6 +2011,7 @@ it:
       add_person: Aggiungere una persona
       import_list: Importare lista
       person_duplicate_list: Duplicati
+      tag_import: Tags hinzufügen
 
     add_requests:
       approve_title: "Accettare la richiesta"
@@ -2094,10 +2105,6 @@ it:
       remove_tags: Eliminare tags
       add_tags: Aggiungere tags
       add_to_mailing_list: Aggiungi all'abbonamento
-
-    totp_reset:
-      flashes:
-        success: Al successivo accesso verrà richiesto di impostare nuovamente l'autenticazione a due fattori.
 
     totp_disable:
       flashes:
@@ -2273,6 +2280,10 @@ it:
           (gruppi, eventi e abbonamenti; nessuna altra persona ).
       only_visible_from_above: Questo ruolo è visibile solo alle persone di questo livello, non per quelle ad un livello superiore.
 
+    end:
+      title: Beenden
+      confirm: Willst du diese Rolle wirklich beenden?
+
   roles/terminations:
     global:
       title: Uscita
@@ -2372,6 +2383,27 @@ it:
         one: "Creare tags per %{count} persone"
         many: "Creare tags per %{count} persone"
         other: "Creare tags per %{count} persone"
+    new_import:
+      title: Welche Tags sollen den Personen mit diesen Personennummern hinzugefügt werden?
+      no_entries: Auf keiner Person in dieser Gruppe können Tags erstellt werden
+      tags: Tags
+      separate_multiple_tags_with_comma: Mehrere Tags können mit Kommas abgetrennt werden
+      import_ids: Personennummern
+      import_ids_help: >
+          Personennummern der Personen mit einer aktiven Rolle in dieser Gruppe oder
+          einer Untergruppe, getrennt durch Leerzeichen, Zeilenumbrüche, Kommas oder
+          Semikolons
+      submit: Tags erstellen
+    import:
+      success:
+        zero: Es wurden keine Tags erstellt
+        one: Tags auf einer Person werden im Hintergrund erstellt
+        other: "Tags auf %{count} Personen werden im Hintergrund erstellt"
+      missing:
+        zero: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids}"
+        one: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und eine weitere"
+        other: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und %{count} weitere"
+
   service_tokens:
     abilities:
       read: Leggere
@@ -2499,6 +2531,9 @@ it:
         create: "La richiesta d'accesso per <i>%{label}</i> è stata inviata."
         update: "La richiesta d'accesso per <i>%{label}</i> è stata aggiornata: %{changeset}"
         destroy: "La richiesta d'accesso per <i>%{label}</i> è stata evasa."
+
+      role:
+        create: "%{model} <i>%{label}</i> wurde hinzugefügt: %{changeset}"
 
       deleted_person: "Persona cancellata"
       people_manager:

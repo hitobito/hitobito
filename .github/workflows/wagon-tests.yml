@@ -170,8 +170,6 @@ jobs:
   wagon_frontend_lint:
     name: JavaScript and SCSS lint
     runs-on: "ubuntu-24.04"
-    # Non-blocking until the wagon sources pass the core lint configuration
-    continue-on-error: true
 
     steps:
       - name: Check out core with the lint configuration

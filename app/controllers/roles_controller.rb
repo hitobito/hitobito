@@ -52,7 +52,7 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
   def destroy
     super do |format|
       location = return_path
-      location ||= can?(:show, entry.person) ? return_path : group_path(parent)
+      location ||= can?(:show, entry.person) ? person_path(entry.person_id) : group_path(parent)
       format.html { redirect_to(location) }
     end
   end
@@ -152,7 +152,9 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
   end
 
   def find_entry
-    Role.with_inactive.where(group_id: parent.id).find(params[:id]).tap { |role| @type = role.class }
+    Role.with_inactive.where(group_id: parent.id).find(params[:id]).tap { |role|
+      @type = role.class
+    }
   end
 
   def build_role

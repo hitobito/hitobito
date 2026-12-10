@@ -12,7 +12,8 @@ class PersonAbility < AbilityDsl::Base
 
     permission(:admin).may(:destroy).not_self
     permission(:admin).may(:totp_disable).not_self
-
+    permission(:admin).may(:history).all
+    permission(:any).may(:history).herself
     permission(:any).may(:security).herself
     permission(:any).may(:update_settings).herself_unless_only_basic_permissions_roles
     permission(:any).may(:totp_reset).herself
@@ -33,9 +34,6 @@ class PersonAbility < AbilityDsl::Base
 
     permission(:group_and_below_read).may(:show_details, :index_messages).in_same_group_or_below
     permission(:group_and_below_read).may(:show).readable_in_same_group_or_below
-
-    permission(:admin).may(:history).all
-    permission(:any).may(:history).herself
 
     permission(:group_and_below_full)
       .may(:show_full, :history)

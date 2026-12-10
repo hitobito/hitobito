@@ -379,10 +379,10 @@
 - automatische Warteliste für Anlässe (hitobito_sjas#27)
 - Tag Verwaltung unter Einstellungen
 - Anmeldungsfragen können auch nur eine Antwort haben (#1079)
-- Adressvervollständigung auf Personen (hitobito_cvp#18)
-- Tägliche Validierung der Adressen einer Person (hitobito_cvp#19)
+- Adressvervollständigung auf Personen (hitobito_die_mitte#18)
+- Tägliche Validierung der Adressen einer Person (hitobito_die_mitte#19)
 - Anlässe können den Teilnehmern erlauben, sich gegenseitig in der Teilnehmerliste zu sehen (#878)
-- Personen / Duplikate zusammenführen (hitobito_cvp#23)
+- Personen / Duplikate zusammenführen (hitobito_die_mitte#23)
 - Erstellen von Rechungen für Abonnenten von Abos
 - Bugfix: Vergangene Anlässe werden nicht mehr auf der Person angezeigt (#847)
 - Verbesserung der Mailchimp Integration und am Rechnungsmodul

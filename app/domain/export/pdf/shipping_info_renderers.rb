@@ -39,10 +39,6 @@ module Export::Pdf::ShippingInfoRenderers
   end
 
   def render_shipping_info_line(width)
-    pdf.stroke do
-      pdf.move_down 2.mm
-      pdf.horizontal_line 0, width
-      pdf.move_up 2.mm
-    end
+    pdf.stroke_horizontal_line 0, width, at: cursor - 2.mm
   end
 end

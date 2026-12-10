@@ -203,6 +203,19 @@ describe Export::Pdf::Messages::Letter do
           :render_content]
       end
 
+      it "renders addresses below shipping info at same position on every page" do
+        letter.update!(pp_post: "Group 11, Lakeview 42, 4242 Wanaka")
+        options[:stamped] = true
+        expect(text_with_position).to eq [
+          [71, 654, "Top Leader"],
+          [71, 644, "Funkystreet 42"],
+          [71, 634, "4242 Greattown"],
+          [71, 654, "Bottom Member"],
+          [71, 644, "Greatstreet 345"],
+          [71, 634, "3456 Greattown"]
+        ]
+      end
+
       it "falls back to normal rendering if stamping fails because content is to big" do
         letter.body = Faker::Lorem.paragraphs(number: 100)
         options[:stamped] = true

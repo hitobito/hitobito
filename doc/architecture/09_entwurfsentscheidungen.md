@@ -36,6 +36,7 @@ Je nach Tragweite sollen diese Entscheidungen hier dokumentiert werden. Das Vorg
 
 ## Abgeschlossen
 
+- [014 Biome, Stylelint & Prettier](./adr/014_biome-stylelint-prettier.md)
 - [008 Foreign Keys](./adr/008_foreign_keys.md)
 - [004 S3 Storage](./adr/004_s3_storage.md)
 - [005 JSON API](./adr/005_json_api.md)

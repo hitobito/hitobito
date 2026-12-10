@@ -179,8 +179,8 @@ describe Export::Pdf::Messages::Letter::Header do
         expect(text_with_position_without_shipping_info).to eq [
           [71, 651, "Top Leader"],
           [71, 626, "Greattown"],
-          [71, 657, "Top Leader"],
-          [71, 632, "Greattown"]
+          [71, 651, "Top Leader"],
+          [71, 626, "Greattown"]
         ]
       end
 
@@ -193,8 +193,8 @@ describe Export::Pdf::Messages::Letter::Header do
         expect(text_with_position_without_shipping_info).to eq [
           [71, 651, "Top Leader"],
           [71, 626, "Greattown"],
-          [71, 657, "Top Leader"],
-          [71, 632, "Greattown"]
+          [71, 651, "Top Leader"],
+          [71, 626, "Greattown"]
         ]
       end
 

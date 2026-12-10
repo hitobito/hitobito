@@ -22,7 +22,6 @@ module Release
             retry_with_reset do
               next if existing_version_again?
 
-              update_translations
               update_changelog
               update_version file: "VERSION"
               release_version @version
@@ -34,7 +33,6 @@ module Release
               retry_with_reset do
                 next if existing_version_again?
 
-                update_translations
                 update_changelog
                 update_version file: "lib/hitobito_#{wagon}/version.rb"
                 release_version @version

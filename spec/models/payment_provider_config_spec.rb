@@ -84,4 +84,17 @@ describe PaymentProviderConfig do
       expect(described_class.list).to eq([postfinance_config, ubs_config, ubs_legacy])
     end
   end
+
+  describe "#to_s" do
+    it "includes model name, id, provider and group" do
+      expect(postfinance_config.to_s)
+        .to eq("Zahlungsschnittstelle #{postfinance_config.id}: Bottom One <-> Postfinance")
+    end
+
+    it "omits the group without invoice config" do
+      config = described_class.new(id: 42, payment_provider: "ubs")
+
+      expect(config.to_s).to eq("Zahlungsschnittstelle 42: UBS")
+    end
+  end
 end

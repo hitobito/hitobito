@@ -78,6 +78,23 @@ describe OidcClaimSetup do
     end
   end
 
+  describe "name and with_roles combined" do
+    let(:scope) { "name with_roles" }
+
+    it "serves claims registered under both scopes once, with the owner's values" do
+      expect(claims[:given_name]).to eq owner.first_name
+      expect(claim_keys.count("given_name")).to eq 1
+      expect(claim_keys).not_to include "with_roles_given_name"
+    end
+
+    it "uses the given resource owner instead of looking it up again" do
+      expected = claims
+      expect(Doorkeeper::OpenidConnect.configuration).not_to receive(:resource_owner_from_access_token)
+
+      expect(Doorkeeper::OpenidConnect::ClaimsBuilder.generate(token, response, owner)).to eq expected
+    end
+  end
+
   describe "nextcloud" do
     let(:scope) { :nextcloud }
 

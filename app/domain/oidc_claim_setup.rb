@@ -68,7 +68,7 @@ class OidcClaimSetup
 
   def build_key(name, scope)
     @keys ||= []
-    key = @keys.exclude?(name) ? name : [scope, name].join("_")
+    key = @keys.exclude?(name) ? name : :"#{scope}_#{name}"
     key.tap { @keys << key }
   end
 

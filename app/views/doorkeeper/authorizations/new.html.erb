@@ -12,7 +12,7 @@
   <% if @pre_auth.scopes.count > 0 %>
     <div id="oauth-permissions">
       <div class="well help">
-        <p><%= t('.able_to') %>:</p>
+        <p><%= t('.able_to') %></p>
 
         <ul>
           <% @pre_auth.scopes.each do |scope| %>

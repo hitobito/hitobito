@@ -1646,6 +1646,9 @@ de:
             must_be_accepted: muss akzeptiert werden
 
   doorkeeper:
+    authorizations:
+      show:
+        title: "Autorisierungscode:"
     scopes:
       email: Lesen deiner E-Mail Adresse
       name: Lesen deiner E-Mail Adresse und Name

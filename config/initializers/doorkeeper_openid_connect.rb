@@ -83,8 +83,9 @@ class Doorkeeper::OpenidConnect::ClaimsBuilder
   # Patch the claims generate method, because doorkeeper does not allow to serve the same claim on
   # two different scopes and also ignores its own NormalClaim#name attribute, so we can't have
   # multiple separate claims with different scopes and the same name either.
-  def self.generate(access_token, response)
-    resource_owner = Doorkeeper::OpenidConnect.configuration.resource_owner_from_access_token.call(access_token)
+  def self.generate(access_token, response, resource_owner = nil)
+    resource_owner ||= Doorkeeper::OpenidConnect.configuration
+      .resource_owner_from_access_token.call(access_token)
 
     Doorkeeper::OpenidConnect.configuration.claims.to_h.map do |name, claim|
       if access_token.scopes.exists?(claim.scope) && claim.response.include?(response)

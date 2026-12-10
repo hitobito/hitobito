@@ -178,7 +178,8 @@ class Person < ActiveRecord::Base # rubocop:disable Metrics/ClassLength
     :trackable,
     :timeoutable,
     :validatable,
-    :confirmable
+    :confirmable,
+    :registerable
 
   include Groups
   include Contactable

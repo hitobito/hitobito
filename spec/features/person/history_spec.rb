@@ -22,7 +22,7 @@ describe :person_history, js: true do
         visit history_group_person_path(group_id: role.group_id, id: person.id)
 
         expect(page).to have_no_link(nil,
-                                     href: new_group_role_termination_path(role.group_id, role.id))
+          href: new_group_role_termination_path(role.group_id, role.id))
       end
 
       it "is visible for role with terminatable?=true" do
@@ -31,14 +31,14 @@ describe :person_history, js: true do
         visit history_group_person_path(group_id: role.group_id, id: person.id)
 
         expect(page).to have_link("Austritt",
-                                  href: new_group_role_termination_path(role.group_id, role.id))
+          href: new_group_role_termination_path(role.group_id, role.id))
       end
     end
 
     context "sections" do
       before do
         Fabricate(Group::TopGroup::Member.name.to_sym, group: role.group, person: person,
-                  start_on: 3.years.ago, end_on: 2.years.ago)
+          start_on: 3.years.ago, end_on: 2.years.ago)
         visit history_group_person_path(group_id: role.group_id, id: person.id)
       end
 
@@ -62,7 +62,8 @@ describe :person_history, js: true do
 
     context "roles" do
       it "can edit a inactive role" do
-        inactive_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person, start_on: 3.years.ago, end_on: 2.years.ago)
+        inactive_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person,
+          start_on: 3.years.ago, end_on: 2.years.ago)
         visit history_group_person_path(group_id: group.id, id: person.id)
         role_html = find("tr", id: "role_#{inactive_role.id}")
 
@@ -81,7 +82,8 @@ describe :person_history, js: true do
       end
 
       it "can edit a role from future" do
-        future_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person, start_on: 3.years.from_now)
+        future_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person,
+          start_on: 3.years.from_now)
         visit history_group_person_path(group_id: group.id, id: person.id)
         role_html = find("tr", id: "role_#{future_role.id}")
 
@@ -105,7 +107,8 @@ describe :person_history, js: true do
       end
 
       it "can deleta a role from future" do
-        future_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person, start_on: 3.years.from_now)
+        future_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person,
+          start_on: 3.years.from_now)
         visit history_group_person_path(group_id: group.id, id: person.id)
         role_html = find("tr", id: "role_#{future_role.id}")
 
@@ -120,6 +123,7 @@ describe :person_history, js: true do
       end
     end
   end
+
   context "user" do
     let(:role) { roles(:bottom_member) }
     let(:person) { role.person }
@@ -128,7 +132,6 @@ describe :person_history, js: true do
     before { sign_in(person) }
 
     context "roles" do
-
       it "can not edit a role" do
         visit history_group_person_path(group_id: group.id, id: person.id)
         role_html = find("tr", id: "role_#{role.id}")

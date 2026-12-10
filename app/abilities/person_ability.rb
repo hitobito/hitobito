@@ -34,6 +34,14 @@ class PersonAbility < AbilityDsl::Base
     permission(:group_and_below_read).may(:show_details, :index_messages).in_same_group_or_below
     permission(:group_and_below_read).may(:show).readable_in_same_group_or_below
 
+    permission(:admin)
+      .may(:history)
+      .all
+
+    permission(:any)
+      .may(:history)
+      .herself
+
     permission(:group_and_below_full)
       .may(:show_full, :history)
       .in_same_group_or_below

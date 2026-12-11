@@ -69,7 +69,8 @@ describe :person_history, js: true do
 
         role_html.click_link(title: "Bearbeiten")
 
-        expect(page).to have_current_path(edit_group_role_path(group.id, inactive_role.id, return_url: history_group_person_path(group.id, person.id)))
+        expect(page).to have_current_path(edit_group_role_path(group.id, inactive_role.id,
+          return_url: history_group_person_path(group.id, person.id)))
       end
 
       it "can edit a active role" do
@@ -78,7 +79,8 @@ describe :person_history, js: true do
 
         role_html.click_link(title: "Bearbeiten")
 
-        expect(page).to have_current_path(edit_group_role_path(group.id, role.id, return_url: history_group_person_path(group.id, person.id)))
+        expect(page).to have_current_path(edit_group_role_path(group.id, role.id,
+          return_url: history_group_person_path(group.id, person.id)))
       end
 
       it "can edit a role from future" do
@@ -89,12 +91,13 @@ describe :person_history, js: true do
 
         role_html.click_link(title: "Bearbeiten")
 
-        expect(page).to have_current_path(edit_group_role_path(group.id, future_role.id, return_url: history_group_person_path(group.id, person.id)))
+        expect(page).to have_current_path(edit_group_role_path(group.id, future_role.id,
+          return_url: history_group_person_path(group.id, person.id)))
       end
 
       it "can end a active role" do
         active_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person,
-                                start_on: 1.month.ago)
+          start_on: 1.month.ago)
         visit history_group_person_path(group_id: group.id, id: person.id)
         role_html = find("tr", id: "role_#{active_role.id}")
 
@@ -103,7 +106,7 @@ describe :person_history, js: true do
         end
 
         expect(page).to have_current_path(history_group_person_path(group_id: group.id, id: person.id))
-        expect(page).to include "wurde erfolgreich gelöscht."
+        expect(page).to have_content "wurde erfolgreich gelöscht."
       end
 
       it "can delete a role from future" do
@@ -117,7 +120,7 @@ describe :person_history, js: true do
         end
 
         expect(page).to have_current_path(history_group_person_path(group_id: group.id, id: person.id))
-        expect(page).to include "wurde erfolgreich gelöscht."
+        expect(page).to have_content "wurde erfolgreich gelöscht."
       end
     end
   end

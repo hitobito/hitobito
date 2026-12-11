@@ -761,6 +761,25 @@ describe RolesController do
       }
       is_expected.to redirect_to group_person_path(group, person)
     end
+
+    it "PUT edit redirects to people after edit" do
+      put :update, params: {
+        group_id: group.id,
+        id: role.id,
+        role: {group_id: group.id, person_id: person.id, type: Group::TopGroup::Member.sti_name},
+        return_url: history_group_person_path(group, person)
+      }
+      is_expected.to redirect_to history_group_person_path(group, person)
+    end
+
+    it "DELETE destroy redirects to people after delete" do
+      delete :destroy, params: {
+        group_id: group.id,
+        id: role.id,
+        return_url: history_group_person_path(group, person)
+      }
+      is_expected.to redirect_to history_group_person_path(group, person)
+    end
   end
 
   describe "XHR PATCH inline update" do

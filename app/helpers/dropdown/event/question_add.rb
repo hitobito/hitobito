@@ -14,7 +14,7 @@ module Dropdown
       def initialize(template, group, event, admin: false)
         label = I18n.t("global.associations.add")
         super(template, label)
-        @main_link = "javascript:void(0)"
+        @main_link = "#"
         @button_group_class = "dropdown align-with-form"
         @group = group
         @event = event
@@ -53,7 +53,7 @@ module Dropdown
         ::Event::QuestionTemplate.applicable_to([group], event_type:, admin:,
           default: [true, false]).each do |question_template|
           derived_question = question_template.derive_question
-          add_item(question_template.to_s, "javascript:void(0)",
+          add_item(question_template.to_s, "#",
             data: {action: "events--question-template-nested-form#addFromTemplate",
                    template_attributes: derived_question.attributes
             .merge(template_id: derived_question.template_id,

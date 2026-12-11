@@ -38,10 +38,7 @@ export default class extends Controller {
       },
     })
       .then((response) => response.text())
-      // Indirect eval always runs in the global scope, like jQuery.globalEval.
-      // biome-ignore lint/security/noGlobalEval: indirect eval runs in global scope, like jQuery.globalEval
-      // biome-ignore lint/complexity/noCommaOperator: comma call form is what makes eval indirect
-      .then((js) => (0, eval)(js))
+      .then((js) => $.globalEval(js))
       .finally(() => $(form).trigger("ajax:complete"));
   }
 }

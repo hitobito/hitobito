@@ -369,7 +369,7 @@ class StandardFormBuilder < ActionView::Helpers::FormBuilder
             content = content_tag(:div, content, class: "col-md-10")
 
             content << content_tag(:div,
-              template.link_to(icon(:times), "javascript:void(0)", class: "remove_nested_fields",
+              template.link_to(icon(:times), "#", class: "remove_nested_fields",
                 data: {action: "nested-form#remove"}),
               class: "col-md-2")
             content_tag(:div, content, html_options)

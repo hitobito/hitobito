@@ -100,10 +100,7 @@ module RolesHelper
     if roles.length > 1
       url_for
     else
-      person = roles.first.person
-      group_id = person.primary_group_id if person.primary_group_id != roles.first.group_id
-      group_id ||= Group.root_id
-      history_group_person_path(group_id, roles.first.person_id)
+      history_group_person_path(Group.root_id, roles.first.person_id)
     end
   end
 

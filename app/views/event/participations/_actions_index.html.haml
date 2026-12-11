@@ -11,5 +11,5 @@
 
 = dropdown_people_export(can?(:index_full_participations, @event))
 
-= action_button(t('global.button.print'), 'javascript:window.print();', :print)
+= action_button(t('global.button.print'), '#', :print, data: {print: true})
 

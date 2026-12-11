@@ -9,4 +9,4 @@
 = f.rich_text_area :body, rows: 20
 = f.help_block(@custom_content_template&.available_placeholders)
 = content_tag(:div) do
-  = link_to(t(".remove"), "javascript:void(0)", data: { action: "nested-form#remove" }, class: "mt-3")
+  = link_to(t(".remove"), "#", data: { action: "nested-form#remove" }, class: "mt-3")

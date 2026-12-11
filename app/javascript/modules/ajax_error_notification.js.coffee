@@ -5,10 +5,10 @@
 
 # show alert if ajax requests fail, unless the failed response is JavaScript (e.g. validation errors
 # rendered with format.js). jQuery 3 does not evaluate failed responses, so they are evaluated here
-# with indirect eval, which scopes top-level const declarations per response.
+# with jQuery.globalEval, the same way as successful responses.
 $(document).on('ajax:error', (event, xhr, status, error) ->
   if xhr?.getResponseHeader('Content-Type')?.match(/javascript/)
-    window.eval(xhr.responseText)
+    $.globalEval(xhr.responseText)
   else
     alert('Sorry, something went wrong\n(' + error + ')'))
 

@@ -37,12 +37,13 @@
     %aside.col-lg-5.offset-lg-1
       = render "invoice_aside", invoice: entry.invoice
 
-:javascript
-  $(document).ready(function() {
-    $.rails.ajax({
-      url: '#{group_mailing_list_recipient_counts_path(message_type: entry.type, message: { send_to_households: entry.send_to_households })}',
-      success: function(data, status, xhr) {
-        $('#recipient-count-spinner').hide();
-      }
-    })
-  });
+= javascript_tag do
+  :plain
+    $(document).ready(function() {
+      $.rails.ajax({
+        url: '#{group_mailing_list_recipient_counts_path(message_type: entry.type, message: { send_to_households: entry.send_to_households })}',
+        success: function(data, status, xhr) {
+          $('#recipient-count-spinner').hide();
+        }
+      })
+    });

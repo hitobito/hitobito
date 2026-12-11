@@ -17,6 +17,24 @@ import "../expose_globals";
 // Dependencies
 import "jquery-ujs";
 
+// Scripts in ajax responses (format.js) are evaluated by jQuery, which needs the page's CSP nonce.
+const cspNonce = document.querySelector('meta[name="csp-nonce"]')?.content;
+if (cspNonce) {
+  const globalEval = jQuery.globalEval;
+  jQuery.globalEval = (code, options, doc) => globalEval(code, { nonce: cspNonce, ...options }, doc);
+}
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest?.("[data-print]")) return;
+  event.preventDefault();
+  window.print();
+});
+
+// Links with href="#" only trigger Stimulus actions; they must not scroll or change the URL.
+document.addEventListener("click", (event) => {
+  if (event.target.closest?.('a[href="#"]')) event.preventDefault();
+});
+
 // jQuery UI
 //
 // jquery-ui's UMD files declare internal deps (e.g. datepicker needs

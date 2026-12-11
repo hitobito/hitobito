@@ -17,7 +17,7 @@
 
 = render_extensions :actions_export_index
 
-= action_button(t('global.button.print'), 'javascript:window.print();', :print)
+= action_button(t('global.button.print'), '#', :print, data: {print: true})
 
 - if can?(:manage_person_duplicates, @group)
   = action_button(t('.person_duplicate_list'), group_person_duplicates_path(@group), :'user-friends')

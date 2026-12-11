@@ -2644,7 +2644,7 @@ fr:
 
   period_invoice_template:
     role_count_item_fields:
-      choose_role_types: Sélectionner les types de rouleaux
+      choose_role_types: Sélectionner les types de rôles
 
   wallets:
     google:

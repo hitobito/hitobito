@@ -9,6 +9,7 @@
             roles_type_options(@group, entry),
             roles_type_select_options(@group, entry),
             class: 'form-select form-select-sm',
+            disabled: entry.persisted? && entry.ended?,
             data: { remote: true,
                     url: details_group_roles_path(@group),
                     placeholder: ta(:please_select),

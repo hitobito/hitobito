@@ -3,7 +3,7 @@
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
-class PersonAbility < AbilityDsl::Base
+class PersonAbility < AbilityDsl::Base # rubocop:todo Metrics/ClassLength
   include AbilityDsl::Constraints::Person
 
   on(Person) do # rubocop:todo Metrics/BlockLength
@@ -12,7 +12,8 @@ class PersonAbility < AbilityDsl::Base
 
     permission(:admin).may(:destroy).not_self
     permission(:admin).may(:totp_disable).not_self
-
+    permission(:admin).may(:history).all
+    permission(:any).may(:history).herself
     permission(:any).may(:security).herself
     permission(:any).may(:update_settings).herself_unless_only_basic_permissions_roles
     permission(:any).may(:totp_reset).herself

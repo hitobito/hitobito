@@ -54,11 +54,12 @@ class ApplicationController < ActionController::Base
   private
 
   def fetch_person
-    if current_person.roles.present?
+    person = Person.find(params[:id])
+    if person.roles.present?
       group.people.find(params[:id])
     else
       group
-      Person.find(params[:id])
+      person
     end
   end
 

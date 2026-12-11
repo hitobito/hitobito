@@ -51,7 +51,8 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
 
   def destroy
     super do |format|
-      location = can?(:show, entry.person) ? person_path(entry.person_id) : group_path(parent)
+      location = return_path
+      location ||= can?(:show, entry.person) ? person_path(entry.person_id) : group_path(parent)
       format.html { redirect_to(location) }
     end
   end
@@ -151,7 +152,9 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
   end
 
   def find_entry
-    model_scope.with_inactive.find(params[:id]).tap { |role| @type = role.class }
+    Role.with_inactive.where(group_id: parent.id).find(params[:id]).tap { |role|
+      @type = role.class
+    }
   end
 
   def build_role
@@ -222,9 +225,18 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
   end
 
   def after_update_location
-    return group_person_path(entry.group_id, entry.person_id) unless entry.ended?
+    unless entry.ended?
+      return url_for return_path_options if return_path.present?
+      return group_person_path(entry.group_id, entry.person_id)
+    end
 
     can?(:show, entry.person) ? person_path(entry.person_id) : group_path(parent)
+  end
+
+  def return_path_options
+    return_path_options = Rails.application.routes.recognize_path(return_path)
+    return_path_options[:group_id] = entry.group_id
+    return_path_options
   end
 
   def set_group_selection

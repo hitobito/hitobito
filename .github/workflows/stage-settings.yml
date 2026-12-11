@@ -99,6 +99,9 @@ jobs:
           project="${instance_identifier//_/-}"
           echo "project=${project}" >> "$GITHUB_OUTPUT"
 
+          if [[ "${DRY_RUN}" = 'true' ]]; then DRY_PUSH=true; fi
+          if [[ "${DRY_PUSH}" = 'true' ]]; then DRY_DEPLOY=true; fi
+
           if [[ "${DRY_RUN}" = 'true' ]]; then
             echo 'dry_run=-n' >> "$GITHUB_OUTPUT"
           else

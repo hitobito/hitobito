@@ -47,11 +47,11 @@ on:
         required: false
         type: boolean
         default: false
-      #prevent_deployment:
-      #  description: "Do not update the deployment-repo"
-      #  required: false
-      #  type: boolean
-      #  default: false
+      prevent_deployment:
+        description: "Do not update the deployment-repo"
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       composition:
@@ -89,11 +89,11 @@ on:
         required: false
         type: boolean
         default: false
-      #prevent_deployment:
-      #  description: "Do not update the deployment-repo"
-      #  required: false
-      #  type: boolean
-      #  default: false
+      prevent_deployment:
+        description: "Do not update the deployment-repo"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -108,7 +108,7 @@ jobs:
       release_type: ${{ inputs.release_type }}
       prevent_prepare: ${{ inputs.prevent_prepare }}
       prevent_push: ${{ inputs.prevent_push }}
-      prevent_deployment: false # ${{ inputs.prevent_deployment }}
+      prevent_deployment: ${{ inputs.prevent_deployment }}
 
   version:
     uses: ./.github/workflows/next-version.yml
@@ -153,7 +153,6 @@ jobs:
 
   deploy:
     uses: ./.github/workflows/update_image.yml
-    # if: ${{ needs.settings.outputs.update_deployment == 'true' }}
     needs:
       - settings
       - version
@@ -165,4 +164,5 @@ jobs:
       image_tag: ${{ needs.version.outputs.version }}
       image_ref: rails
       identifier: ${{ needs.settings.outputs.namespace_name }}
+      dry_run: ${{ needs.settings.outputs.update_deployment != 'true' }}
     secrets: inherit

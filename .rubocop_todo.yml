@@ -88,7 +88,6 @@ RSpec/MissingExampleGroupArgument:
 Rails/ApplicationController:
   Exclude:
     - 'app/controllers/errors_controller.rb'
-    - 'app/controllers/csp_reports_controller.rb'
     - 'app/controllers/healthz_controller.rb'
     - 'app/controllers/oauth/profiles_controller.rb'
 

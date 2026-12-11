@@ -487,9 +487,9 @@ fr:
         many: Factures collective
         other: Factures collective
       period_invoice_template/role_count_item:
-        one: Rollen-Abrechnung
-        many: Rollen-Abrechnungen
-        other: Rollen-Abrechnungen
+        one: Facturation par rôle
+        many: Facturation par rôle
+        other: Facturation par rôle
       oauth/application:
         one: Application OAuth
         many: Applications OAuth
@@ -1089,7 +1089,7 @@ fr:
       pass_grant:
         pass_definition: Pass-Definition
         grantor: Berechtigende Gruppe
-        related_role_types: Rollentypen
+        related_role_types: Type de rôle
 
       pass:
         member_name: Mitgliedsname

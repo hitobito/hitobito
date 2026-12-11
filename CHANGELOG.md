@@ -37,6 +37,7 @@
 - Neue Telefonnummern und zusätzliche E-Mail-Adressen sind standardmässig nicht mehr öffentlich sichtbar (#4085)
 - Bevorzugte E-Mail-Kategorien einer Mailing-Liste werden über ein Mehrfachauswahlfeld statt Freitext gepflegt (#4482)
 - Auf dem Anmeldungen-Tab in Kursen werden die Einträge nach Anmeldedatum sortiert (hitobito_youth#156)
+- JSON:API: Teilnahmen können mit `filter[active]=false` bzw. `filter[active]=all` abgefragt werden. Ohne Filter werden weiterhin nur aktive Teilnahmen geliefert (hitobito_sac_cas#2782)
 
 ## Version 2.11
 

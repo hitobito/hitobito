@@ -43,10 +43,13 @@ module JsonApi
       # managers
       can_read_if(participant_type: "Person",
         participant_id: user.people_manageds.select(:managed_id))
+
+      # from event.participations_visible
+      can_read_if(event_id: visible_participation_events, active: true)
     end
 
     def define_abilities_from_service_token_or_person
-      # from event roles and event.participations_visible
+      # from event roles
       can_read_if(event_id: participation_read_events)
 
       # from layer_and_below_* and group_and_below_* roles
@@ -76,8 +79,7 @@ module JsonApi
       .where("waiting_list IS true OR priority_2_id IS NOT NULL OR priority_3_id IS NOT NULL")
 
     def participation_read_events
-      @participation_read_events ||= (visible_participation_events +
-        event_role_permissions.flat_map { |permission| events_with_permission(permission) }).uniq
+      event_role_permissions.flat_map { |permission| events_with_permission(permission) }.uniq
     end
 
     def visible_participation_events

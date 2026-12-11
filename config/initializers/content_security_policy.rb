@@ -5,6 +5,7 @@
 # https://guides.rubyonrails.org/security.html#content-security-policy-header
 #
 # Violations are only reported by default. Set RAILS_CSP_ENFORCE=true to block them.
+# Violations are sent to SENTRY_CSP_ENDPOINT (the GlitchTip/Sentry security endpoint) if set.
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self, :https
@@ -18,7 +19,8 @@ Rails.application.configure do
     policy.connect_src :self, :https
     policy.form_action :self, :https
     policy.frame_ancestors :self
-    policy.report_uri "/csp-violation-reports"
+    csp_endpoint = ENV["SENTRY_CSP_ENDPOINT"]
+    policy.report_uri csp_endpoint if csp_endpoint.present?
   end
 
   # Turbo swaps page bodies without reloading the document, so the nonce must stay the same

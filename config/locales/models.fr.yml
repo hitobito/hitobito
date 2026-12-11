@@ -1732,6 +1732,9 @@ fr:
             must_be_accepted: doit être accepté
 
   doorkeeper:
+    authorizations:
+      show:
+        title: "Autorisierungscode:"
     scopes:
       email: Lecture de votre adresse e-mail. Pour que le login puisse se dérouler correctement, nous avons besoin de votre adresse e-mail.
       name: Lecture de votre nom. Pour que le login puisse se dérouler correctement, nous avons besoin de votre nom.

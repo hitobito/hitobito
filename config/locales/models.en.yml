@@ -1641,6 +1641,9 @@ en:
             must_be_accepted: must be accepted
 
   doorkeeper:
+    authorizations:
+      show:
+        title: "Autorisierungscode:"
     scopes:
       email: Read your e-mail address
       name: Read your e-mail address and name

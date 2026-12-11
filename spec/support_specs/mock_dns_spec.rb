@@ -28,6 +28,20 @@ describe MockDns do
     expect_no_dns_server_contacted
   end
 
+  context "with an added mail domain" do
+    before { MockDns.add_mail_domains("wagon.example") }
+
+    after { MockDns.records.except!("wagon.example", "mail.wagon.example") }
+
+    it "answers its mail server" do
+      mx_records = dns.getresources("wagon.example", Resolv::DNS::Resource::IN::MX)
+
+      expect(mx_records.map { |mx| mx.exchange.to_s }).to eq ["mail.wagon.example"]
+      expect(dns.getaddress("mail.wagon.example").to_s).to eq "192.0.2.1"
+      expect_no_dns_server_contacted
+    end
+  end
+
   it "answers nothing for any other domain" do
     expect(dns.getresources("bluewin.com", Resolv::DNS::Resource::IN::MX)).to be_empty
     expect { dns.getaddress("bluewin.com") }.to raise_error(Resolv::ResolvError)

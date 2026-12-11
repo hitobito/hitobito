@@ -5,18 +5,23 @@
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
-# Answers all DNS lookups from RECORDS instead of querying a DNS server.
+# Answers all DNS lookups from the records of the added mail domains instead of querying a DNS server.
 module MockDns
-  MAIL_DOMAINS = %w[hitobito.ch puzzle.ch sender.com to.com].freeze
+  def self.add_mail_domains(*domains)
+    domains.each do |domain|
+      records[domain] = [Resolv::DNS::Resource::IN::MX.new(10, Resolv::DNS::Name.create("mail.#{domain}"))]
+      records["mail.#{domain}"] = [Resolv::DNS::Resource::IN::A.new("192.0.2.1")]
+    end
+  end
 
-  RECORDS = MAIL_DOMAINS.each_with_object({}) do |domain, records|
-    records[domain] = [Resolv::DNS::Resource::IN::MX.new(10, Resolv::DNS::Name.create("mail.#{domain}"))]
-    records["mail.#{domain}"] = [Resolv::DNS::Resource::IN::A.new("192.0.2.1")]
-  end.freeze
+  def self.records
+    @records ||= {}
+  end
 
   def each_resource(name, typeclass, &)
-    RECORDS.fetch(name.to_s.downcase, []).grep(typeclass).each(&)
+    MockDns.records.fetch(name.to_s.downcase, []).grep(typeclass).each(&)
   end
 end
 
+MockDns.add_mail_domains("hitobito.ch", "puzzle.ch", "sender.com", "to.com")
 Resolv::DNS.prepend(MockDns)

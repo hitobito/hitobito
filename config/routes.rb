@@ -15,8 +15,6 @@ Hitobito::Application.routes.draw do
   get "/healthz/mail", to: "healthz/mail#show"
   get "/healthz/truemail", to: "healthz#show"
 
-  post "/csp-violation-reports", to: "csp_reports#create"
-
   use_doorkeeper_openid_connect
 
   # custom oidc RP logout

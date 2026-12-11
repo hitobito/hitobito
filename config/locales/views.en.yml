@@ -250,8 +250,8 @@ en:
   dropdown/people_login:
     button: "Login"
     send_login: Send login
-    activate_totp: Set up two-factor authentication
-    reset_totp: Reset two-factor authentication
+    setup_totp: Zwei-Faktor-Authentifizierung einrichten
+    setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
     disable_totp: Disable two-factor authentication
     unblock_person: Unblock Login
 
@@ -260,8 +260,10 @@ en:
     print: "print"
     labels: "labels"
     full: "Invoice with payment slip"
+    full_without_payment_slip: "Rechnung"
     esr_only: "Payment slip separattely"
     original_invoice: "Originalrechnung inkl. Einzahlungsschein"
+    original_invoice_without_payment_slip: "Originalrechnung"
     articles_only: "Invoice separately"
     csv: "CSV"
     xlsx: "Excel"
@@ -632,8 +634,7 @@ en:
       required_caption: 'This question must be answered during registration. '
       visibility_fields:
         caption: "Einsehbar für"
-      visibility_explanation:
-        Antworten sind für %{roles} immer einsehbar. Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
+      visibility_explanation: Antworten sind für %{roles} immer einsehbar. Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
 
   assignments:
     attachment: "Show attachment"
@@ -662,7 +663,7 @@ en:
         registered: Two-factor authentication successfully activated
         signed_in: Successfully logged in
 
-      failure: One-Time Code incorrect
+      failure: Einmalcode ungültig
     new:
       title: Two-factor authentication
       hint_registered_html: "Bitte gib den angezeigten Code aus deiner Authenticator-App an, um deine Identität zu bestätigen."
@@ -670,7 +671,7 @@ en:
       copy_secret: "Here"
       hint_copy_secret_html: "Wenn du den 2FA-Schlüssel direkt kopieren möchtest, kannst du %{link} klicken, um ihn zu kopieren."
     form:
-      totp_code: One-Time Code
+      totp_code: Einmalcode
       totp_code_placeholder: Bitte sechsstelligen Code eingeben...
       submit: Send
   events:
@@ -1222,6 +1223,7 @@ en:
     general_fields:
       payment: "Einzahlung für"
       payment_information_help: "Listed in each invoice, can be adjusted per invoice"
+      prices_include_vat_caption: "Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfassen"
       deprecated_payee_help: "Alter Zahlungsempfänger vor Umstellung auf neues QR-Rechnungsformat"
       address_help: "Sender address on letter"
       payee_help: "for the payment slip"
@@ -1252,6 +1254,7 @@ en:
         title: Delete billing run
         non_draft_info: 'The invoice run contains at least one invoice that does not have the status ‘Draft’ or ‘Cancelled’. Therefore, the invoice run cannot be deleted.'
         confirm_delete: Are you sure you want to delete this billing run?
+        message_info: "Der Brief, mit dem dieser Rechnungslauf erstellt wurde, bleibt bestehen:"
     form:
       invoice_articles:
         variable_donation:
@@ -1410,7 +1413,7 @@ en:
       caption_subscribers_may_post: "Subscribers may write to the mailing list"
       caption_anyone_may_post: "Anyone may write to the mailing list"
       caption_delivery_report: "Send email with report to sender"
-      help_preferred_labels: "If available, emails are only sent to email addresses with this designation. Email addresses that are not marked as a dispatch address are also used."
+      help_preferred_labels: "E-Mails werden falls vorhanden, nur an E-Mailadressen mit einer dieser Kategorien verschickt. Dabei werden auch E-Mail Adressen verwendet, die nicht als Versand-Adresse markiert sind."
       help_mailchimp_sync: "Subscribers can be exported to the MailChimp list. This action overwrites the MailChimp list and existing contacts are deleted."
     form_tabs:
       general: Allgemein
@@ -1758,6 +1761,10 @@ en:
         training_days:
           one: "%{count} Training day"
           other: "%{count} Training days"
+      qualifications:
+        current_qualifications: Aktuelle Qualifikationen
+        expired_qualifications: Vergangene Qualifikationen
+
     family:
       fields:
         is_in_family_with: "Is part of the family of"
@@ -1952,6 +1959,7 @@ en:
       add_person: Add Person
       import_list: Import list
       person_duplicate_list: Duplicates
+      tag_import: Tags hinzufügen
 
     add_requests:
       approve_title: "Approve request"
@@ -2043,10 +2051,6 @@ en:
       remove_tags: Remove tags
       add_tags: Add tags
       add_to_mailing_list: Zu Abo hinzufügen
-
-    totp_reset:
-      flashes:
-        success: You will be asked to set up two-factor authentication again the next time you log in
 
     totp_disable:
       flashes:
@@ -2323,6 +2327,27 @@ en:
       submit:
         one: "Tags created for one person"
         other: "Tags created for %{count} persons"
+    new_import:
+      title: Welche Tags sollen den Personen mit diesen Personennummern hinzugefügt werden?
+      no_entries: Auf keiner Person in dieser Gruppe können Tags erstellt werden
+      tags: Tags
+      separate_multiple_tags_with_comma: Mehrere Tags können mit Kommas abgetrennt werden
+      import_ids: Personennummern
+      import_ids_help: >
+          Personennummern der Personen mit einer aktiven Rolle in dieser Gruppe oder
+          einer Untergruppe, getrennt durch Leerzeichen, Zeilenumbrüche, Kommas oder
+          Semikolons
+      submit: Tags erstellen
+    import:
+      success:
+        zero: Es wurden keine Tags erstellt
+        one: Tags auf einer Person werden im Hintergrund erstellt
+        other: "Tags auf %{count} Personen werden im Hintergrund erstellt"
+      missing:
+        zero: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids}"
+        one: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und eine weitere"
+        other: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und %{count} weitere"
+
   service_tokens:
     abilities:
       read: Read

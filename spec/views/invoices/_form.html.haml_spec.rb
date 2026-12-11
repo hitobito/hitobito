@@ -12,6 +12,7 @@ describe "invoices/_form.html.haml" do
       parent: group,
       group: group,
       cancel_url: "",
+      prices_include_vat?: false,
       model_class: Invoice,
       entry: invoice.decorate,
       path_args: [group, invoice]
@@ -32,5 +33,17 @@ describe "invoices/_form.html.haml" do
       "BEI-18 - Beitrag Erwachsene",
       "ABO-NEWS - Abonnement der Mitgliederzeitschrift"
     ])
+  end
+
+  it "renders the shipping fields" do
+    expect(dom).to have_select("invoice_shipping_method")
+    expect(dom).to have_field("invoice_pp_post")
+  end
+
+  it "does not render disabled shipping fields" do
+    allow(Invoice).to receive(:shippable_attributes).and_return([:pp_post])
+
+    expect(dom).not_to have_select("invoice_shipping_method")
+    expect(dom).to have_field("invoice_pp_post")
   end
 end

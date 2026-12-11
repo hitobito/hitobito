@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2019, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -48,6 +48,7 @@ describe Export::Tabular::Invoices::Row do
        "recipient_first_name" => "Top",
        "recipient_last_name" => "Leader",
        "recipient_address_care_of" => nil,
+       "recipient_address_addition" => nil,
        "recipient_street" => "Greatstreet",
        "recipient_housenumber" => "345",
        "recipient_postbox" => nil,
@@ -59,8 +60,14 @@ describe Export::Tabular::Invoices::Row do
        "payee_housenumber" => "37",
        "payee_zip_code" => "3007",
        "payee_town" => "Bern",
-       "payee_country" => "CH"}
+       "payee_country" => "CH",
+       "payee_iban" => nil}
     )
+  end
+
+  it "reads the iban of the invoice as payee iban" do
+    invoice.iban = "CH93 0076 2011 6238 5295 7"
+    expect(subject.fetch(:payee_iban)).to eq "CH93 0076 2011 6238 5295 7"
   end
 
   it "does not include separators for large numbers" do

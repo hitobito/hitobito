@@ -35,6 +35,7 @@
 #  payment_purpose              :text
 #  payment_slip                 :string           default("ch_es"), not null
 #  pp_post                      :string
+#  recipient_address_addition   :string
 #  recipient_address_care_of    :string
 #  recipient_company_name       :string
 #  recipient_country            :string
@@ -50,7 +51,7 @@
 #  reference                    :string           not null
 #  sent_at                      :date
 #  sequence_number              :string           not null
-#  shipping_method              :string           default("own")
+#  shipping_method              :string           default("own"), not null
 #  state                        :string           default("draft"), not null
 #  title                        :string           not null
 #  total                        :decimal(12, 2)
@@ -125,6 +126,10 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
 
   normalizes :recipient_email, with: ->(attribute) { attribute.downcase }
 
+  # The iban is the account of the payee. The alias groups it with the other payee
+  # attributes, e.g. in the exports.
+  alias_attribute :payee_iban, :iban
+
   accepts_nested_attributes_for :invoice_items, allow_destroy: true
 
   # To generate invoice pdfs with custom data, allow setting these attributes manually.
@@ -140,6 +145,7 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
   scope :one_week, -> { where(invoices: {due_at: ...1.week.ago.to_date}) }
   scope :one_month, -> { where(invoices: {due_at: ...1.month.ago.to_date}) }
   scope :visible, -> { where.not(state: :cancelled) }
+  scope :received, -> { where.not(state: :draft).where.not(state: :cancelled, issued_at: nil) }
   scope :remindable, -> { where(state: STATES_REMINDABLE) }
   scope :with_recipients, -> { extending(PreloadRecipients) }
 
@@ -150,6 +156,9 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
   ].freeze
 
   scope :standalone, -> { where(invoice_run_id: nil) }
+  scope :issued_by_layers, ->(layer_ids) {
+    joins(:group).where(groups: {layer_group_id: layer_ids})
+  }
   scope :from_standalone_invoice_run, -> {
     where(invoice_run_id: InvoiceRun.standalone.select(:id))
   }
@@ -320,11 +329,27 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
   def recipient_address_values_without_name
     [
       recipient_address_care_of,
+      recipient_address_addition,
       recipient_street_with_housenumber,
       recipient_postbox,
       recipient_town_with_zip_code,
-      ((recipient_country == Settings.countries.prioritized.first) ? nil : recipient_country)
+      foreign_recipient_country
     ].uniq.compact_blank
+  end
+
+  def printed_recipient_address
+    PostalAddress::Printed.new(
+      salutation: printed_recipient_salutation,
+      names: [recipient_company_name, recipient_name].uniq,
+      care_of: recipient_address_care_of,
+      addition: recipient_address_addition,
+      street: recipient_street,
+      housenumber: recipient_housenumber,
+      postbox: recipient_postbox,
+      zip_code: recipient_zip_code,
+      town: recipient_town,
+      country: recipient_country
+    )
   end
 
   def recipient_street_with_housenumber
@@ -360,6 +385,13 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
   end
 
   private
+
+  # Printed above the recipient names, may be overridden in wagons
+  def printed_recipient_salutation = nil
+
+  def foreign_recipient_country
+    recipient_country unless recipient_country == Settings.countries.prioritized.first
+  end
 
   # on index we join aggregated payments
   def joined_payments?

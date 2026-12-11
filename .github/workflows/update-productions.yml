@@ -5,7 +5,7 @@ on:
     inputs:
       instances:
         type: string
-        description: bdp, cevi, demo, die_mitte, digisus_lab, dpsg, dsj, florist, glp, insieme, jemk, jubla, multitenancy, pbs, pro_natura, sac_cas, sbv, sjas, skv, svse, swb
+        description: bdp, cevi, demo, die_mitte, digisus_lab, dpsg, dsj, florist, glp, insieme, jemk, jubla, multitenancy, pbs, pro_natura, sac_cas, sbv, sjas, skv, svse, swb, zss
         required: true
       release:
         type: choice

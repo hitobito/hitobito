@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 #  Copyright (c) 2012-2026, Die Mitte Schweiz. This file is part of
-#  hitobito_cvp and licensed under the Affero General Public License version 3
+#  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
 class MailingLists::MessagesController < CrudController
   include RenderMessagesExports
   include YearBasedPaging
+  include VatInclusivePrices
 
   PERMITTED_TEXT_MESSAGE_ATTRS = [:text] # rubocop:disable Style/MutableConstant meant to be extended
   PERMITTED_LETTER_ATTRS = [:subject, :body, :salutation, :send_to_households, # rubocop:disable Style/MutableConstant meant to be extended
@@ -90,6 +91,8 @@ class MailingLists::MessagesController < CrudController
     message
   end
 
+  def group = parent.group
+
   def preview?
     true?(params[:preview])
   end
@@ -107,6 +110,7 @@ class MailingLists::MessagesController < CrudController
           index, :dynamic_cost_parameters)
         attrs[:dynamic_cost_parameters] = parameters&.to_unsafe_hash || {}
       end
+      convert_unit_costs_to_net(permitted.dig(:invoice_attributes, :invoice_items_attributes))
     end
   end
 

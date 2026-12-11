@@ -21,15 +21,17 @@ describe SearchStrategies::PersonSearch do
       person: Fabricate(:person, last_name: "Bindella", first_name: "Yasmine")).person
 
     @bg_member_with_deleted = Fabricate(Group::BottomGroup::Member.name.to_sym,
-      group: groups(:bottom_group_one_one)).person
+      group: groups(:bottom_group_one_one),
+      person: Fabricate(:person, last_name: "Gerber", first_name: "Hanna")).person
     leader = Fabricate(Group::BottomGroup::Leader.name.to_sym, group: groups(:bottom_group_one_one),
       person: @bg_member_with_deleted)
     leader.update(created_at: 1.year.ago)
     leader.destroy!
 
-    @no_role = Fabricate(:person)
+    @no_role = Fabricate(:person, last_name: "Rohrbach", first_name: "Lea")
 
-    role = Fabricate(Group::BottomGroup::Leader.name.to_sym, group: groups(:bottom_group_one_one))
+    role = Fabricate(Group::BottomGroup::Leader.name.to_sym, group: groups(:bottom_group_one_one),
+      person: Fabricate(:person, last_name: "Kuster", first_name: "Marco"))
     role.update(created_at: 1.year.ago)
     role.destroy
     @deleted_leader = role.person
@@ -168,8 +170,8 @@ describe SearchStrategies::PersonSearch do
 
   describe "feature toggle people.search_by_id" do
     before do
+      allow(FeatureGate).to receive(:enabled?).and_call_original
       allow(FeatureGate).to receive(:enabled?).with("people.search_by_id").and_return(false)
-      expect(described_class).to receive(:searchable_identifiers).and_return({})
     end
 
     context "as leader" do

@@ -20,7 +20,7 @@
 #  recipients_paid            :integer          default(0), not null
 #  recipients_processed       :integer          default(0), not null
 #  recipients_total           :integer          default(0), not null
-#  shipping_method            :string           default("own")
+#  shipping_method            :string           default("own"), not null
 #  title                      :string
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
@@ -59,6 +59,7 @@ class InvoiceRun < ActiveRecord::Base
 
   validates :title, presence: true
   validates :recipient_source_type, inclusion: {in: RECIPIENT_TYPES}
+  validate :assert_valid_invoice_items, if: :invoice
   # TODO validate recipient_source_id so that no arbitrary changes can be made
 
   scope :list, -> { order(:created_at) }
@@ -96,7 +97,7 @@ class InvoiceRun < ActiveRecord::Base
   end
 
   def recipient_source_label
-    return unless recipient_source_type == MailingList.sti_name
+    return unless recipient_source.is_a?(MailingList)
 
     "#{recipient_source} (#{recipient_source.model_name.human})"
   end
@@ -122,5 +123,15 @@ class InvoiceRun < ActiveRecord::Base
 
   def invoice_config
     group.layer_group.invoice_config
+  end
+
+  private
+
+  def assert_valid_invoice_items
+    item_errors = invoice.invoice_items.reject(&:dynamic).flat_map do |item|
+      item.validate
+      item.errors.map { |error| [:"invoice_items.#{error.attribute}", error.message] }
+    end
+    item_errors.uniq.each { |attribute, message| errors.add(attribute, message) }
   end
 end

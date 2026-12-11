@@ -14,7 +14,8 @@ describe Export::Tabular::People::PeopleFull do
 
   its(:attributes) do
     expected = [:id, :first_name, :last_name, :nickname, :company_name, :company, :email,
-      :address_care_of, :street, :housenumber, :postbox, :zip_code, :town, :country,
+      :address_care_of, :address_addition, :street, :housenumber, :postbox, :zip_code, :town,
+      :country,
       :layer_group, :roles, :gender, :birthday, :additional_information, :language, :canton, :tags,
       :additional_email_private, :additional_email_work, :additional_email_invoices, :additional_email_other,
       :phone_number_mobile, :phone_number_landline, :phone_number_work, :phone_number_other,
@@ -68,6 +69,11 @@ describe Export::Tabular::People::PeopleFull do
 
     it "exports the id as person number" do
       expect(people_list.data_rows.to_a.first[subject.keys.index(:id)]).to eq person.id
+    end
+
+    it "exports the canton in uppercase" do
+      person.update_columns(country: "CH", canton: "gr")
+      expect(people_list.data_rows.to_a.first[subject.keys.index(:canton)]).to eq "GR"
     end
 
     it "includes non-public contact accounts in full export" do

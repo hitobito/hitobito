@@ -7,6 +7,7 @@ class InvoicesController < CrudController # rubocop:disable Metrics/ClassLength
   include Api::JsonPaging
   include RenderMessagesExports
   include ExportableRedirect
+  include VatInclusivePrices
 
   decorates :invoice
 
@@ -33,9 +34,9 @@ class InvoicesController < CrudController # rubocop:disable Metrics/ClassLength
   self.permitted_attrs = [:title, :description, :state, :due_at, :issued_at,
     :recipient_type, :recipient_id, :recipient_email, :recipient_company_name,
     :recipient_first_name, :recipient_last_name, :recipient_address_care_of,
-    :recipient_street, :recipient_housenumber, :recipient_postbox, :recipient_town,
-    :recipient_zip_code, :recipient_country, :payment_information, :payment_purpose,
-    :hide_total, :shipping_method, :pp_post,
+    :recipient_address_addition, :recipient_street, :recipient_housenumber, :recipient_postbox,
+    :recipient_town, :recipient_zip_code, :recipient_country, :payment_information,
+    :payment_purpose, :hide_total, :shipping_method, :pp_post,
     invoice_items_attributes: [
       :id,
       :name,
@@ -120,7 +121,9 @@ class InvoicesController < CrudController # rubocop:disable Metrics/ClassLength
   end
 
   def permitted_params
-    super.merge(creator_id: current_user.id)
+    super.merge(creator_id: current_user.id).tap do |permitted|
+      convert_unit_costs_to_net(permitted[:invoice_items_attributes])
+    end
   end
 
   def recipient_type_param = model_params.try(:[], :recipient_type).presence

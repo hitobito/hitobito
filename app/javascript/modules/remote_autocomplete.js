@@ -6,26 +6,29 @@
 import autoComplete from "@tarekraafat/autocomplete.js";
 import { mark } from "@tarekraafat/autocomplete.js/src/helpers/io";
 
-(function() {
+(() => {
   const QUICKSEARCH_ID = "quicksearch";
-  var app = window.App || (window.App = {});
+  window.App = window.App || {};
+  var app = window.App;
 
-  app.setupQuicksearch = function() {
+  app.setupQuicksearch = () => {
     const input = document.getElementById(QUICKSEARCH_ID);
 
-
-    if(input) {
-      input.addEventListener('keydown', function(event) {
-        if (event.key === 'Enter' && (event.target.getAttribute('aria-activedescendant') == null || event.target.wrapper.getAttribute('aria-expanded') == false)) {
+    if (input) {
+      input.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Enter" &&
+          (event.target.getAttribute("aria-activedescendant") === null ||
+            event.target.wrapper.getAttribute("aria-expanded") === false)
+        ) {
           window.location = `/full?q=${encodeURIComponent(event.target.value)}`;
         }
       });
       return setupRemoteTypeahead(input);
     }
-
   };
 
-  app.setupEntityTypeahead = function() {
+  app.setupEntityTypeahead = function () {
     const input = $(this)[0];
     setupRemoteTypeahead(input);
   };
@@ -35,7 +38,7 @@ import { mark } from "@tarekraafat/autocomplete.js/src/helpers/io";
     const submit = Boolean(input.dataset.submit);
     const isQuickSearch = input.id === QUICKSEARCH_ID;
 
-    let autoCompleteInput = new autoComplete({
+    const autoCompleteInput = new autoComplete({
       selector: `#${input.id}`,
       placeHolder: input.placeholder,
       submit,
@@ -47,17 +50,15 @@ import { mark } from "@tarekraafat/autocomplete.js/src/helpers/io";
             input.classList.add("input-loading");
 
             // Fetch data via AJAX request
-            const url = new URL(input.dataset.url, location.origin)
-            const queryKey =
-              document.getElementById(input.id).dataset.param || "q";
+            const url = new URL(input.dataset.url, location.origin);
+            const queryKey = document.getElementById(input.id).dataset.param || "q";
             url.searchParams.set(queryKey, query);
             const source = await fetch(url);
             const data = await source.json();
 
             input.classList.remove("input-loading");
-            var noResultsMessage =
-              autoCompleteInput.input.dataset.noResultsMessage;
-            if (!!noResultsMessage && !data.length) {
+            const noResultsMessage = autoCompleteInput.input.dataset.noResultsMessage;
+            if (noResultsMessage && !data.length) {
               return [
                 {
                   id: null,
@@ -93,43 +94,51 @@ import { mark } from "@tarekraafat/autocomplete.js/src/helpers/io";
 
             if (isQuickSearch) {
               // Visit selected entry
-              var urlKey = `${event.detail.selection.value.type}Url`;
+              const urlKey = `${event.detail.selection.value.type}Url`;
               window.location = `${event.target.dataset[urlKey]}/${event.detail.selection.value.id}`;
             } else {
               if (input.dataset.updater) {
                 // Call custom updater function
-                var updater = autoCompleteInput.input.dataset.updater;
-                const updaterFunction = updater.split(".").reduce((result, part) => result[part], app);
+                const updater = autoCompleteInput.input.dataset.updater;
+                const updaterFunction = updater
+                  .split(".")
+                  .reduce((result, part) => result[part], app);
                 input.value = updaterFunction(JSON.stringify(selection));
-              } else if(autoCompleteInput.input.dataset.idField) {
+              } else if (autoCompleteInput.input.dataset.idField) {
                 // Assign id value to hidden id field
-                const idField = document.getElementById(adjustSelector(autoCompleteInput.input.dataset.idField));
+                const idField = document.getElementById(
+                  adjustSelector(autoCompleteInput.input.dataset.idField),
+                );
                 idField.value = selection.id;
 
                 if (idField.dataset.url) {
-                  fetchIdFieldUrl(idField)
+                  fetchIdFieldUrl(idField);
                 }
               }
             }
           },
           keydown: (event) => {
-            if (event.key === 'Enter' && (event.target.getAttribute('aria-activedescendant') == null || event.target.wrapper.getAttribute('aria-expanded') == false)) {
+            if (
+              event.key === "Enter" &&
+              (event.target.getAttribute("aria-activedescendant") === null ||
+                event.target.wrapper.getAttribute("aria-expanded") === false)
+            ) {
               return true;
             }
-          }
-        }
+          },
+        },
       },
       debounce: 450,
       threshold: 3,
-      searchEngine: function(query, record) {
+      searchEngine: (query, record) => {
         // Render item with icon (if present), applying autocomplete.js' highlight function
-        return labelWithIcon(record.icon, record.label.replace(escapeHtml(query), mark(query)))
-      }
+        return labelWithIcon(record.icon, record.label.replace(escapeHtml(query), mark(query)));
+      },
     });
 
-    input.addEventListener('input', () => {
-      if (input.value === '' && input.dataset.idField) {
-        document.getElementById(adjustSelector(input.dataset.idField)).value = '';
+    input.addEventListener("input", () => {
+      if (input.value === "" && input.dataset.idField) {
+        document.getElementById(adjustSelector(input.dataset.idField)).value = "";
       }
     });
   }
@@ -145,8 +154,8 @@ import { mark } from "@tarekraafat/autocomplete.js/src/helpers/io";
     url.searchParams.set(idField.name, idField.value);
     $.ajax({
       url,
-      method: 'GET'
-    })
+      method: "GET",
+    });
   }
 
   function escapeHtml(unsafe) {
@@ -158,7 +167,7 @@ import { mark } from "@tarekraafat/autocomplete.js/src/helpers/io";
       .replace(/'/g, "&#039;");
   }
 
-  app.setupStaticTypeahead = function() {
+  app.setupStaticTypeahead = function () {
     const input = $(this)[0];
     input.setAttribute("autocomplete", "off");
 
@@ -179,8 +188,8 @@ import { mark } from "@tarekraafat/autocomplete.js/src/helpers/io";
             // On selection, assign item value to input
             var selection = event.detail.selection.value;
             input.value = selection;
-          }
-        }
+          },
+        },
       },
     });
   };
@@ -190,23 +199,23 @@ import { mark } from "@tarekraafat/autocomplete.js/src/helpers/io";
   }
 
   function adjustSelector(selector) {
-    return selector.replace(/\]_|\]\[|\[|\]/g, '_')
+    return selector.replace(/\]_|\]\[|\[|\]/g, "_");
   }
 
-  app.setupRemoteAutocomplete = function() {
+  app.setupRemoteAutocomplete = () => {
     app.setupQuicksearch();
     $("[data-provide=entity]").each(app.setupEntityTypeahead);
     $("[data-provide=typeahead]").each(app.setupStaticTypeahead);
-    return $("[data-provide]").each(function() {
+    return $("[data-provide]").each(function () {
       return $(this).attr("autocomplete", "off");
     });
   };
 
-  document.addEventListener('turbo:frame-load', (event) => {
+  document.addEventListener("turbo:frame-load", (_event) => {
     app.setupRemoteAutocomplete();
   });
   // enable autocompletes when new nested form fields are inserted
-  document.addEventListener("rails-nested-form:add", (event) => {
+  document.addEventListener("rails-nested-form:add", (_event) => {
     app.setupRemoteAutocomplete();
   });
 }).call(this);

@@ -101,6 +101,50 @@ describe InvoiceConfigsController do
       expect(raiffeisen_configs.size).to eq(1)
       expect(raiffeisen_configs.first.legacy_25_ebics).to eq(true)
     end
+
+    describe "rendering view" do
+      render_views
+      let(:dom) { Capybara::Node::Simple.new(response.body) }
+
+      it "shows payment slip selection and payment provider tab" do
+        get :edit, params: {group_id: group.id, id: entry.id}
+
+        expect(dom).to have_select("invoice_config_payment_slip")
+        expect(dom).to have_link("Zahlungsschnittstellen", href: "#payment_provider_configs")
+        expect(dom).to have_css("#payment_provider_configs")
+      end
+
+      it "hides payment slip selection if only one payment slip is available" do
+        allow(InvoiceConfig).to receive(:payment_slips).and_return(%w[no_ps])
+
+        get :edit, params: {group_id: group.id, id: entry.id}
+
+        expect(dom).not_to have_select("invoice_config_payment_slip")
+      end
+
+      it "hides payment provider tab if no payment providers are configured" do
+        allow(Settings).to receive(:payment_providers).and_return([])
+
+        get :edit, params: {group_id: group.id, id: entry.id}
+
+        expect(dom).not_to have_link("Zahlungsschnittstellen", href: "#payment_provider_configs")
+        expect(dom).not_to have_css("#payment_provider_configs")
+      end
+
+      it "hides prices including vat setting if the feature is disabled" do
+        get :edit, params: {group_id: group.id, id: entry.id}
+
+        expect(dom).not_to have_field("invoice_config_prices_include_vat")
+      end
+
+      it "shows prices including vat setting if the feature is enabled" do
+        allow(Settings.invoices.prices_include_vat).to receive(:enabled).and_return(true)
+
+        get :edit, params: {group_id: group.id, id: entry.id}
+
+        expect(dom).to have_field("invoice_config_prices_include_vat")
+      end
+    end
   end
 
   context "PATCH update" do
@@ -114,6 +158,12 @@ describe InvoiceConfigsController do
           payment_reminder_configs_attributes: attrs
         }}
       end.to change { entry.reload.payment_reminder_configs.size }.by(3)
+    end
+
+    it "enables prices including vat" do
+      expect do
+        patch :update, params: {group_id: group.id, invoice_config: {prices_include_vat: "1"}}
+      end.to change { entry.reload.prices_include_vat }.from(false).to(true)
     end
 
     it "creates a payment provider config but does not setup ebics if required values are not present" do

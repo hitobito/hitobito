@@ -67,9 +67,10 @@ class Invoice::BatchCreate
       invoice_attrs = invoice.attributes.merge(run_texts).merge(
         creator_id: invoice_run.creator_id,
         invoice_run_id: invoice_run.id,
+        group: invoice_run.group,
         recipient: recipient
       )
-      invoice = invoice_run.group.issued_invoices.build(invoice_attrs)
+      invoice = Invoice.new(invoice_attrs)
       add_invoice_items(invoice, recipient)
       save_invoice(invoice)
     end
@@ -85,7 +86,7 @@ class Invoice::BatchCreate
   # and adds them to the invoice.
   def add_invoice_items(invoice, recipient)
     invoice.invoice_items = invoice_run.invoice.invoice_items.map do |template_item|
-      item = invoice.invoice_items.build(template_item.attributes)
+      item = invoice.invoice_items.build(template_item.attributes.compact_blank)
       item.invoice = invoice
       set_dynamic_cost_parameters(item, recipient)
       item if item.recalculate.valid?

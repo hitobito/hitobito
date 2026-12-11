@@ -26,7 +26,7 @@ class EventSeeder
       maximum_participants: rand(10..39),
       location: event_location,
       motto: Faker::Lorem.sentence,
-      description: Faker::Lorem.paragraphs(number: rand(1..3)).join("\n"),
+      description: Faker::Lorem.paragraphs(number: rand(1..3)).map { |p| "<div>#{p}</div>" }.join,
       application_opening_at: date,
       application_closing_at: date + 300.days
     }
@@ -82,8 +82,10 @@ class EventSeeder
   end
 
   def seed_dates(event, date)
-    rand(3).times do
-      date = seed_date(event, "Vorweekend", date, 10, 3)
+    if event.allow_multiple_dates
+      rand(3).times do
+        date = seed_date(event, "Vorweekend", date, 10, 3)
+      end
     end
     seed_date(event, event.class.label, date, 20, 14)
   end

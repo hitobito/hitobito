@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2024, CVP Schweiz. This file is part of
-#  hitobito_cvp and licensed under the Affero General Public License version 3
+#  Copyright (c) 2012-2024, Die Mitte. This file is part of
+#  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
-#  https://github.com/hitobito/hitobito_cvp.
+#  https://github.com/hitobito/hitobito.
 
 require "spec_helper"
 
@@ -82,7 +82,7 @@ describe Messages::DispatchJob do
     subject { Messages::DispatchJob.new(message) }
 
     before do
-      expect(Messages::BulkMail::AddressList).to receive_message_chain(:new, :entries)
+      expect(MailRelay::AddressList).to receive_message_chain(:new, :person_emails)
         .and_return([{person_id: top_leader.id, email: "recipient@example.com"}])
 
       # Simulate all mails being correctly sent

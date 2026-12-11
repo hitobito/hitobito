@@ -33,21 +33,27 @@ export default class extends Controller {
   static targets = ["main", "dependent"];
   static values = {
     interactionMode: { type: String, default: "default" },
-    selectDependentCheckboxes: { type: Boolean, default: false }
-  }
+    selectDependentCheckboxes: { type: Boolean, default: false },
+  };
 
   toggleMain(event) {
     const isChecked = event.target.checked;
 
     if (this.interactionModeValue === "exclusive") {
       if (isChecked) {
-        this.dependentTargets.forEach(cb => cb.checked = false);
+        this.dependentTargets.forEach((cb) => {
+          cb.checked = false;
+        });
       }
     } else {
       if (!isChecked) {
-        this.dependentTargets.forEach(cb => cb.checked = false);
+        this.dependentTargets.forEach((cb) => {
+          cb.checked = false;
+        });
       } else if (this.selectDependentCheckboxesValue) {
-        this.dependentTargets.forEach(cb => cb.checked = true);
+        this.dependentTargets.forEach((cb) => {
+          cb.checked = true;
+        });
       }
     }
   }

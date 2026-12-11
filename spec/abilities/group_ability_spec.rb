@@ -75,6 +75,10 @@ describe GroupAbility do
         is_expected.to be_able_to(:manage_person_tags, group)
       end
 
+      it "may not import person tags" do
+        is_expected.not_to be_able_to(:import_person_tags, group)
+      end
+
       it "may view log" do
         is_expected.to be_able_to(:log, group)
       end
@@ -133,6 +137,10 @@ describe GroupAbility do
         is_expected.to be_able_to(:manage_person_tags, group)
       end
 
+      it "may import person tags" do
+        is_expected.to be_able_to(:import_person_tags, group)
+      end
+
       it "may view log" do
         is_expected.to be_able_to(:log, group)
       end
@@ -185,6 +193,10 @@ describe GroupAbility do
         is_expected.to be_able_to(:manage_person_tags, group)
       end
 
+      it "may import person tags" do
+        is_expected.to be_able_to(:import_person_tags, group)
+      end
+
       it "may view log" do
         is_expected.to be_able_to(:log, group)
       end
@@ -219,6 +231,10 @@ describe GroupAbility do
 
       it "may not manage person tags" do
         is_expected.not_to be_able_to(:manage_person_tags, group)
+      end
+
+      it "may not import person tags" do
+        is_expected.not_to be_able_to(:import_person_tags, group)
       end
 
       it "may not view log" do
@@ -287,12 +303,31 @@ describe GroupAbility do
         is_expected.to be_able_to(:manage_person_tags, group)
       end
 
+      it "may not import person tags" do
+        is_expected.not_to be_able_to(:import_person_tags, group)
+      end
+
       it "may view log" do
         is_expected.to be_able_to(:log, group)
       end
 
       it "may not manually delete people" do
         is_expected.to_not be_able_to(:manually_delete_people, group)
+      end
+    end
+
+    context "in own layer group" do
+      let(:group) { groups(:top_layer) }
+
+      it "may import person tags" do
+        is_expected.to be_able_to(:import_person_tags, group)
+      end
+
+      it "may not import person tags if feature is disabled" do
+        allow(FeatureGate).to receive(:enabled?)
+          .with("people.add_tags_by_person_ids").and_return(false)
+
+        is_expected.not_to be_able_to(:import_person_tags, group)
       end
     end
 
@@ -333,6 +368,10 @@ describe GroupAbility do
 
       it "may manage person tags" do
         is_expected.to be_able_to(:manage_person_tags, group)
+      end
+
+      it "may not import person tags" do
+        is_expected.not_to be_able_to(:import_person_tags, group)
       end
 
       it "may view log" do
@@ -381,6 +420,10 @@ describe GroupAbility do
 
       it "may not manage person tags" do
         is_expected.not_to be_able_to(:manage_person_tags, group)
+      end
+
+      it "may not import person tags" do
+        is_expected.not_to be_able_to(:import_person_tags, group)
       end
 
       it "may not view log" do
@@ -457,6 +500,10 @@ describe GroupAbility do
 
       it "may not manage person tags" do
         is_expected.not_to be_able_to(:manage_person_tags, group)
+      end
+
+      it "may not import person tags" do
+        is_expected.not_to be_able_to(:import_person_tags, group)
       end
 
       it "may view log" do
@@ -547,6 +594,10 @@ describe GroupAbility do
 
       it "may not manage person tags" do
         is_expected.not_to be_able_to(:manage_person_tags, group)
+      end
+
+      it "may not import person tags" do
+        is_expected.not_to be_able_to(:import_person_tags, group)
       end
 
       it "may view log" do

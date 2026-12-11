@@ -253,8 +253,8 @@ de:
   dropdown/people_login:
     button: "Login"
     send_login: Login schicken
-    activate_totp: Zwei-Faktor-Authentifizierung einrichten
-    reset_totp: Zwei-Faktor-Authentifizierung zurücksetzen
+    setup_totp: Zwei-Faktor-Authentifizierung einrichten
+    setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
     disable_totp: Zwei-Faktor-Authentifizierung deaktivieren
     unblock_person: Login entsperren
 
@@ -263,8 +263,10 @@ de:
     print: "Drucken"
     labels: "Etiketten"
     full: "Rechnung inkl. Einzahlungsschein"
+    full_without_payment_slip: "Rechnung"
     esr_only: "Einzahlungsschein separat"
     original_invoice: "Originalrechnung inkl. Einzahlungsschein"
+    original_invoice_without_payment_slip: "Originalrechnung"
     articles_only: "Rechnung separat"
     csv: "CSV"
     xlsx: "Excel"
@@ -636,8 +638,7 @@ de:
       required_caption: Diese Frage muss beim Anmelden beantworten werden.
       visibility_fields:
         caption: "Einsehbar für"
-      visibility_explanation:
-        Antworten sind für %{roles} immer einsehbar.
+      visibility_explanation: Antworten sind für %{roles} immer einsehbar.
         Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
 
   assignments:
@@ -668,7 +669,7 @@ de:
         registered: Zwei-Faktor-Authentifizierung erfolgreich aktiviert
         signed_in: Erfolgreich eingeloggt
 
-      failure: One-Time Code inkorrekt
+      failure: Einmalcode ungültig
     new:
       title: Zwei-Faktor-Authentifizierung
       hint_registered_html: "Bitte gib den angezeigten Code aus deiner Authenticator-App an, um deine Identität zu bestätigen."
@@ -676,7 +677,7 @@ de:
       copy_secret: "hier"
       hint_copy_secret_html: "Wenn du den 2FA-Schlüssel direkt kopieren möchtest, kannst du %{link} klicken, um ihn zu kopieren."
     form:
-      totp_code: One-Time Code
+      totp_code: Einmalcode
       totp_code_placeholder: Bitte sechsstelligen Code eingeben...
       submit: Absenden
   events:
@@ -1238,6 +1239,7 @@ de:
     general_fields:
       payment: "Einzahlung für"
       payment_information_help: "Wird in jeder Rechnung aufgeführt, kann pro Rechnung angepasst werden"
+      prices_include_vat_caption: "Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfassen"
       deprecated_payee_help: "Alter Zahlungsempfänger vor Umstellung auf neues QR-Rechnungsformat"
       address_help: "Erscheint auf dem Brief als Absenderadresse"
       payee_help: "Erscheint auf dem Einzahlungsschein"
@@ -1269,6 +1271,7 @@ de:
         title: Rechnungslauf löschen
         non_draft_info: 'Im Rechnungslauf ist mindestens eine Rechnung enthalten, welche weder den Status "Entwurf" noch "Storniert" hat. Daher kann der Rechnungslauf nicht gelöscht werden.'
         confirm_delete: Willst du diesen Rechnungslauf wirklich löschen?
+        message_info: "Der Brief, mit dem dieser Rechnungslauf erstellt wurde, bleibt bestehen:"
     form:
       invoice_articles:
         variable_donation:
@@ -1429,7 +1432,7 @@ de:
       caption_subscribers_may_post: "Abonnenten dürfen auf die Mailingliste schreiben"
       caption_anyone_may_post: "Beliebige Absender/-innen dürfen auf die Mailingliste schreiben"
       caption_delivery_report: "E-Mail mit Bestätigung an Absender schicken"
-      help_preferred_labels: "E-Mails werden falls vorhanden, nur an E-Mailadressen mit dieser Bezeichnung verschickt. Dabei werden auch E-Mail Adressen verwendet, die nicht als Versand-Adresse markiert sind."
+      help_preferred_labels: "E-Mails werden falls vorhanden, nur an E-Mailadressen mit einer dieser Kategorien verschickt. Dabei werden auch E-Mail Adressen verwendet, die nicht als Versand-Adresse markiert sind."
       help_mailchimp_sync: "Abonnenten können an die MailChimp-Liste exportiert werden. Diese Aktion überschreibt die MailChimp-Liste und bestehende Kontakte werden gelöscht."
     form_tabs:
       general: Allgemein
@@ -1782,6 +1785,9 @@ de:
         training_days:
           one: "%{count} Ausbildungstag"
           other: "%{count} Ausbildungstage"
+      qualifications:
+        current_qualifications: Aktuelle Qualifikationen
+        expired_qualifications: Vergangene Qualifikationen
 
     family:
       fields:
@@ -1988,6 +1994,7 @@ de:
       add_person: Person hinzufügen
       import_list: Liste importieren
       person_duplicate_list: Duplikate
+      tag_import: Tags hinzufügen
 
     add_requests:
       approve_title: "Anfrage akzeptieren"
@@ -2081,10 +2088,6 @@ de:
       remove_tags: Tags entfernen
       add_tags: Tags hinzufügen
       add_to_mailing_list: Zu Abo hinzufügen
-
-    totp_reset:
-      flashes:
-        success: Du wirst beim nächsten Login aufgefordert, Zwei-Faktor-Authentifizierung erneut einzurichten
 
     totp_disable:
       flashes:
@@ -2366,6 +2369,25 @@ de:
       submit:
         one: Tags auf einer Person erstellen
         other: "Tags auf %{count} Personen erstellen"
+    new_import:
+      title: Welche Tags sollen den Personen mit diesen Personennummern hinzugefügt werden?
+      no_entries: Auf keiner Person in dieser Gruppe können Tags erstellt werden
+      tags: Tags
+      separate_multiple_tags_with_comma: Mehrere Tags können mit Kommas abgetrennt werden
+      import_ids: Personennummern
+      import_ids_help: >
+        Personennummern der Personen mit einer aktiven Rolle in dieser Gruppe oder einer Untergruppe,
+        getrennt durch Leerzeichen, Zeilenumbrüche, Kommas oder Semikolons
+      submit: Tags erstellen
+    import:
+      success:
+        zero: Es wurden keine Tags erstellt
+        one: Tags auf einer Person werden im Hintergrund erstellt
+        other: "Tags auf %{count} Personen werden im Hintergrund erstellt"
+      missing:
+        zero: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids}"
+        one: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und eine weitere"
+        other: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und %{count} weitere"
 
   service_tokens:
     abilities:

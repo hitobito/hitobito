@@ -126,6 +126,27 @@ describe InvoiceRunsController do
       expect(response).to be_successful
       expect(assigns(:invoice_run)).to have(1).recipients(person)
     end
+
+    context "with invalid params" do
+      render_views
+
+      let(:form) do
+        Capybara::Node::Simple.new(response.body).find("form[action='#{group_invoice_run_path(group)}']")
+      end
+
+      it "keeps filter params as hash in rerendered form" do
+        post :create, params: {
+          group_id: group.id,
+          invoice_run: {title: ""},
+          filter: {group_id: group.id, range: "deep", filters: {role: {role_type_ids: "1-2"}}}
+        }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(form).to have_field("filter[group_id]", type: :hidden, with: group.id.to_s)
+        expect(form).to have_field("filter[range]", type: :hidden, with: "deep")
+        expect(form).to have_field("filter[filters][role][role_type_ids]", type: :hidden, with: "1-2")
+      end
+    end
   end
 
   context "sheet title" do
@@ -221,6 +242,17 @@ describe InvoiceRunsController do
 
       expect(response).to redirect_to group_invoice_run_invoices_path(group, InvoiceRun.last, returning: true)
       expect(flash[:notice]).to include "Rechnung <i>Title</i> wurde erstellt."
+    end
+
+    it "POST#create does not create invoices if invoice item has no count" do
+      attrs = invoice_attrs.deep_merge(invoice_items_attributes: {"1" => {count: ""}})
+      expect do
+        post :create, params: {group_id: group.id, ids: person.id, invoice_run:
+          {title: "Title", invoice: attrs}}
+      end.not_to change { group.issued_invoices.count }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(assigns(:invoice_run).errors.full_messages).to eq ["Anzahl muss ausgefüllt werden"]
     end
 
     it "POST#create sets creator_id to current_user" do
@@ -506,6 +538,16 @@ describe InvoiceRunsController do
           .and change { invoice_run.reload.amount_total }.from(30).to(10)
         expect(response).to redirect_to group_invoice_run_invoices_path(group, invoice_run, returning: true)
       end
+    end
+
+    it "POST#create stores unit cost of invoice items without vat" do
+      allow(Settings.invoices.prices_include_vat).to receive(:enabled).and_return(true)
+      group.invoice_config.update_columns(prices_include_vat: true)
+      attrs = invoice_attrs.deep_merge(invoice_items_attributes: {"1" => {unit_cost: "10.81", vat_rate: "8.1"}})
+
+      post :create, params: {group_id: group.id, ids: person.id, invoice_run: {title: "Title", invoice: attrs}}
+
+      expect(InvoiceRun.last.invoices.first.invoice_items.find_by(name: "item1").unit_cost).to eq 10.0
     end
   end
 

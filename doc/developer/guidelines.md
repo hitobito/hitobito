@@ -15,6 +15,13 @@ Violations sind unmittelbar zu korrigieren.
 
 Das selbe gilt für Warnungen, welche im CI auftreten (Brakeman, ...).
 
+JavaScript wird mit Biome gelintet und formatiert. SCSS wird mit Stylelint
+gelintet  und mit Prettier formatiert. Siehe
+[ADR-014](../architecture/adr/014_biome-stylelint-prettier.md).
+
+    yarn lint        # JavaScript und SCSS prüfen
+    yarn format      # JavaScript und SCSS formatieren
+
 ### Naming Conventions
 
 * Namespaces: die Konvention ist in 

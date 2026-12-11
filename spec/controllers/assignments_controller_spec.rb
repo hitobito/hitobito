@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2021, CVP Schweiz. This file is part of
-#  hitobito_cvp and licensed under the Affero General Public License version 3
+#  Copyright (c) 2012-2021, Die Mitte. This file is part of
+#  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
@@ -38,6 +38,21 @@ describe AssignmentsController do
 
       assignment.reload
       expect(assignment.read_at).to_not be_nil
+    end
+
+    context "with views" do
+      render_views
+      let(:dom) { Capybara::Node::Simple.new(response.body) }
+
+      it "hides attachment button if mailing list of letter was deleted" do
+        assignment.attachment.assignments = [assignment]
+        assignment.attachment.update_columns(mailing_list_id: nil)
+
+        get :show, params: nesting.merge(id: assignment.id)
+
+        expect(response).to be_successful
+        expect(dom).not_to have_link(I18n.t("assignments.attachment"))
+      end
     end
 
     it "can not show assignment if attachment not readable" do

@@ -26,20 +26,16 @@
 
     &[aria-selected="true"] {
       background-color: $dropdown-link-active-bg;
-      color: $dropdown-link-active-color;
-    }
-  }
-
-  li[aria-selected="true"] {
-    color: white;
-
-    mark {
       color: white;
+
+      mark {
+        color: white;
+      }
     }
   }
 
   li:hover {
-    background-color: #925D97;
+    background-color: #925d97;
     color: white;
 
     mark {

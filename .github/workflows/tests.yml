@@ -40,6 +40,34 @@ jobs:
         run: |
           bundle exec rake rubocop
 
+  frontend-lint:
+    runs-on: 'ubuntu-24.04'
+
+    steps:
+      - name: 'Checkout'
+        uses: actions/checkout@v6
+
+      - name: Read .tool-versions
+        uses: marocchino/tool-versions-action@v1
+        id: readToolVersions
+
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ steps.readToolVersions.outputs.nodejs }}
+
+      - name: 'Yarn install'
+        run: |
+          yarn install --frozen-lockfile
+
+      - name: 'JavaScript lint'
+        run: |
+          yarn lint:js
+
+      - name: 'SCSS lint'
+        run: |
+          yarn lint:scss
+
   main-specs-group:
     name: 'main-specs (${{ matrix.group }}/2)'
     runs-on: 'ubuntu-24.04'
@@ -159,11 +187,11 @@ jobs:
 
   notify_statuscope:
     uses: ./.github/workflows/notify-statuscope.yml
-    needs: [ rubocop, main-specs, feature-specs ]
+    needs: [ rubocop, frontend-lint, main-specs, feature-specs ]
     if: ( success() || failure() ) && ( github.ref_name == 'master' || github.ref_name == 'stable' )
     with:
       repository: 'hitobito'
-      test_result: ${{ needs.rubocop.result == 'success' && needs.main-specs.result == 'success' && needs.feature-specs.result == 'success' }}
+      test_result: ${{ needs.rubocop.result == 'success' && needs.frontend-lint.result == 'success' && needs.main-specs.result == 'success' && needs.feature-specs.result == 'success' }}
     secrets:
       HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
       HEARTBEAT_TOKEN: ${{ secrets.HEARTBEAT_TOKEN }}

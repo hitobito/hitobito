@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2020, Pfadibewegung Schweiz. This file is part of
+#  Copyright (c) 2020-2026, Pfadibewegung Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -9,6 +9,19 @@ require "spec_helper"
 
 describe LayoutHelper do
   include UploadDisplayHelper
+
+  describe "#sign_out_path" do
+    let(:person) { Fabricate(:person) }
+
+    before do
+      session[:origin_user] = people(:top_leader).id
+      allow(helper).to receive(:current_user).and_return(person)
+    end
+
+    it "stops impersonation of a person without roles via root group" do
+      expect(helper.sign_out_path).to eq group_person_impersonate_path(groups(:top_layer), person)
+    end
+  end
 
   describe "#meta_tags_from_settings" do
     it "renders nothing when meta tags are not configured" do

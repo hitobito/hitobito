@@ -131,6 +131,7 @@ Hitobito::Application.routes.draw do
       resource :invoice_config, only: [:edit, :show, :update]
 
       get "received_invoices" => "contactables/invoices#index"
+      get "received_invoices/:id" => "contactables/invoices#show", as: :received_invoice
 
       resources :payment_provider_configs, only: [] do
         member do
@@ -187,6 +188,7 @@ Hitobito::Application.routes.draw do
         end
 
         get "received_invoices" => "contactables/invoices#index"
+        get "received_invoices/:id" => "contactables/invoices#show", as: :received_invoice
 
         resources :notes, only: [:create, :destroy]
         resources :qualifications, only: [:new, :create, :destroy]
@@ -225,6 +227,8 @@ Hitobito::Application.routes.draw do
 
       resource :tag_list, only: [:destroy, :create, :new] do
         get "deletable" => "tag_lists#deletable"
+        get "import" => "tag_lists#new_import"
+        post "import" => "tag_lists#import"
       end
 
       resource :role_list, only: [:destroy, :create, :new] do

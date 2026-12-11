@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2021-2024, CVP Schweiz. This file is part of
+#  Copyright (c) 2021-2026, Die Mitte. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -179,8 +179,8 @@ describe Export::Pdf::Messages::Letter::Header do
         expect(text_with_position_without_shipping_info).to eq [
           [71, 651, "Top Leader"],
           [71, 626, "Greattown"],
-          [71, 657, "Top Leader"],
-          [71, 632, "Greattown"]
+          [71, 651, "Top Leader"],
+          [71, 626, "Greattown"]
         ]
       end
 
@@ -193,8 +193,8 @@ describe Export::Pdf::Messages::Letter::Header do
         expect(text_with_position_without_shipping_info).to eq [
           [71, 651, "Top Leader"],
           [71, 626, "Greattown"],
-          [71, 657, "Top Leader"],
-          [71, 632, "Greattown"]
+          [71, 651, "Top Leader"],
+          [71, 626, "Greattown"]
         ]
       end
 
@@ -319,6 +319,35 @@ describe Export::Pdf::Messages::Letter::Header do
           expect(text_with_position).to include(shipping_info)
         end
       end
+    end
+
+    context "with disabled shippable attributes" do
+      before { allow(Message::Letter).to receive(:shippable_attributes).and_return([]) }
+
+      it "is not present" do
+        subject.render(recipient)
+
+        expect(text_with_position.map(&:last)).not_to include(
+          "P.P.", "Post CH AG", "CH-3030 Bern, Belpstrasse 37"
+        )
+      end
+    end
+  end
+
+  describe "receiver address" do
+    let(:long_line) { "c/o Treuhandbüro Meier & Partner GmbH, Chalet Edelweiss" }
+    let(:recipient) do
+      MessageRecipient.new(message: letter, person: top_leader,
+        address: "Top Leader\n#{long_line}\n3011 Bern")
+    end
+
+    it "cuts lines exceeding the address box instead of wrapping them" do
+      subject.render(recipient)
+
+      lines = text_with_position_without_shipping_info.map(&:last)
+      expect(lines.size).to eq 3
+      expect(lines.second).not_to eq long_line
+      expect(long_line).to start_with(lines.second)
     end
   end
 

@@ -21,7 +21,7 @@ class Invoices::TopController < ApplicationController
 
   def redirect_to_group_invoice
     flash.keep if html_request?
-    redirect_to group_invoice_path(entry.group, entry, format: request.format.to_sym)
+    redirect_to group_invoice_path(entry.group, entry, format: params[:format])
   end
 
   def authorize_action

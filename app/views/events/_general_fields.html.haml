@@ -24,9 +24,12 @@
     = f.labeled_input_field(:number)
 
   - entry.used?(:description) do
-    = f.labeled_input_field(:description)
+    = f.labeled_rich_text_area(:description)
     - if entry.kind_class == Event::Kind
       = field_inheritance_values(@kinds, { description: :general_information })
+
+  - unless entry.allow_multiple_dates
+    = render 'date_fields', f: f
 
   = f.labeled_input_fields(*entry.used_attributes(:motto, :cost))
 

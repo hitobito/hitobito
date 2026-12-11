@@ -1,9 +1,12 @@
 // Info Bar
-.info-bar div{
+.info-bar div {
   text-align: center;
   padding: 10px;
   width: 100%;
   z-index: 80;
 
-  a { color: black; margin-left: 30px}
+  a {
+    color: black;
+    margin-left: 30px;
+  }
 }

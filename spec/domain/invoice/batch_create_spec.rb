@@ -1,7 +1,7 @@
-#  Copyright (c) 2012-2026, CVP Schweiz. This file is part of
-#  hitobito_cvp and licensed under the Affero General Public License version 3
+#  Copyright (c) 2012-2026, Die Mitte. This file is part of
+#  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
-#  https://github.com/hitobito/hitobito_cvp.
+#  https://github.com/hitobito/hitobito.
 
 require "spec_helper"
 
@@ -35,6 +35,21 @@ describe Invoice::BatchCreate do
       expect(run.recipients_paid).to eq 0
       expect(run.amount_total).to eq 2.5
       expect(run.amount_paid).to eq 0
+    end
+
+    it "does not keep the created invoices in memory" do
+      Subscription.create!(mailing_list: mailing_list,
+        subscriber: group,
+        role_types: [Group::TopGroup::Leader])
+
+      run = InvoiceRun.create!(recipient_source: mailing_list, group: group, title: :title)
+      invoice = Fabricate.build(:invoice, title: "invoice", group: group)
+      invoice.invoice_items.build(name: "pens", unit_cost: 1.5)
+      run.invoice = invoice
+
+      Invoice::BatchCreate.new(run, person).call
+
+      expect(run.group.issued_invoices.target).to be_empty
     end
 
     it "creates invoices in recipient language" do
@@ -86,6 +101,17 @@ describe Invoice::BatchCreate do
         item_name: "crayons",
         item_description: "bleu"
       }])
+    end
+
+    it "falls back to available translation for untranslated item name" do
+      person.update!(language: :fr)
+      run = InvoiceRun.create!(recipient_source: mailing_list, group: group, title: "title")
+      allow(run).to receive(:recipients).and_return([person])
+      run.invoice = Fabricate.build(:invoice, group: group)
+      run.invoice.invoice_items.build(name: "pens", name_fr: "", unit_cost: 1.5)
+
+      expect { Invoice::BatchCreate.call(run, person) }.to change { group.issued_invoices.count }.by(1)
+      expect(run.invoices.first.invoice_items.first.name_fr).to eq "pens"
     end
 
     it "creates invoices for people in group distinct people regardless of role count" do

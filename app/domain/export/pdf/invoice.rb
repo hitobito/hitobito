@@ -48,9 +48,11 @@ module Export::Pdf
         end
 
         if options[:payment_slip]
-          if invoice.payment_slip == "qr"
+          case invoice.payment_slip
+          when "qr"
             payment_slip_qr_class.new(pdf, invoice, section_options).render
             @metadata[:pages_with_payment_slip] += [pdf.page_count]
+          when "no_ps" then nil
           else
             PaymentSlip.new(pdf, invoice, section_options).render
           end

@@ -23,7 +23,8 @@
       "enabled": true,
       "automerge": true,
       "automergeType": "pr",
-      "platformAutomerge": true
+      "platformAutomerge": true,
+      "labels": ["dependencies", "security", "run-wagon-tests!"]
     }
   ]
 }

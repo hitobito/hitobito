@@ -1,5 +1,6 @@
 // Profil
-.profil, .profil-big {
+.profil,
+.profil-big {
   background: $white;
   border: 1px solid $gray-light;
   overflow: hidden;
@@ -10,7 +11,9 @@
   visibility: hidden;
   opacity: 0;
   top: -100%;
-  transition: opacity 0.5s ease, top 0.5s ease;
+  transition:
+    opacity 0.5s ease,
+    top 0.5s ease;
   left: 0;
 
   // Gray overlay over whole page

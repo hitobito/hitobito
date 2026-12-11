@@ -1,4 +1,4 @@
--#  Copyright (c) 2012-2013, Jungwacht Blauring Schweiz. This file is part of
+-#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 -#  hitobito and licensed under the Affero General Public License version 3
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito.
@@ -21,3 +21,6 @@
 
 - if can?(:manage_person_duplicates, @group)
   = action_button(t('.person_duplicate_list'), group_person_duplicates_path(@group), :'user-friends')
+
+- if can?(:import_person_tags, @group)
+  = action_button(t('.tag_import'), import_group_tag_list_path(@group), :tags, remote: true, data: { method: :get })

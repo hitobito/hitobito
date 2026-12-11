@@ -952,6 +952,12 @@ describe Export::Pdf::Invoice do
     )
   end
 
+  it "renders no payment slip section for an invoice without one" do
+    expect_any_instance_of(Export::Pdf::Invoice::PaymentSlip).not_to receive(:render)
+    expect_any_instance_of(Export::Pdf::Invoice::PaymentSlipQr).not_to receive(:render)
+    described_class.render(build_invoice(payment_slip: "no_ps"), payment_slip: true)
+  end
+
   context "currency" do
     subject do
       PDF::Inspector::Text.analyze(pdf).show_text.compact.join(" ")
@@ -1048,6 +1054,27 @@ describe Export::Pdf::Invoice do
     it "has a compatible encoding" do
       invoice.update(address: "My∙Address")
       expect { described_class.render(invoice, articles: true) }.not_to raise_error
+    end
+
+    it "reduces recipient address to 6 lines" do
+      invoice.update!(recipient_company_name: "Puzzle", recipient_address_care_of: "c/o Meier",
+        recipient_address_addition: "Chalet", recipient_postbox: "Postfach", recipient_country: "DE")
+
+      strings = PDF::Inspector::Text.analyze(described_class.render(invoice, articles: true)).strings
+      expect(strings).to include("Puzzle", "Top Leader", "c/o Meier, Chalet", "Postfach", "DEUTSCHLAND")
+      expect(strings).not_to include("Greatstreet 345")
+    end
+
+    it "cuts recipient address lines exceeding the address box" do
+      long_line = "c/o Treuhandbüro Meier & Partner GmbH, Chalet Edelweiss"
+      invoice.update!(recipient_address_care_of: long_line)
+
+      strings = PDF::Inspector::Text.analyze(described_class.render(invoice, articles: true)).strings
+      care_of_line = strings.find { |string| string.start_with?("c/o") }
+      expect(care_of_line).not_to eq long_line
+      expect(long_line).to start_with(care_of_line)
+      expect(strings).to include("Greatstreet 345")
+      expect(strings.index("Greatstreet 345")).to eq strings.index(care_of_line) + 1
     end
   end
 
@@ -1442,6 +1469,14 @@ describe Export::Pdf::Invoice do
       expect(text_with_position).to include([100, 696, "CH-3000"])
       expect(text_with_position).to include([57, 675, "Top Leader"])
       expect(text_with_position).to include([347, 685, "Rechnungsnummer:"])
+    end
+
+    it "renders neither pp row nor post header if the shippable attributes are disabled" do
+      invoice.update!(pp_post: "CH-3000", shipping_method: :priority)
+      allow(Invoice).to receive(:shippable_attributes).and_return([])
+
+      texts = text_with_position.map(&:last)
+      expect(texts).not_to include("Post CH AG", "P.P.", "CH-3000")
     end
   end
 end

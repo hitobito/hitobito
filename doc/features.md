@@ -40,6 +40,9 @@ daher einen **Neustart** der Applikation (inkl. Delayed-Job-Worker).
 - **`people.search_by_id`** (Default: `true`) — Personensuche auch nach ID. In der
   globalen Suche kann eine Person direkt über ihre Datenbank-ID gefunden werden. Hilfreich
   für Support und Administration.
+- **`people.add_tags_by_person_ids`** (Default: `true`) — In der Personenliste von Ebenen
+  können Tags auf eingefügte Personennummern von Personen dieser Ebene oder
+  darunter gesetzt werden, z.B. für Listen von Personennummern, die von Partnern zurückgeliefert werden.
 - **`personal_documents`** (Default: `false`) — Dokumenten-Upload auf Personen.
   Dateien (z.B. Verträge, Ausweise) können mit Labels versehen auf der Person abgelegt
   werden; sichtbar nur für die Person selbst und Admins.

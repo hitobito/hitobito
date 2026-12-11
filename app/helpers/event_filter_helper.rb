@@ -15,9 +15,11 @@ module EventFilterHelper
   def event_filter_attribute_controls(event_type, filter)
     return unless filter
 
-    filter.args.each_with_index.map do |(_k, attr), i|
-      event_filter_attribute_control(event_type, attr, i)
-    end.join.html_safe
+    filter.args.values
+      .select { |attr| event_type.filter_attrs.key?(attr[:key].to_s.to_sym) }
+      .each_with_index.map do |attr, i|
+        event_filter_attribute_control(event_type, attr, i)
+      end.join.html_safe
   end
 
   def event_filter_attribute_control_template(event_type)

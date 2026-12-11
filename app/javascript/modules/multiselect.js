@@ -16,22 +16,19 @@ function setupMultiselect() {
 
 function setupMultiselectTargets(table) {
   // swap href form data-checkable links
-  document
-    .querySelectorAll("a[data-checkable]:not(data-method)")
-    .forEach((link) =>
-      link.addEventListener(
-        "click",
-        () => (link.href = buildLinkWithIds(link.href, table)),
-      ),
-    );
+  document.querySelectorAll("a[data-checkable]:not(data-method)").forEach((link) => {
+    link.addEventListener("click", () => {
+      link.href = buildLinkWithIds(link.href, table);
+    });
+  });
 
   // swap href form data-checkable links with method
-  document.querySelectorAll("form[data-checkable]").forEach((form) =>
+  document.querySelectorAll("form[data-checkable]").forEach((form) => {
     form.addEventListener("submit", () => {
       const ids = getSelectedIds(table);
       form.querySelector("input:input[data-checkable]").value = ids;
-    }),
-  );
+    });
+  });
 
   // tied to the use of jquery-ujs
   $.rails.href = (element) => {
@@ -44,23 +41,20 @@ function setupMultiselectTargets(table) {
 
 function setupMultiselectCheckboxes(table) {
   const checkboxElements = table.querySelectorAll("tbody input[type=checkbox]");
-  const allCheckboxElement = table.querySelector(
-    "thead th:first-child input[type=checkbox]",
-  );
+  const allCheckboxElement = table.querySelector("thead th:first-child input[type=checkbox]");
 
   // toggle all checkboxes when the «all» checkbox is changed
   allCheckboxElement?.addEventListener("click", () => {
-    checkboxElements.forEach(
-      (checkboxElement) =>
-        (checkboxElement.checked = allCheckboxElement.checked),
-    );
+    checkboxElements.forEach((checkboxElement) => {
+      checkboxElement.checked = allCheckboxElement.checked;
+    });
     toggleActions(table);
   });
 
   // hook into change of any checkbox
-  checkboxElements.forEach((checkbox) =>
-    checkbox.addEventListener("change", () => toggleActions(table)),
-  );
+  checkboxElements.forEach((checkbox) => {
+    checkbox.addEventListener("change", () => toggleActions(table));
+  });
 }
 
 function setupMultiselectActions(table) {
@@ -77,9 +71,7 @@ function setupMultiselectActions(table) {
 }
 
 function checkedCounts(table) {
-  const checkboxElements = table.querySelectorAll(
-    "td:first-child input[type=checkbox]",
-  );
+  const checkboxElements = table.querySelectorAll("td:first-child input[type=checkbox]");
 
   return Array.from(checkboxElements).reduce(
     (counts, checkboxElement) => {
@@ -91,23 +83,15 @@ function checkedCounts(table) {
 }
 
 function getSelectedIds(table) {
-  const extendedAllElement = document.querySelector(
-    "thead input[name=extended_all]",
-  );
+  const extendedAllElement = document.querySelector("thead input[name=extended_all]");
   if (extendedAllElement?.checked) return extendedAllElement.dataset.ids;
 
-  const checkboxElements = table.querySelectorAll(
-    "tbody input[type=checkbox]:checked",
-  );
-  return Array.from(checkboxElements).map(
-    (checkboxElement) => checkboxElement.value,
-  );
+  const checkboxElements = table.querySelectorAll("tbody input[type=checkbox]:checked");
+  return Array.from(checkboxElements).map((checkboxElement) => checkboxElement.value);
 }
 
 function getFilterParams() {
-  const extendedAllElement = document.querySelector(
-    "thead input[name=extended_all]",
-  );
+  const extendedAllElement = document.querySelector("thead input[name=extended_all]");
   if (extendedAllElement?.checked) return window.location.search.substring(1);
 
   return null;
@@ -124,11 +108,7 @@ function buildLinkWithIds(templateHref, table) {
     const ids = getSelectedIds(table);
     const filterParams = getFilterParams();
 
-    queryParams = [`ids=${ids}`, filterParams]
-      .filter(function (it) {
-        return it;
-      })
-      .join("&");
+    queryParams = [`ids=${ids}`, filterParams].filter((it) => it).join("&");
   }
   return templateHref + separator + queryParams;
 }
@@ -139,29 +119,20 @@ function toggleActions(table) {
 
   // toggle actions and select all checkbox
   table.classList.toggle("actions-enabled", counts.checked > 0);
-  if (allElement)
-    allElement.checked = counts.checked > 0 && counts.unchecked === 0;
+  if (allElement) allElement.checked = counts.checked > 0 && counts.unchecked === 0;
 
   // toggle extended select all checkbox
-  const extendedAllElement = table.querySelector(
-    "thead input[name=extended_all]",
-  );
-  if (extendedAllElement && extendedAllElement.checked && !allElement?.checked)
-    extendedAllElement.checked = false;
+  const extendedAllElement = table.querySelector("thead input[name=extended_all]");
+  if (extendedAllElement?.checked && !allElement?.checked) extendedAllElement.checked = false;
   const showExtendedAllElement =
     allElement?.checked &&
     !extendedAllElement?.checked &&
     +extendedAllElement?.value > counts.checked;
-  extendedAllElement?.parentElement?.classList?.toggle(
-    "d-none",
-    !showExtendedAllElement,
-  );
+  extendedAllElement?.parentElement?.classList?.toggle("d-none", !showExtendedAllElement);
 
   // display count of selected elements
-  const showCount = extendedAllElement?.checked
-    ? extendedAllElement.value
-    : counts.checked;
-  table.querySelector(".multiselect .count").innerText = showCount;
+  const showCount = extendedAllElement?.checked ? extendedAllElement.value : counts.checked;
+  table.querySelector(".multiselect .count").textContent = showCount;
 }
 
 document.addEventListener("turbo:load", setupMultiselect);

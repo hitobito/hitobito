@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 #  Copyright (c) 2022-2026,  Eidgenössischer Jodlerverband. This file is part of
-#  hitobito_cvp and licensed under the Affero General Public License version 3
+#  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
@@ -212,6 +212,12 @@ describe AdditionalAddress do
 
     it "renders address info on single line" do
       expect(address.to_s).to eq "Top Leader, c/o Backoffice, Langestrasse 37, 8000 Zürich"
+    end
+
+    it "renders address_addition after address_care_of" do
+      address.address_addition = "Hinterhaus"
+      expect(address.to_s)
+        .to eq "Top Leader, c/o Backoffice, Hinterhaus, Langestrasse 37, 8000 Zürich"
     end
 
     it "renders postbox instead of town and zip_code" do

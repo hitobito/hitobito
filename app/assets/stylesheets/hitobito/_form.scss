@@ -1,3 +1,4 @@
+// stylelint-disable scss/no-global-function-names
 //  Copyright (c) 2012-2013, Jungwacht Blauring Schweiz. This file is part of
 //  hitobito and licensed under the Affero General Public License version 3
 //  or later. See the COPYING file at the top-level directory or at
@@ -8,6 +9,12 @@
 .btn-toolbar {
   margin-top: 0;
   margin-bottom: $v-space;
+}
+
+.row > .bottom,
+.row > .top {
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .btn {
@@ -300,12 +307,17 @@ label.radio {
   margin-right: 10px;
 }
 
+// Browsers without CSS Grid support
 .label-columns .controls {
+  overflow: hidden; // clearfix
+
   label {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     margin-left: 0 !important;
+    float: left;
+    width: 200px;
 
     &:hover {
       background: $gray-lighter;
@@ -315,16 +327,6 @@ label.radio {
 
 .label-columns .control-group + .control-group {
   margin-top: 2em;
-}
-
-// Browsers without CSS Grid support
-.label-columns .controls {
-  overflow: hidden; // clearfix
-
-  label {
-    float: left;
-    width: 200px;
-  }
 }
 
 // Browsers with CSS Grid support
@@ -826,12 +828,6 @@ label.required::after {
   margin-top: calc(
     (1.5em + 0.5rem + 2px - 1.3125rem - 4px) / 2 * -1
   ) !important;
-}
-
-#custom_content_body,
-#help_text_body,
-#invoice_config_custom_content_attributes_body {
-  min-height: 5em !important;
 }
 
 #invoice_items_fields ~ div > p > div > div {

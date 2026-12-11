@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2017, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -7,8 +7,9 @@ module Dropdown
   class Invoices < Base
     delegate :params, to: :template
 
-    def initialize(template, type)
+    def initialize(template, type, invoice: nil)
       super(template, translate(type), type)
+      @invoice = invoice
     end
 
     def print
@@ -28,10 +29,29 @@ module Dropdown
     private
 
     def pdf_links
-      add_item(translate(:full), export_path(:pdf), **item_options)
-      add_item(translate(:articles_only), export_path(:pdf, payment_slip: false), **item_options)
-      add_item(translate(:esr_only), export_path(:pdf, articles: false), **item_options)
-      add_item(translate(:original_invoice), export_path(:pdf, reminders: false), **item_options)
+      add_item(translate(full_label), export_path(:pdf), **item_options)
+      if payment_slip_relevant?
+        add_item(translate(:articles_only), export_path(:pdf, payment_slip: false), **item_options)
+        add_item(translate(:esr_only), export_path(:pdf, articles: false), **item_options)
+      end
+      add_item(translate(original_invoice_label), export_path(:pdf, reminders: false),
+        **item_options)
+    end
+
+    def full_label
+      payment_slip_relevant? ? :full : :full_without_payment_slip
+    end
+
+    def original_invoice_label
+      payment_slip_relevant? ? :original_invoice : :original_invoice_without_payment_slip
+    end
+
+    def payment_slip_relevant?
+      if @invoice
+        !@invoice.no_ps?
+      else
+        InvoiceConfig.payment_slips.any? { |payment_slip| payment_slip != "no_ps" }
+      end
     end
 
     def label_links

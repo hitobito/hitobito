@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 #  Copyright (c) 2022-2026,  Eidgenössischer Jodlerverband. This file is part of
-#  hitobito_cvp and licensed under the Affero General Public License version 3
+#  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
@@ -10,6 +10,7 @@
 # Table name: additional_addresses
 #
 #  id                    :bigint           not null, primary key
+#  address_addition      :string
 #  address_care_of       :string
 #  contactable_type      :string
 #  country               :string           not null
@@ -73,6 +74,7 @@ class AdditionalAddress < ApplicationRecord
     [
       name,
       address_care_of,
+      address_addition,
       street_with_number,
       postbox.presence,
       town_with_zipcode,

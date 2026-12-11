@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Grünliberale Partei Schweiz. This file is part of
+#  Copyright (c) 2024-2026, Grünliberale Partei Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -645,6 +645,59 @@ describe MailingLists::Subscribers do
       expect(list.filter_chain).to be_a(MailingLists::Filter::Chain)
       expect(list).to receive(:filter_chain).and_call_original
       is_expected.to contain_exactly(people[:fr])
+    end
+  end
+
+  context "event and person subscribers with roles" do
+    let(:group) { groups(:bottom_group_one_one) }
+
+    before do
+      Fabricate(Event::Role::Participant.sti_name,
+        participation: Fabricate(:event_participation, event: event, participant: person, active: true))
+    end
+
+    it "excludes event subscriber whose only role is archived" do
+      Fabricate(Group::BottomGroup::Member.sti_name, group: group, person: person, archived_at: 1.day.ago)
+      create_subscription(event)
+
+      is_expected.not_to include(person)
+    end
+
+    it "excludes person subscriber whose only role is archived" do
+      Fabricate(Group::BottomGroup::Member.sti_name, group: group, person: person, archived_at: 1.day.ago)
+      create_subscription(person)
+
+      is_expected.not_to include(person)
+    end
+
+    it "includes event subscriber whose archived role is accompanied by an active one" do
+      Fabricate(Group::BottomGroup::Member.sti_name, group: group, person: person, archived_at: 1.day.ago)
+      Fabricate(Group::BottomGroup::Leader.sti_name, group: group, person: person)
+      create_subscription(event)
+
+      is_expected.to include(person)
+    end
+
+    it "excludes event subscriber with tag excluded by group subscription covering their role" do
+      Fabricate(Group::BottomGroup::Member.sti_name, group: group, person: person)
+      sub = create_subscription(groups(:bottom_layer_one), false, Group::BottomGroup::Leader.sti_name)
+      sub.update!(subscription_tags: subscription_tags(%w[vegi], excluded: true))
+      person.tag_list.add("vegi")
+      person.save!
+      create_subscription(event)
+
+      is_expected.not_to include(person)
+    end
+
+    it "includes event subscriber with tag excluded by group subscription not covering their role" do
+      Fabricate(Group::BottomGroup::Member.sti_name, group: group, person: person)
+      sub = create_subscription(groups(:bottom_layer_two), false, Group::BottomGroup::Leader.sti_name)
+      sub.update!(subscription_tags: subscription_tags(%w[vegi], excluded: true))
+      person.tag_list.add("vegi")
+      person.save!
+      create_subscription(event)
+
+      is_expected.to include(person)
     end
   end
 

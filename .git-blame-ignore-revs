@@ -1,3 +1,7 @@
 # see https://gist.github.com/kateinoigakukun/b0bc920e587851bfffa98b9e279175f2
 89f4f71d2153124421c8069db36837707ee57c2d
 3b1e3431b85bece8a5515ba767efe5553a43d900
+# Lint JavaScript with Biome (#4737)
+ec43c807982ba4924b7144f84f3900b9f39d1fae
+# Lint SCSS with Stylelint and Prettier (#4737)
+299a2c293c88c428d45cb4c5e5a592d46bf12930

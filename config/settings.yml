@@ -165,10 +165,14 @@ people:
     enabled: false
     self_service_managed_creation:
       enabled: false
+    api:
+      enabled: false
   search_by_id:
     enabled: true
   blocklist:
     enabled: false
+  add_tags_by_person_ids:
+    enabled: true
 
 event:
   attachments:
@@ -293,9 +297,14 @@ hitobito_log:
 invoices:
   filter_by_finance_layer:
     # When enabled, the receiver invoices on a person's invoice tab are filtered
-    # to only show invoices from finance layers the current user has access to.
+    # to only show invoices from finance layers the current user has access to,
+    # except for oneself, managed people and groups in the user's finance layers.
     # When disabled, the pre-#4277 behavior is used and all invoices are shown.
     enabled: true
+  prices_include_vat:
+    # When enabled, layers can choose in their invoice config to enter the prices of invoice
+    # items, invoice articles and period invoice templates including VAT (hitobito_florist#22).
+    enabled: false
   ebics:
     legacy_ebics_25:
       # When enabled, a legacy EBICS 2.5 payment provider config is kept alongside

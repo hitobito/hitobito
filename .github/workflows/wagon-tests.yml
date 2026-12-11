@@ -129,6 +129,91 @@ jobs:
         run: |
           bundle exec rake app:rubocop
 
+  wagon_brakeman:
+    name: brakeman
+    runs-on: "ubuntu-24.04"
+    env:
+      RAILS_DB_ADAPTER: nulldb
+
+    needs:
+      - detect_wagon_dependency
+
+    steps:
+      - name: echo distinct ID ${{ inputs.distinct_id }}
+        run: echo ${{ inputs.distinct_id }}
+        working-directory: .
+
+      - name: Check out core with shared setup action
+        uses: actions/checkout@v6
+        with:
+          repository: hitobito/hitobito
+          ref: ${{ inputs.core_ref }}
+          path: .hitobito_core_repo
+          fetch-depth: 1
+
+      - name: "Prepare"
+        uses: ./.hitobito_core_repo/.github/actions/wagon-ci-setup
+        with:
+          migrations: false
+          assets: false
+          wagon_repository: ${{ inputs.wagon_repository }}
+          wagon_dependency_repository: ${{ needs.detect_wagon_dependency.outputs.wagon_dependency_repository }}
+          core_ref: ${{ inputs.core_ref }}
+          wagon_ref: ${{ inputs.wagon_ref }}
+          wagon_dependency_ref: ${{ inputs.wagon_dependency_ref }}
+
+      - name: ${{ inputs.wagon_repository }} brakeman
+        working-directory: ${{ inputs.wagon_repository }}
+        run: |
+          bundle exec brakeman -q --exit-on-warn --ensure-ignore-notes
+
+  wagon_frontend_lint:
+    name: JavaScript and SCSS lint
+    runs-on: "ubuntu-24.04"
+
+    steps:
+      - name: Check out core with the lint configuration
+        uses: actions/checkout@v6
+        with:
+          repository: hitobito/hitobito
+          ref: ${{ inputs.core_ref }}
+          path: hitobito
+          fetch-depth: 1
+
+      - name: Check out ${{ inputs.wagon_repository }}
+        uses: actions/checkout@v6
+        with:
+          repository: hitobito/${{ inputs.wagon_repository }}
+          ref: ${{ inputs.wagon_ref }}
+          path: ${{ inputs.wagon_repository }}
+          fetch-depth: 1
+
+      - name: Read Node.js version from core .tool-versions
+        id: node
+        run: |
+          echo "version=$(awk '$1 == "nodejs" {print $2}' hitobito/.tool-versions)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+
+      - name: Yarn install
+        working-directory: hitobito
+        run: |
+          yarn install --frozen-lockfile
+
+      - name: ${{ inputs.wagon_repository }} JavaScript and SCSS lint
+        working-directory: hitobito
+        env:
+          WAGON: ${{ inputs.wagon_repository }}
+        run: |
+          if [ -d "../$WAGON/app/javascript" ]; then
+            ./node_modules/.bin/biome lint --no-errors-on-unmatched --max-diagnostics=none "../$WAGON/app/javascript"
+          fi
+          ./node_modules/.bin/stylelint --config .stylelintrc.json --allow-empty-input "../$WAGON/app/assets/stylesheets/**/*.scss"
+
+
   wagon_seeds:
     name: seeds
     runs-on: "ubuntu-24.04"
@@ -354,7 +439,7 @@ jobs:
 
   notify_statuscope:
     uses: ./.github/workflows/notify-statuscope.yml
-    needs: [wagon_rubocop, wagon_specs, wagon_feature_specs, wagon_seeds]
+    needs: [wagon_rubocop, wagon_brakeman, wagon_specs, wagon_feature_specs, wagon_seeds]
     if: >-
       ( success() || failure() ) &&
       ( github.ref_name == 'master' || github.ref_name == 'stable' ) &&
@@ -362,7 +447,7 @@ jobs:
       ( contains((inputs.wagon_dependency_ref || inputs.main_branch), inputs.main_branch) )
     with:
       repository: ${{ inputs.wagon_repository }}
-      test_result: ${{ needs.wagon_rubocop.result == 'success' && needs.wagon_specs.result == 'success' && needs.wagon_feature_specs.result == 'success' && needs.wagon_seeds.result == 'success'}}
+      test_result: ${{ needs.wagon_rubocop.result == 'success' && needs.wagon_brakeman.result == 'success' && needs.wagon_specs.result == 'success' && needs.wagon_feature_specs.result == 'success' && needs.wagon_seeds.result == 'success'}}
     secrets:
       HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
       HEARTBEAT_TOKEN: ${{ secrets.HEARTBEAT_TOKEN }}

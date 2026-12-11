@@ -3,6 +3,8 @@
 = f.labeled_input_field :address, rows: 4, help: t('.address_help')
 = f.labeled_input_field :payment_information, rows: 2, help: t('.payment_information_help')
 = f.labeled_input_field :vat_number
+- if FeatureGate.enabled?('invoices.prices_include_vat')
+  = f.labeled_boolean_field :prices_include_vat, caption: t('.prices_include_vat_caption')
 
 .row
   %h3.form-subtitle.col-md-3.col-xl-2.mt-5= t('.payment')
@@ -28,8 +30,9 @@
     = f.country_field(:payee_country)
 
 = f.labeled_input_field :iban, help: t('.iban_example')
-= f.labeled(:payment_slip) do
-  = f.collection_select(:payment_slip, InvoiceConfig.payment_slip_labels.to_a, :first, :second)
+- if entry.class.payment_slips.many?
+  = f.labeled(:payment_slip) do
+    = f.collection_select(:payment_slip, InvoiceConfig.payment_slip_labels.to_a, :first, :second)
 = f.labeled_input_field :reference_prefix
 
 .row

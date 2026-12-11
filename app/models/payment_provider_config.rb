@@ -44,6 +44,20 @@ class PaymentProviderConfig < ActiveRecord::Base
 
   attr_encrypted :keys, :password
 
+  def to_s
+    "#{self.class.model_name.human} #{id}: " + [
+      invoice_config&.group,
+      payment_provider_name
+    ].compact.join(" <-> ")
+  end
+
+  def payment_provider_name
+    I18n.t(
+      payment_provider,
+      scope: "activerecord.attributes.payment_provider_config.payment_providers"
+    )
+  end
+
   def empty?
     partner_identifier.blank? && user_identifier.blank?
   end

@@ -30,6 +30,7 @@
 #  payee_zip_code                   :string
 #  payment_information              :text
 #  payment_slip                     :string           default("qr"), not null
+#  prices_include_vat               :boolean          default(FALSE), not null
 #  reference_prefix                 :integer
 #  sender_name                      :string
 #  sequence_number                  :integer          default(1), not null
@@ -46,15 +47,16 @@ class InvoiceConfig < ActiveRecord::Base
   include Globalized
 
   ACCOUNT_NUMBER_REGEX = /\A[0-9]{2}-[0-9]{2,20}-[0-9]\z/
-  PAYMENT_SLIPS = %w[qr no_ps].freeze
   LOGO_MAX_DIMENSION = Settings.application.image_upload.max_dimension
 
   class_attribute :logo_positions, default: %w[disabled left right]
+  class_attribute :payment_slips, default: %w[qr no_ps]
 
-  i18n_enum :payment_slip, PAYMENT_SLIPS, scopes: true, queries: true
+  i18n_enum :payment_slip, ->(c) { payment_slips }, scopes: true, queries: true
   i18n_enum :logo_position, ->(c) { logo_positions.map(&:to_s) }, scopes: false, queries: false
 
   translates :payment_information
+  attribute :payment_slip, :string, default: -> { payment_slips.first }
 
   belongs_to :group, class_name: "Group"
 

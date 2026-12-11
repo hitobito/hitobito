@@ -95,7 +95,7 @@ describe SecondFactorAuthenticationController do
           it "does not sign in with incorrect TOTP code" do
             post :create, params: {second_factor_code: totp_authenticator.now.to_i - 1}
 
-            expect(response).to redirect_to new_users_second_factor_path
+            expect(response).to redirect_to new_users_second_factor_path(second_factor: "totp")
 
             bottom_member.reload
 
@@ -108,14 +108,14 @@ describe SecondFactorAuthenticationController do
           it "does not sign in without TOTP code" do
             post :create, params: {person: {second_factor_code: totp_authenticator.now}}
 
-            expect(response).to redirect_to new_users_second_factor_path
+            expect(response).to redirect_to new_users_second_factor_path(second_factor: "totp")
             expect(controller.send(:current_person)).to be_nil
           end
 
           it "does not generate remember me cookie when remember me is inactive" do
             post :create, params: {second_factor_code: totp_authenticator.now.to_i - 1}
 
-            expect(response).to redirect_to new_users_second_factor_path
+            expect(response).to redirect_to new_users_second_factor_path(second_factor: "totp")
 
             expect(cookies[:remember_person_token]).to be_nil
           end
@@ -153,7 +153,7 @@ describe SecondFactorAuthenticationController do
           it "does not register TOTP with incorrect code and does not sign in" do
             post :create, params: {second_factor_code: totp_authenticator.now.to_i - 1}
 
-            expect(response).to redirect_to new_users_second_factor_path
+            expect(response).to redirect_to new_users_second_factor_path(second_factor: "totp")
 
             bottom_member.reload
 
@@ -198,12 +198,42 @@ describe SecondFactorAuthenticationController do
 
           bottom_member.reload
 
-          expect(response).to redirect_to new_users_second_factor_path
+          expect(response).to redirect_to new_users_second_factor_path(second_factor: "totp")
 
           expect(bottom_member.two_factor_authentication).to be_nil
           expect(bottom_member.encrypted_two_fa_secret).to be_nil
           expect(bottom_member.two_factor_authentication_registered?).to be(false)
-          expect(flash[:alert]).to include("One-Time Code inkorrekt")
+          expect(flash[:alert]).to include("Einmalcode ungültig")
+        end
+
+        context "with registered totp" do
+          let(:old_secret) { People::OneTimePassword.generate_secret }
+
+          before do
+            bottom_member.update!(two_factor_authentication: :totp, two_fa_secret: old_secret)
+          end
+
+          it "replaces it with the pending secret when the code is correct" do
+            post :create, params: {second_factor_code: totp_authenticator.now}
+
+            expect(bottom_member.reload.two_fa_secret).to eq(@secret)
+          end
+
+          it "keeps it when the code is incorrect" do
+            post :create, params: {second_factor_code: totp_authenticator.now.to_i - 1}
+
+            expect(bottom_member.reload.two_fa_secret).to eq(old_secret)
+          end
+
+          it "redirects back to setup with second factor param when the code is incorrect" do
+            session.delete(:pending_second_factor_authentication)
+
+            post :create, params: {second_factor: "totp",
+                                   second_factor_code: totp_authenticator.now.to_i - 1}
+
+            expect(response).to redirect_to new_users_second_factor_path(second_factor: "totp")
+            expect(flash[:alert]).to include("Einmalcode ungültig")
+          end
         end
       end
     end

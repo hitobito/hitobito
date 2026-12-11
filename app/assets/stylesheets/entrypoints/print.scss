@@ -30,7 +30,7 @@ Mixed with  :  HTML5 Boilerplate & inseo
   box-shadow: none !important;
   text-shadow: none !important;
   -ms-filter: none !important;
-      filter: none !important;
+  filter: none !important;
   background-color: transparent !important;
 }
 
@@ -47,14 +47,25 @@ body {
 /** Titles followed by content
  *  @note  just on Opera and IE 8+.
  *  @see   http://en.wikipedia.org/wiki/Comparison_of_layout_engines_%28Cascading_Style_Sheets%29#cite_ref-75 */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: $heading-font-family;
   page-break-after: avoid;
 }
 
-h1, h2, h3, h4, h5, h6,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
 blockquote,
-code, pre,
+code,
+pre,
 tr,
 img {
   page-break-inside: avoid;
@@ -63,8 +74,8 @@ img {
 /** Minimum lines before next page
  *  @note  Doesn't work on Firefox. */
 p {
-  orphans: 3;   /** bas de page */
-  widows: 3;  /** haut de page */
+  orphans: 3; /** bas de page */
+  widows: 3; /** haut de page */
 }
 
 /** Repeat table header on different pages */
@@ -99,8 +110,15 @@ img {
 /** --- = @section STYLES PARTICULIERS --- */
 
 /** Remove some elements */
-header, nav, footer,
-.nav, .breadcrumb, .btn-toolbar, .btn, .info-bar, #page-header {
+header,
+nav,
+footer,
+.nav,
+.breadcrumb,
+.btn-toolbar,
+.btn,
+.info-bar,
+#page-header {
   display: none;
 }
 
@@ -111,7 +129,9 @@ header, nav, footer,
   width: auto !important;
 }
 
-li { list-style: none; }
+li {
+  list-style: none;
+}
 
 table {
   width: 100%;
@@ -126,12 +146,17 @@ table th {
 table td,
 table th {
   vertical-align: top;
-  padding:12px 12px 12px 0;
+  padding: 12px 12px 12px 0;
   border-bottom: 1px solid $gray-light;
 
-  p { margin: 0; padding: 0; }
+  p {
+    margin: 0;
+    padding: 0;
+  }
 
-  .profil {display: none; }
+  .profil {
+    display: none;
+  }
 }
 
 section {
@@ -148,7 +173,6 @@ aside {
   table.table {
     width: auto;
   }
-
 }
 
 .row-fluid {
@@ -160,11 +184,21 @@ dd > p {
 }
 
 body.application {
-  h1 { font-size: 1.4em; }
-  h2 { font-size: 1.3em; }
-  h3 { font-size: 1.2em; }
-  h4 { font-size: 1.1em; }
-  h5 { font-size: 1.1em; }
+  h1 {
+    font-size: 1.4em;
+  }
+  h2 {
+    font-size: 1.3em;
+  }
+  h3 {
+    font-size: 1.2em;
+  }
+  h4 {
+    font-size: 1.1em;
+  }
+  h5 {
+    font-size: 1.1em;
+  }
 
   .profil-big {
     display: none;
@@ -173,17 +207,14 @@ body.application {
 
 table tr td:first-of-type,
 table tr th:first-of-type {
-  input[type='checkbox'] {
-    & {
-      display: none !important;
-    }
+  input[type="checkbox"] {
+    display: none !important;
   }
 }
 
-table thead th:last-of-type, .multiselect {
-  & {
-    display: none;
-  }
+table thead th:last-of-type,
+.multiselect {
+  display: none;
 }
 
 table tr th[style] {

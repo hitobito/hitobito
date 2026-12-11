@@ -42,7 +42,7 @@ class SecondFactorAuthenticationController < ApplicationController
     else
       authenticator.prevent_brute_force!
 
-      redirect_to new_users_second_factor_path,
+      redirect_to new_users_second_factor_path(second_factor: authentication_factor),
         alert: t("second_factor_authentication.flash.failure")
     end
   end

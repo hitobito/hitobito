@@ -12,13 +12,20 @@ module Export::Pdf::Invoice
       float do
         offset_cursor_from_top 5.1.cm
         bounding_box(address_position(invoice.letter_address_position), width: address_box_width) do
-          unless shipping_info_empty?(invoice)
+          if invoice.shipping_info?
             render_shipping_info(invoice, width: address_box_width)
             pdf.move_down 4.mm
           end
-          table(receiver_address_data, cell_style: {borders: [], padding: [0, 0, 0, 0]})
+          table(truncated_receiver_address_data, cell_style: {borders: [], padding: [0, 0, 0, 0]})
         end
       end
+    end
+
+    private
+
+    def truncated_receiver_address_data
+      truncator = Export::Pdf::LineTruncator.new(pdf, address_box_width)
+      receiver_address_data.map { |cells| cells.map { |line| truncator.truncate(line) } }
     end
   end
 end

@@ -35,7 +35,7 @@ class DashboardController < ApplicationController
     elsif format == :html && FeatureGate.enabled?("custom_dashboard_page")
       dashboard_path
     else
-      person_home_path(current_user, format: format)
+      person_home_path(current_user, format: params[:format])
     end
   end
 end

@@ -150,6 +150,8 @@ fr:
             mail_name_not_allowed:
             additional_sender:
               invalid: "doit contenir des adresses e-mail au format abcd@ee.ch ou *@ee.ch. Multiples adresses doivent être séparées par ',' ou ';'."
+            preferred_labels:
+              unknown: "'%{label}' ist keine gültige Kategorie"
         message/letter_with_invoice:
           attributes:
             base:
@@ -612,6 +614,7 @@ fr:
         country: Pays
         postbox: Case postale
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         public: Public
 
       additional_addresses:
@@ -692,6 +695,7 @@ fr:
         password_confirmation: Confirmation du mot de passe
         current_password: Ancien mot de passe
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         address: Adresse
         street: Rue
         housenumber: Numéro de la maison
@@ -793,6 +797,7 @@ fr:
         email: Adresse e-mail principale
         address: Adresse
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         street: Rue
         housenumber: Numéro de la maison
         postbox: Case postale
@@ -851,8 +856,8 @@ fr:
         contact: 'Personne de contact '
         creator_id: Crée par
         notify_contact_on_participations: Notifier la personne de contact par e-mail de toute nouvelle inscription.
-        maximum_participants: Nombre maximal de participants
-        minimum_participants: Nombre minimal de participants
+        maximum_participants: Nombre maximal de participant·e·s
+        minimum_participants: Nombre minimal de participant·e·s
         contact_id: 'Personne de contact '
         description: Description
         location: Lieu / Adresse
@@ -898,6 +903,7 @@ fr:
         company_name: Nom de l'entreprise
         email: Adresse e-mail principale
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         street: Rue
         housenumber: Numéro de la maison
         postbox: Case postale
@@ -921,6 +927,7 @@ fr:
         company_name: Nom de l'entreprise
         email: Adresse e-mail principale
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         street: Rue
         housenumber: Numéro de la maison
         postbox: Case postale
@@ -1119,6 +1126,7 @@ fr:
         description: Description
         additional_audiences: Autres audiences
         skip_consent_screen: Sauter le consentement
+        preselect_remember_me: "'Angemeldet bleiben' automatisch anwählen"
         refresh_token_lifetime_days: Gültigkeit Refresh Token (Tage)
 
       phone_number:
@@ -1274,7 +1282,7 @@ fr:
         mail_address_link: Liste de diffusion
         subscribers_may_post: Les abonnés peuvent écrire à la liste de diffusion
         additional_sender: Expéditeur supplémentaire
-        preferred_labels: Labels d'e-mail privilégiés
+        preferred_labels: Bevorzugte E-Mail-Kategorien
         main_email: Envoi à l'adresse e-mail principale
         mailchimp_api_key: 'Clef API MailChimp'
         mailchimp_list_id: 'ID liste MailChimp'
@@ -1423,12 +1431,14 @@ fr:
           reminded: Rappel envoyé
           cancelled: Annulé
         recipient: Destinataire
+        recipient_id: Empfängernummer
         recipient_email: E-mail du destinataire
         recipient_company_name: Nom de l'entreprise
         recipient_name: Nom
         recipient_first_name: Prénom
         recipient_last_name: Nom
-        recipient_address_care_of: Adresse c/o
+        recipient_address_care_of: c/o-Adresse
+        recipient_address_addition: Adresszusatz
         recipient_postbox: Case postale
         recipient_country: Pays
         recipient_street: Rue
@@ -1442,6 +1452,7 @@ fr:
         payee_zip_code: Code postal du bénéficiaire
         payee_town: Ville du Bénéficiaire
         payee_country: Pays du Bénéficiaire
+        payee_iban: Zahlungsempfänger IBAN
         due_at: Échue le
         issued_at: Établie le
         sent_at: Envoyée le
@@ -1473,12 +1484,14 @@ fr:
         description: Description
         category: Catégorie
         unit_cost: Prix
+        unit_cost_incl_vat: Preis inkl. MWSt.
         vat_rate: TVA
         cost_center: Centre de coûts
         account: Compte
 
       invoice_config:
         currency: Devise
+        prices_include_vat: Preise inkl. MWSt.
         payment_information: Information sur le paiement
         address: Adresse de l'expéditeur
         account_number: Numéro de compte
@@ -1520,6 +1533,7 @@ fr:
         description: Description
         vat_rate: TVA
         unit_cost: Prix
+        unit_cost_incl_vat: Preis inkl. MWSt.
         count: Quantité
         cost: Montant
         cost_center: Poste
@@ -1624,6 +1638,7 @@ fr:
       period_invoice_template/item:
         name: Nom
         unit_cost: Prix
+        unit_cost_incl_vat: Preis inkl. MWSt.
         cost_center: Centre de coûts
         account: Compte
         vat_rate: TVA
@@ -1702,6 +1717,11 @@ fr:
             unwritable_attribute: kann nicht geändert werden
           type:
             unwritable_attribute: ne peut pas être modifié
+        people_manager_resource:
+          manager_id:
+            blank: muss ausgefüllt werden
+          managed_id:
+            blank: muss ausgefüllt werden
         qualification_resource:
           person_id:
             blank: doit être renseigné
@@ -1712,6 +1732,9 @@ fr:
             must_be_accepted: doit être accepté
 
   doorkeeper:
+    authorizations:
+      show:
+        title: "Autorisierungscode:"
     scopes:
       email: Lecture de votre adresse e-mail. Pour que le login puisse se dérouler correctement, nous avons besoin de votre adresse e-mail.
       name: Lecture de votre nom. Pour que le login puisse se dérouler correctement, nous avons besoin de votre nom.
@@ -1725,6 +1748,7 @@ fr:
       invoices: Lire toutes les factures auxquelles tu as accès
       mailing_lists: Lire tous les abonnements auxquels tu as accès
       nextcloud: Lire vos groupes Nextcloud et votre nom d'affichage
+      managed_people: Lesen der ID und des Anzeigenamens deiner Kinder
       register_people: Création de personnes via l'auto-inscription
       qualifications: Consulter, créer et supprimer toutes les qualifications auxquelles tu as accès
 

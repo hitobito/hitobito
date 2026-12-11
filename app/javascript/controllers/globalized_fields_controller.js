@@ -12,10 +12,10 @@ import { Controller } from "@hotwired/stimulus";
  * additional languages shown/hidden via a toggle button.
  */
 export default class extends Controller {
-  static targets = ['toggle', 'globalizedField', 'globalizedFieldsDisplay', 'localeIndicator']
+  static targets = ["toggle", "globalizedField", "globalizedFieldsDisplay", "localeIndicator"];
   static values = {
-    additionalLanguagesText: String
-  }
+    additionalLanguagesText: String,
+  };
 
   /**
    * Initializes the display by showing filled languages, auto-expanding if there
@@ -24,7 +24,7 @@ export default class extends Controller {
   connect() {
     this.updateGlobalizedFieldsDisplay();
     this.openIfInvalid();
-    this.localeIndicatorTargets[0].classList.add('d-none')
+    this.localeIndicatorTargets[0].classList.add("d-none");
   }
 
   /**
@@ -35,19 +35,22 @@ export default class extends Controller {
    * Called automatically on connect and whenever a globalized field value changes.
    */
   updateGlobalizedFieldsDisplay() {
-    const filledOutLanguages = this.globalizedFieldTargets.map(globalizedField => {
-      if(globalizedField.value) {
-        const id_components = globalizedField.id.split('_');
-        return id_components[id_components.length - 1].toUpperCase();
-      }
-    }).filter(v => v)
+    const filledOutLanguages = this.globalizedFieldTargets
+      .map((globalizedField) => {
+        if (globalizedField.value) {
+          const id_components = globalizedField.id.split("_");
+          return id_components[id_components.length - 1].toUpperCase();
+        }
+        return null;
+      })
+      .filter((v) => v);
 
-    if(filledOutLanguages.length > 0) {
-      this.globalizedFieldsDisplayTarget.classList.remove('d-none')
-      this.globalizedFieldsDisplayTarget.textContent = `${this.additionalLanguagesTextValue}: ${filledOutLanguages.join(', ')}`;
+    if (filledOutLanguages.length > 0) {
+      this.globalizedFieldsDisplayTarget.classList.remove("d-none");
+      this.globalizedFieldsDisplayTarget.textContent = `${this.additionalLanguagesTextValue}: ${filledOutLanguages.join(", ")}`;
     } else {
-      this.globalizedFieldsDisplayTarget.classList.add('d-none')
-      this.globalizedFieldsDisplayTarget.textContent = '';
+      this.globalizedFieldsDisplayTarget.classList.add("d-none");
+      this.globalizedFieldsDisplayTarget.textContent = "";
     }
   }
 
@@ -57,8 +60,8 @@ export default class extends Controller {
    * Adds/removes the 'hidden' class to show or hide the collapsible section.
    */
   toggleFields() {
-    this.toggleTarget.classList.toggle('hidden');
-    this.localeIndicatorTargets[0].classList.toggle('d-none');
+    this.toggleTarget.classList.toggle("hidden");
+    this.localeIndicatorTargets[0].classList.toggle("d-none");
   }
 
   /**
@@ -67,8 +70,10 @@ export default class extends Controller {
    * manually expand the section.
    */
   openIfInvalid() {
-    const hasInvalidInput = this.globalizedFieldTargets.some(field => field.classList.contains('is-invalid'));
-    if(hasInvalidInput) {
+    const hasInvalidInput = this.globalizedFieldTargets.some((field) =>
+      field.classList.contains("is-invalid"),
+    );
+    if (hasInvalidInput) {
       this.toggleFields();
     }
   }

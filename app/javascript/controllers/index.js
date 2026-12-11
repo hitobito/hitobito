@@ -3,11 +3,11 @@
 // or later. See the COPYING file at the top-level directory or at
 // https://github.com/hitobito/hitobito
 
-import { Application, Controller } from "@hotwired/stimulus"
-import { registerGeneratedControllers } from "../generated/controllers"
+import { Application, Controller } from "@hotwired/stimulus";
+import { registerGeneratedControllers } from "../generated/controllers";
 
-const stimulus = Application.start()
+const stimulus = Application.start();
 
-registerGeneratedControllers(stimulus)
+registerGeneratedControllers(stimulus);
 
-export { Application, Controller, stimulus }
+export { Application, Controller, stimulus };

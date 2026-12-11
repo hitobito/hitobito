@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of hitobito and licensed under the
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of hitobito and licensed under the
 #  Affero General Public License version 3 or later. See the COPYING file at the top-level directory
 #  or at https://github.com/hitobito/hitobito.
 
@@ -27,8 +27,8 @@ describe OidcClaimSetup do
     let(:scope) { :name }
 
     it "includes person name attributes" do
-      expect(claim_keys).to match_array %w[first_name last_name nickname address address_care_of street housenumber
-        postbox zip_code town country given_name family_name]
+      expect(claim_keys).to match_array %w[first_name last_name nickname address address_care_of
+        address_addition street housenumber postbox zip_code town country given_name family_name]
     end
   end
 
@@ -49,6 +49,7 @@ describe OidcClaimSetup do
         company
         email
         address_care_of
+        address_addition
         street
         housenumber
         postbox
@@ -77,6 +78,23 @@ describe OidcClaimSetup do
     end
   end
 
+  describe "name and with_roles combined" do
+    let(:scope) { "name with_roles" }
+
+    it "serves claims registered under both scopes once, with the owner's values" do
+      expect(claims[:given_name]).to eq owner.first_name
+      expect(claim_keys.count("given_name")).to eq 1
+      expect(claim_keys).not_to include "with_roles_given_name"
+    end
+
+    it "uses the given resource owner instead of looking it up again" do
+      expected = claims
+      expect(Doorkeeper::OpenidConnect.configuration).not_to receive(:resource_owner_from_access_token)
+
+      expect(Doorkeeper::OpenidConnect::ClaimsBuilder.generate(token, response, owner)).to eq expected
+    end
+  end
+
   describe "nextcloud" do
     let(:scope) { :nextcloud }
 
@@ -96,6 +114,35 @@ describe OidcClaimSetup do
           {"gid" => "hitobito-test", "displayName" => "test"}
         ]
       end
+    end
+  end
+
+  describe "managed_people" do
+    let(:scope) { :managed_people }
+    let(:managed) { people(:bottom_member) }
+
+    around do |example|
+      original = Settings.people.people_managers.api.enabled
+      Settings.people.people_managers.api.enabled = true
+      OidcClaimSetup.new.run
+      example.run
+      Settings.people.people_managers.api.enabled = original
+    end
+
+    before { PeopleManager.create!(manager: owner, managed: managed) }
+
+    it "contains only the managed_people key" do
+      expect(claim_keys).to eq %w[managed_people]
+    end
+
+    it "contains id and display name of the people the owner manages" do
+      expect(claims[:managed_people]).to eq [{id: managed.id, name: managed.to_s}]
+    end
+
+    it "does not contain the owner's own managers" do
+      PeopleManager.create!(manager: Fabricate(:person), managed: owner)
+
+      expect(claims[:managed_people]).to eq [{id: managed.id, name: managed.to_s}]
     end
   end
 end

@@ -148,6 +148,8 @@ en:
             mail_name_not_allowed:
             additional_sender:
               invalid: "must contain mail addresses of the format abcd@ee.ch or *@ee.ch. Multiple addresses must be separated with ',' or ';'."
+            preferred_labels:
+              unknown: "'%{label}' ist keine gültige Kategorie"
         message/letter_with_invoice:
           attributes:
             base:
@@ -527,6 +529,7 @@ en:
         country: Country
         postbox: P.O. Box
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         public: Public
 
       additional_addresses:
@@ -607,6 +610,7 @@ en:
         password_confirmation: Password confirmation
         current_password: Old password
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         address: Address
         street: Street
         housenumber: House number
@@ -708,6 +712,7 @@ en:
         email: Main e-mail
         address: Address
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         street: Street
         housenumber: House number
         postbox: P.O. Box
@@ -813,6 +818,7 @@ en:
         company_name: Company name
         email: Main e-mail
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         street: Street
         housenumber: House number
         postbox: P.O. Box
@@ -836,6 +842,7 @@ en:
         company_name: Company name
         email: Main e-mail
         address_care_of: c/o-Adresse
+        address_addition: Adresszusatz
         street: Street
         housenumber: House number
         postbox: P.O. Box
@@ -1034,6 +1041,7 @@ en:
         description: Description
         additional_audiences: Further audiences
         skip_consent_screen: Skip consent
+        preselect_remember_me: "'Angemeldet bleiben' automatisch anwählen"
         refresh_token_lifetime_days: Gültigkeit Refresh Token (Tage)
 
       phone_number:
@@ -1185,7 +1193,7 @@ en:
         mail_address_link: Mailing list
         subscribers_may_post: Subscribers may write to the mailing list
         additional_sender: Additional sender
-        preferred_labels: Preferred e-mail labels
+        preferred_labels: Bevorzugte E-Mail-Kategorien
         main_email: Shipping to main e-mail
         mailchimp_api_key: 'MailChimp API-Key'
         mailchimp_list_id: 'MailChimp list-ID'
@@ -1332,12 +1340,14 @@ en:
           reminded: Reminded
           cancelled: Cancelled
         recipient: Recipient
+        recipient_id: Empfängernummer
         recipient_email: Recipient e-mail
         recipient_company_name: Company name
         recipient_name: Name
         recipient_first_name: Vorname
         recipient_last_name: Nachname
-        recipient_address_care_of: c/o address
+        recipient_address_care_of: c/o-Adresse
+        recipient_address_addition: Adresszusatz
         recipient_postbox: P.O. Box
         recipient_country: Country
         recipient_street: Street
@@ -1351,6 +1361,7 @@ en:
         payee_zip_code: Payee's postcode
         payee_town: Payee Town
         payee_country: Payee country
+        payee_iban: Zahlungsempfänger IBAN
         due_at: Due at
         issued_at: Issued at
         sent_at: Sent at
@@ -1382,12 +1393,14 @@ en:
         description: Description
         category: Category
         unit_cost: Price
+        unit_cost_incl_vat: Preis inkl. MWSt.
         vat_rate: VAT
         cost_center: Cost center
         account: Account
 
       invoice_config:
         currency: Currency
+        prices_include_vat: Preise inkl. MWSt.
         payment_information: Payment information
         address: Sender address
         account_number: Account Number
@@ -1429,6 +1442,7 @@ en:
         description: Description
         vat_rate: VAT
         unit_cost: Price
+        unit_cost_incl_vat: Preis inkl. MWSt.
         count: Quantity
         cost: Invoice
         cost_center: Cost center
@@ -1533,6 +1547,7 @@ en:
       period_invoice_template/item:
         name: Name
         unit_cost: Price
+        unit_cost_incl_vat: Preis inkl. MWSt.
         cost_center: Cost center
         account: Account
         vat_rate: VAT
@@ -1611,6 +1626,11 @@ en:
             unwritable_attribute: can't be changed
           type:
             unwritable_attribute: can't be changed
+        people_manager_resource:
+          manager_id:
+            blank: muss ausgefüllt werden
+          managed_id:
+            blank: muss ausgefüllt werden
         qualification_resource:
           person_id:
             blank: muss ausgefüllt werden
@@ -1621,6 +1641,9 @@ en:
             must_be_accepted: must be accepted
 
   doorkeeper:
+    authorizations:
+      show:
+        title: "Autorisierungscode:"
     scopes:
       email: Read your e-mail address
       name: Read your e-mail address and name
@@ -1634,6 +1657,7 @@ en:
       invoices: Read all invoices that you have access to
       mailing_lists: Read all subscriptions to which you have access
       nextcloud: Reading your Nextcloud groups and your display name
+      managed_people: Lesen der ID und des Anzeigenamens deiner Kinder
       register_people: Erstellen von Personen via Selbstregistrierung
       qualifications: Lesen, Erstellen und Löschen aller Qualifikationen auf die du Zugriff hast
 

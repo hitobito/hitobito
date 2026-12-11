@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of hitobito and licensed under the
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of hitobito and licensed under the
 #  Affero General Public License version 3 or later. See the COPYING file at the top-level directory
 #  or at https://github.com/hitobito/hitobito.
 
 class OidcClaimSetup
   NAME_ATTRS = %w[first_name last_name nickname] +
-    %w[address address_care_of street housenumber postbox zip_code town country]
+    %w[address address_care_of address_addition street housenumber postbox zip_code town country]
   NAME_ATTRS.freeze
 
   def run
@@ -14,6 +14,7 @@ class OidcClaimSetup
     add_name_scope_claims
     add_role_scope_claims
     add_nextcloud_scope_claims
+    add_managed_people_scope_claims
   end
 
   private
@@ -45,6 +46,14 @@ class OidcClaimSetup
     end
   end
 
+  def add_managed_people_scope_claims
+    FeatureGate.if("people.people_managers.api") do
+      add_claim(:managed_people, scope: :managed_people) do |owner|
+        owner.manageds.map { |person| {id: person.id, name: person.to_s} }
+      end
+    end
+  end
+
   def add_claim(name, scope:, responses: [:user_info])
     Array(scope).each do |scope|
       claim = Doorkeeper::OpenidConnect::Claims::NormalClaim.new(
@@ -59,7 +68,7 @@ class OidcClaimSetup
 
   def build_key(name, scope)
     @keys ||= []
-    key = @keys.exclude?(name) ? name : [scope, name].join("_")
+    key = @keys.exclude?(name) ? name : :"#{scope}_#{name}"
     key.tap { @keys << key }
   end
 

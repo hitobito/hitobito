@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.bigint "record_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "plain_text_body"
     t.index ["record_type", "record_id", "name"], name: "index_action_text_rich_texts_uniqueness", unique: true
   end
 
@@ -71,6 +72,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "organization_name"
     t.boolean "organization", default: false, null: false
     t.bigint "category_id", null: false
+    t.string "address_addition"
     t.index ["category_id"], name: "index_additional_addresses_on_category_id"
     t.index ["contactable_id", "contactable_type"], name: "index_additional_addresses_on_contactable_where_invoices_true", unique: true, where: "(invoices = true)"
     t.index ["contactable_type", "contactable_id"], name: "index_additional_addresses_on_contactable"
@@ -302,6 +304,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "language"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "address_addition"
     t.index ["main_applicant_id"], name: "index_event_guests_on_main_applicant_id"
   end
 
@@ -342,6 +345,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.integer "grouping"
     t.string "validity", default: "valid_or_expired", null: false
     t.index ["category"], name: "index_event_kind_qualification_kinds_on_category"
+    t.index ["event_kind_id"], name: "index_event_kind_qualification_kinds_on_event_kind_id"
+    t.index ["qualification_kind_id"], name: "index_event_kind_qualification_kinds_on_qualification_kind_id"
     t.index ["role"], name: "index_event_kind_qualification_kinds_on_role"
   end
 
@@ -454,7 +459,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "name"
-    t.text "description"
     t.text "application_conditions"
     t.string "signature_confirmation_text"
     t.index ["event_id"], name: "index_event_translations_on_event_id"
@@ -579,6 +583,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "address_care_of"
     t.string "postbox"
     t.string "language", default: "de", null: false
+    t.string "address_addition"
     t.index ["layer_group_id"], name: "index_groups_on_layer_group_id"
     t.index ["lft", "rgt"], name: "index_groups_on_lft_and_rgt"
     t.index ["parent_id"], name: "index_groups_on_parent_id"
@@ -683,6 +688,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "payee_zip_code"
     t.string "payee_town"
     t.string "payee_country", default: "CH"
+    t.boolean "prices_include_vat", default: false, null: false
     t.index ["group_id"], name: "index_invoice_configs_on_group_id", unique: true
   end
 
@@ -746,7 +752,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "period_invoice_template_id"
-    t.string "shipping_method", default: "own"
+    t.string "shipping_method", default: "own", null: false
     t.string "pp_post"
     t.index ["creator_id"], name: "index_invoice_runs_on_creator_id"
     t.index ["group_id"], name: "index_invoice_runs_on_group_id"
@@ -800,12 +806,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "recipient_address_care_of"
     t.string "recipient_postbox"
     t.string "recipient_type"
-    t.string "shipping_method", default: "own"
+    t.string "shipping_method", default: "own", null: false
     t.string "pp_post"
     t.string "recipient_first_name"
     t.string "recipient_last_name"
     t.date "cancelled_at"
     t.date "original_due_at"
+    t.string "recipient_address_addition"
     t.index ["esr_number"], name: "index_invoices_on_esr_number"
     t.index ["group_id"], name: "index_invoices_on_group_id"
     t.index ["invoice_run_id"], name: "index_invoices_on_invoice_run_id"
@@ -958,7 +965,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.text "text"
     t.string "salutation"
     t.string "pp_post"
-    t.string "shipping_method", default: "own"
+    t.string "shipping_method", default: "own", null: false
     t.boolean "send_to_households", default: false, null: false
     t.boolean "donation_confirmation", default: false, null: false
     t.text "raw_source"
@@ -980,6 +987,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.text "value"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["entry_type", "entry_id", "key"], name: "index_mounted_attributes_on_entry_type_and_entry_id_and_key", unique: true
   end
 
   create_table "notes", id: :serial, force: :cascade do |t|
@@ -1034,6 +1042,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "additional_audiences"
     t.text "description"
     t.integer "refresh_token_lifetime_days"
+    t.boolean "preselect_remember_me", default: false, null: false
     t.index ["uid"], name: "index_oauth_applications_on_uid", unique: true
   end
 
@@ -1151,7 +1160,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "transaction_identifier"
     t.string "status"
     t.text "transaction_xml"
+    t.integer "layer_group_id"
     t.index ["invoice_id"], name: "index_payments_on_invoice_id"
+    t.index ["layer_group_id"], name: "index_payments_on_layer_group_id"
     t.index ["transaction_identifier"], name: "index_payments_on_transaction_identifier", unique: true
   end
 
@@ -1213,6 +1224,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "postbox"
     t.integer "unfinished_job_observations_count", default: 0, null: false
     t.string "canton"
+    t.string "address_addition"
     t.index ["authentication_token"], name: "index_people_on_authentication_token"
     t.index ["confirmation_token"], name: "index_people_on_confirmation_token", unique: true
     t.index ["email"], name: "index_people_on_email", unique: true
@@ -1220,6 +1232,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.index ["first_name"], name: "index_people_on_first_name"
     t.index ["household_key"], name: "index_people_on_household_key"
     t.index ["last_name"], name: "index_people_on_last_name"
+    t.index ["membership_verify_token"], name: "index_people_on_membership_verify_token", unique: true, where: "(membership_verify_token IS NOT NULL)"
     t.index ["reset_password_token"], name: "index_people_on_reset_password_token", unique: true
     t.index ["self_registration_reason_id"], name: "index_people_on_self_registration_reason_id"
     t.index ["unlock_token"], name: "index_people_on_unlock_token", unique: true
@@ -1430,6 +1443,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_12_102539) do
     t.string "permission", default: "layer_read", null: false
     t.boolean "register_people", default: false, null: false
     t.boolean "qualifications", default: false, null: false
+    t.index ["token"], name: "index_service_tokens_on_token", unique: true
   end
 
   create_table "sessions", id: :serial, force: :cascade do |t|

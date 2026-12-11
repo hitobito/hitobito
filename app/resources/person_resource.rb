@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2022-2024, Schweizer Wanderwege. This file is part of
+#  Copyright (c) 2022-2026, Schweizer Wanderwege. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -35,6 +35,7 @@ class PersonResource < ApplicationResource
   attribute :email, :string
   attribute :address, :string, writable: false, filterable: false, sortable: false
   attribute :address_care_of, :string
+  attribute :address_addition, :string
   attribute :street, :string
   attribute :housenumber, :string
   attribute :postbox, :string
@@ -76,6 +77,11 @@ class PersonResource < ApplicationResource
   end
 
   has_many :event_participations, resource: Event::ParticipationResource, writable: false
+
+  FeatureGate.if "people.people_managers.api" do
+    has_many :people_managers, resource: PeopleManagerResource
+    has_many :people_manageds, resource: PeopleManagerResource
+  end
 
   filter :updated_at, :datetime
 

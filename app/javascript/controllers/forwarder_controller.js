@@ -26,6 +26,8 @@ export default class extends Controller {
   }
 
   click() {
-    this.clickTargets.forEach((target) => target.click());
+    this.clickTargets.forEach((target) => {
+      target.click();
+    });
   }
 }

@@ -1731,6 +1731,9 @@ it:
             must_be_accepted: Deve essere accettato
 
   doorkeeper:
+    authorizations:
+      show:
+        title: "Autorisierungscode:"
     scopes:
       email: Leggere il vostro indirizzo e-mail. Abbiamo bisogno del vostro indirizzo e-mail per poter elaborare correttamente il login.
       name: Lettura del nome. Abbiamo bisogno del vostro nome per poter elaborare correttamente il login.

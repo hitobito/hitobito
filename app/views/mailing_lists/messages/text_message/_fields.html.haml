@@ -8,22 +8,23 @@
   = t('.remaining_chars') + ':'
   %span{id: 'counter', 'data-maximum-length': max_text_message_length}= max_text_message_length
 
-:javascript
-  $(document).ready(function() {
-    var message_text = $("#message_text");
-    var counter = $("#counter");
-    var maxLength = counter.data("maximum-length");
+= javascript_tag do
+  :plain
+    $(document).ready(function() {
+      var message_text = $("#message_text");
+      var counter = $("#counter");
+      var maxLength = counter.data("maximum-length");
 
-    counter.text(maxLength - $(message_text).val().length);
+      counter.text(maxLength - $(message_text).val().length);
 
-    message_text.keyup(function() {
-      counter.text(maxLength - $(this).val().length);
+      message_text.keyup(function() {
+        counter.text(maxLength - $(this).val().length);
+      });
+
+      $.rails.ajax({
+        url: '#{group_mailing_list_recipient_counts_path(message_type: entry.type)}',
+        success: function(data, status, xhr) {
+          $('#recipient-count-spinner').hide();
+        }
+      })
     });
-
-    $.rails.ajax({
-      url: '#{group_mailing_list_recipient_counts_path(message_type: entry.type)}',
-      success: function(data, status, xhr) {
-        $('#recipient-count-spinner').hide();
-      }
-    })
-  });

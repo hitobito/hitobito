@@ -27,7 +27,7 @@ class NestedFieldsForBuilder
     link_title = options.delete(:link_to_add_title) || I18n.t("global.associations.add")
     add_button = content_tag(:p) do
       link_to(link_title,
-        "javascript:void(0)",
+        "#",
         class: "text w-100 align-with-form",
         data: {action: "nested-form#add"})
     end

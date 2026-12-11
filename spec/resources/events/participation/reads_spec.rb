@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito
@@ -34,6 +34,44 @@ describe Event::ParticipationResource, type: :resource do
 
       expect(data.id).to eq(participation.id)
       expect(data.jsonapi_type).to eq("event_participations")
+    end
+  end
+
+  describe "filtering" do
+    describe "active" do
+      let!(:pending) do
+        Fabricate(:event_participation, event:, participant: people(:top_leader), active: false)
+      end
+
+      it "returns only active participations by default" do
+        render
+        expect(d.map(&:id)).to include(participation.id)
+        expect(d.map(&:id)).not_to include(pending.id)
+      end
+
+      it "returns only active participations with true" do
+        params[:filter] = {active: "true"}
+        render
+        expect(d.map(&:id)).to include(participation.id)
+        expect(d.map(&:id)).not_to include(pending.id)
+      end
+
+      it "returns only inactive participations with false" do
+        params[:filter] = {active: "false"}
+        render
+        expect(d.map(&:id)).to eq [pending.id]
+      end
+
+      it "returns all participations with all" do
+        params[:filter] = {active: "all"}
+        render
+        expect(d.map(&:id)).to include(participation.id, pending.id)
+      end
+
+      it "rejects other values" do
+        params[:filter] = {active: "maybe"}
+        expect { render }.to raise_error(Graphiti::Errors::InvalidFilterValue)
+      end
     end
   end
 

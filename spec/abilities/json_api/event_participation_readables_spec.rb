@@ -186,9 +186,15 @@ describe JsonApi::EventParticipationReadables do
         end
 
         it "may read other if event allows" do
-          other = Fabricate(:event_participation, event: event)
+          other = Fabricate(:event_participation, event: event, active: true)
           event.update!(participations_visible: true)
           expect(accessible_by(:bottom_member)).to match_array [participation, other]
+        end
+
+        it "may not read other pending if event allows" do
+          Fabricate(:event_participation, event: event, active: false)
+          event.update!(participations_visible: true)
+          expect(accessible_by(:bottom_member)).to eq [participation]
         end
       end
 

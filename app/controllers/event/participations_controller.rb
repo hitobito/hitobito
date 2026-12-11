@@ -41,19 +41,10 @@ class Event::ParticipationsController < CrudController # rubocop:disable Metrics
     zip_code: polymorphic_sort_mapping(:zip_code),
     town: polymorphic_sort_mapping(:town),
     birthday: polymorphic_sort_mapping(:birthday),
-    # for sorting roles we dont want to explicitly add a join_table statement when default_sort is
-    # configured to role. In case of default_sort being role, order_by_role is already called in
-    # the participation_filter (so the joined table is in the query already)
     roles: {
-      joins: [:roles].tap do |joins|
-        next if Settings.people.default_sort == "role"
-        joins << "INNER JOIN event_role_type_orders ON " \
-          "event_roles.type = event_role_type_orders.name"
-      end,
-      order: [].tap do |order|
-        order << "event_role_type_orders.order_weight" unless Settings.people.default_sort == "role"
-        order.concat(["people.last_name", "people.first_name"])
-      end
+      joins: [:roles, "INNER JOIN event_role_type_orders ON " \
+        "event_roles.type = event_role_type_orders.name"],
+      order: ["event_role_type_orders.order_weight", "people.last_name", "people.first_name"]
     }
   }
 
@@ -221,11 +212,20 @@ class Event::ParticipationsController < CrudController # rubocop:disable Metrics
   end
 
   def sort_mappings_with_indifferent_access
-    @sort_mappings_with_indifferent_accesss ||= super.merge(
-      current_person.table_display_for(Event::Participation).sort_statements(
-        filter_entries.includes(event: :questions)
+    @sort_mappings_with_indifferent_accesss ||= super
+      .merge(roles_sort_mapping_on_default_role_order)
+      .merge(
+        current_person.table_display_for(Event::Participation).sort_statements(
+          filter_entries.includes(event: :questions)
+        )
       )
-    )
+  end
+
+  # Entries ordered by role are already selected from a subquery exposing these columns
+  def roles_sort_mapping_on_default_role_order
+    return {} unless Settings.people.default_sort == "role"
+
+    {roles: {order: %w[order_weight order_by_name_statement]}}
   end
 
   def after_destroy_path

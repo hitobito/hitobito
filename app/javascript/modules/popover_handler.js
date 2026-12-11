@@ -29,6 +29,8 @@
     });
 
     $(document).on("click", '[data-bs-toggle="popover"]', function (e) {
+      // the click is handled here, so Turbo must not follow the link (e.g. href="#")
+      e.preventDefault();
       $(".popover").hide();
       const toggler = $(e.target).closest('[data-bs-toggle="popover"]')[0];
       const el = document.querySelector(toggler.dataset["anchor"]) || toggler;

@@ -251,8 +251,8 @@ fr:
   dropdown/people_login:
     button: "Login"
     send_login: Envoyer login
-    setup_totp: Zwei-Faktor-Authentifizierung einrichten
-    setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
+    activate_totp: Configurer la validation en deux étapes
+    reset_totp: Réinitialiser la validation en deux étapes
     disable_totp: Désactiver la validation en deux étapes
     unblock_person: Débloquer le login
 
@@ -261,10 +261,8 @@ fr:
     print: "Imprimer"
     labels: "Etiquettes"
     full: "Facture avec bulletin de versement"
-    full_without_payment_slip: "Rechnung"
     esr_only: "bulletin de versement séparé"
     original_invoice: "Facture originale avec bulletin de versement"
-    original_invoice_without_payment_slip: "Originalrechnung"
     articles_only: "Facture séparée"
     csv: "CSV"
     xlsx: "Excel"
@@ -640,7 +638,8 @@ fr:
       required_caption: Il faut répondre à cette question lors de l'inscription.
       visibility_fields:
         caption: "Visible pour"
-      visibility_explanation: Les réponses sont toujours visibles pour %{roles}. L'accès peut être accordé à d'autres rôles pour chaque question.
+      visibility_explanation:
+        Les réponses sont toujours visibles pour %{roles}. L'accès peut être accordé à d'autres rôles pour chaque question.
 
   assignments:
     attachment: "afficher les pièces jointes"
@@ -653,9 +652,6 @@ fr:
       explanation: >-
           Personen auf der Ausschlussliste können nicht mehr in hitobito erfasst werden.
           Gespeichert wird nur ein Hash über %{attributes}.
-      explanation_optional: >-
-          Personen auf der Ausschlussliste können nicht mehr in hitobito erfasst werden.
-          Gespeichert werden nur Hashes über %{attributes}, jeweils mit und ohne %{optional_attributes}.
       person_help: Bestehende oder gelöschte Person suchen. Die Angaben unten werden dann ignoriert.
       manual_entry: Oder Angaben manuell erfassen
     create:
@@ -669,7 +665,7 @@ fr:
         registered: Validation en deux étapes activée correctement
         signed_in: Connexion réussie
 
-      failure: Einmalcode ungültig
+      failure: Code à usage unique incorrect
     new:
       title: Validation en deux étapes
       hint_registered_html: "Saisis le code affiché dans ton application Authenticator pour confirmer ton identité."
@@ -677,7 +673,7 @@ fr:
       copy_secret: "ici"
       hint_copy_secret_html: "Si tu veux copier directement la clé 2FA, tu peux cliquer sur %{link} pour la copier."
     form:
-      totp_code: Einmalcode
+      totp_code: Code à usage unique
       totp_code_placeholder: Saisir le code à 6 chiffres
       submit: Envoyer
   events:
@@ -1238,7 +1234,6 @@ fr:
     general_fields:
       payment: "Paiement à"
       payment_information_help: "Apparaît sur chaque facture, mais peut être adapté pour une facture"
-      prices_include_vat_caption: "Preise von Rechnungsposten, Rechnungsartikeln und Sammelrechnungen inkl. MWSt. erfassen"
       deprecated_payee_help: "Ancien bénéficiaire avant le passage au nouveau format de facture QR"
       address_help: "Adresse de l'expéditeur qui apparaît sur la lettre"
       payee_help: "apparaît sur le bulletin de versement"
@@ -1269,7 +1264,6 @@ fr:
         title: Supprimer une série de facture
         non_draft_info: 'La série de facture contient au moins une facture qui n''a ni le statut "Brouillon" ni le statut "Annulé". La facture collective ne peut donc pas être supprimée.'
         confirm_delete: Voulez-vous vraiment supprimer ce cycle de facturation ?
-        message_info: "Der Brief, mit dem dieser Rechnungslauf erstellt wurde, bleibt bestehen:"
     form:
       invoice_articles:
         variable_donation:
@@ -1444,7 +1438,7 @@ fr:
       caption_subscribers_may_post: "Les abonnés peuvent écrire à la liste de diffusion"
       caption_anyone_may_post: "Tous les expéditeurs peuvent écrire à la liste de diffusion."
       caption_delivery_report: "Envoyer l'e-mail avec confirmation à l'expéditeur"
-      help_preferred_labels: "E-Mails werden falls vorhanden, nur an E-Mailadressen mit einer dieser Kategorien verschickt. Dabei werden auch E-Mail Adressen verwendet, die nicht als Versand-Adresse markiert sind."
+      help_preferred_labels: "Si disponibles, les e-mails ne sont envoyés qu'aux adresses e-mails avec cette désignation. Ce faisant, les adresses e-mail qui ne sont pas marquées comme adresses d'envoi seront également utilisées."
       help_mailchimp_sync: "Les personnes abonnées peuvent être exportées vers la liste MailChimp. Cette action écrase la liste MailChimp et les contacts actuels sont effacés."
     form_tabs:
       general: Général
@@ -1805,10 +1799,6 @@ fr:
           one: "%{count} jour de formation"
           many: "%{count} jours de formation"
           other: "%{count} jours de formation"
-      qualifications:
-        current_qualifications: Aktuelle Qualifikationen
-        expired_qualifications: Vergangene Qualifikationen
-
     family:
       fields:
         is_in_family_with: "Fait partie de la famille de"
@@ -2011,7 +2001,6 @@ fr:
       add_person: Ajouter une personne
       import_list: Importer une liste
       person_duplicate_list: Duplicatas
-      tag_import: Tags hinzufügen
 
     add_requests:
       approve_title: "Accepter la requête"
@@ -2105,6 +2094,10 @@ fr:
       remove_tags: Enlever les tags
       add_tags: Rajouter des tags
       add_to_mailing_list: Ajouter à l'abonnement
+
+    totp_reset:
+      flashes:
+        success: Lors de ta prochaine connexion, tu seras invité à reconfigurer l'authentification à deux facteurs.
 
     totp_disable:
       flashes:
@@ -2280,10 +2273,6 @@ fr:
           (groupes, événements et abonnements; pas d'autres personnes).
       only_visible_from_above: Ce rôle n'est visible que pour les personnes du même niveau, pas pour les personnes d'un niveau supérieur.
 
-    end:
-      title: Beenden
-      confirm: Willst du diese Rolle wirklich beenden?
-
   roles/terminations:
     global:
       title: Sortie
@@ -2383,27 +2372,6 @@ fr:
         one: "Créer des tags sur une personne"
         many: "Créer des tags sur %{count} personnes"
         other: "Créer des tags sur %{count} personnes"
-    new_import:
-      title: Welche Tags sollen den Personen mit diesen Personennummern hinzugefügt werden?
-      no_entries: Auf keiner Person in dieser Gruppe können Tags erstellt werden
-      tags: Tags
-      separate_multiple_tags_with_comma: Mehrere Tags können mit Kommas abgetrennt werden
-      import_ids: Personennummern
-      import_ids_help: >
-          Personennummern der Personen mit einer aktiven Rolle in dieser Gruppe oder
-          einer Untergruppe, getrennt durch Leerzeichen, Zeilenumbrüche, Kommas oder
-          Semikolons
-      submit: Tags erstellen
-    import:
-      success:
-        zero: Es wurden keine Tags erstellt
-        one: Tags auf einer Person werden im Hintergrund erstellt
-        other: "Tags auf %{count} Personen werden im Hintergrund erstellt"
-      missing:
-        zero: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids}"
-        one: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und eine weitere"
-        other: "Folgende Personennummern wurden nicht gefunden oder du hast keine entsprechenden Berechtigungen: %{ids} und %{count} weitere"
-
   service_tokens:
     abilities:
       read: Lecture
@@ -2531,9 +2499,6 @@ fr:
         create: "La demande d'accès pour <i>%{label}</i> a été établie."
         update: "La demande d'accès pour <i>%{label}</i> a été actualisée: %{changeset}"
         destroy: "Il y a eu une réponse pour la demande d'accès de <i>%{label}</i>."
-
-      role:
-        create: "%{model} <i>%{label}</i> wurde hinzugefügt: %{changeset}"
 
       deleted_person: "Personne supprimée"
       people_manager:

@@ -41,6 +41,11 @@ on:
         type: string
         required: false
         default: 'deployment'
+      dry_run:
+        description: 'Show the change, do not commit or push it'
+        type: boolean
+        required: false
+        default: false
 
     secrets:
       REPOSITORY_TOKEN:
@@ -86,8 +91,13 @@ jobs:
         with:
           cmd: |
             yq -i '(.images.[] | select(.name == env(IMAGE_REF)).newTag) |= env(NEW_TAG)' "${FILE}"
-      - name: Commit & push back to repository
+      - name: Show change
         if: inputs.image_tag != steps.get_old_image_tag.outputs.result
+        run: |
+          cd ./management_repo
+          git diff
+      - name: Commit & push back to repository
+        if: ${{ !inputs.dry_run && inputs.image_tag != steps.get_old_image_tag.outputs.result }}
         env:
           REPO_BRANCH: ${{ inputs.repository_branch }}
           IMAGE_REF: ${{ inputs.image_ref }}
@@ -96,7 +106,6 @@ jobs:
           PARENT: ${{ inputs.identifier }}
         run: |
           cd ./management_repo
-          echo git diff
           git add .
           git commit -m "Update ${PARENT}/${IMAGE_REF} from '${OLD_TAG}' to '${NEW_TAG}'"
           git pull --rebase

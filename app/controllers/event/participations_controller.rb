@@ -285,12 +285,8 @@ class Event::ParticipationsController < CrudController # rubocop:disable Metrics
   end
 
   def build_entry
-    participation = event.participations.new(participant_id: person_id,
-      participant_type: Person.sti_name)
-    role = participation.roles.build(type: role_type)
-    role.participation = participation
-
-    participation
+    Event::Registration::SignUp.build_participation(event, role_type,
+      participant_id: person_id, participant_type: Person.sti_name)
   end
 
   def person_id # rubocop:todo Metrics/CyclomaticComplexity, Metrics/AbcSize
@@ -321,7 +317,7 @@ class Event::ParticipationsController < CrudController # rubocop:disable Metrics
   end
 
   def set_active
-    entry.active = !entry.applying_participant? || params[:for_someone_else].present?
+    entry.active = sign_up.active_by_default? || params[:for_someone_else].present?
   end
 
   def invited?
@@ -385,39 +381,29 @@ class Event::ParticipationsController < CrudController # rubocop:disable Metrics
     sanitize(label, tags: %w[i])
   end
 
+  def sign_up
+    @sign_up ||= Event::Registration::SignUp.new(entry)
+  end
+
   def process_created_participation
-    if event.supports_applications? && directly_assign_place?
-      directly_assign_place
-    else
-      # A confirmation email when adding someone else gets sent automatically
-      # when assigning a place. In the other case, send one explicitely.
-      # No confirmation email for participants applying for themselves.
-      send_confirmation_email
-    end
+    send_confirmation_email unless sign_up.assign_place(directly_assign_place?)
     send_notification_email
   end
 
+  # NOTE: Wagon Hook - insieme
   def directly_assign_place?
-    event.places_available? &&
-      (event.attr_used?(:automatic_assignment) && event.automatic_assignment?)
-  end
-
-  def directly_assign_place
-    assigner = Event::ParticipantAssigner.new(event, @participation)
-    assigner.add_participant if assigner.createable?
+    sign_up.assigner.assign_directly?
   end
 
   def send_confirmation_email
     # send_email? is used when adding someone_else and checking the checkmark to send the
     # confirmation mail while current_user_interested_in_mail? makes sure to send the
     # confirmation if you're registering yourself for the event.
-    if send_email? || current_user_interested_in_mail?
-      Event::ParticipationConfirmationJob.new(entry).enqueue!
-    end
+    sign_up.enqueue_confirmation if send_email? || current_user_interested_in_mail?
   end
 
   def send_notification_email
-    Event::ParticipationNotificationJob.new(entry).enqueue! if current_user_interested_in_mail?
+    sign_up.enqueue_notification if current_user_interested_in_mail?
   end
 
   def send_cancel_email

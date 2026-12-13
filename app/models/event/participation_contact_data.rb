@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2024, Pfadibewegung Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Pfadibewegung Schweiz. This file is part of
 #  hitobito_youth and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_youth.
@@ -83,8 +83,7 @@ class Event::ParticipationContactData
   end
 
   def required_attrs
-    @required_attrs ||= event.required_contact_attrs.map(&:to_sym) +
-      event.class.mandatory_contact_attrs
+    @required_attrs ||= Event::ContactRequirements.required_attrs(event)
   end
 
   def mark_as_required?(_attr)
@@ -100,27 +99,8 @@ class Event::ParticipationContactData
   attr_reader :model_params, :event
 
   def assert_required_contact_attrs_valid
-    required_attrs.each do |a|
-      next assert_phone_number_present if a.to_sym == :phone_numbers
-
-      if model_params[a].blank?
-        errors.add(a, t("errors.messages.blank"))
-      end
-    end
-  end
-
-  def assert_phone_number_present
-    phone_changes = {add: [], sub: []}
-    changed_attrs = model_params.to_h.fetch("phone_numbers_attributes", {})
-
-    phone_changes = changed_attrs.each_with_object(phone_changes) do |(_key, entry), memo|
-      key = (entry["_destroy"] == "false") ? :add : :sub
-      memo[key] << entry["number"]
-    end
-
-    if (phone_changes[:add] - phone_changes[:sub]).empty?
-      errors.add("phone_numbers", t("errors.messages.blank"))
-    end
+    requirements = Event::ContactRequirements.new(event, person, required_attrs:)
+    errors.merge!(requirements.errors) unless requirements.valid?
   end
 
   def assert_person_attrs_valid

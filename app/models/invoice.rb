@@ -152,8 +152,8 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
   ].freeze
 
   scope :standalone, -> { where(invoice_run_id: nil) }
-  scope :issued_by_layers, ->(layer_ids) {
-    joins(:group).where(groups: {layer_group_id: layer_ids})
+  scope :issued_in_finance_layers, ->(layer_ids) {
+    where(group_id: Group.where(layer_group_id: layer_ids).select(:id))
   }
   scope :from_standalone_invoice_run, -> {
     where(invoice_run_id: InvoiceRun.standalone.select(:id))

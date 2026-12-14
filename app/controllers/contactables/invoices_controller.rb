@@ -53,23 +53,28 @@ class Contactables::InvoicesController < ListController
   end
 
   def model_scope
-    scope = super.received.preload(:group)
-    return scope if all_received_invoices_visible?
+    scope = super.preload(:group)
+    return scope.received unless filter_by_finance_layer?
 
-    scope.issued_by_layers(current_ability.user_finance_layer_ids)
+    issued = scope.issued_in_finance_layers(current_ability.user_finance_layer_ids)
+    return issued unless received_invoices_visible?
+
+    scope.received.or(issued)
   end
 
-  def all_received_invoices_visible?
-    !FeatureGate.enabled?("invoices.filter_by_finance_layer") ||
-      recipient_self_or_managed? ||
-      recipient_in_finance_layer?
+  def filter_by_finance_layer?
+    FeatureGate.enabled?("invoices.filter_by_finance_layer")
+  end
+
+  def received_invoices_visible?
+    recipient_self_or_managed? || group_recipient_in_finance_layer?
   end
 
   def recipient_self_or_managed?
     recipient == current_person || current_person.manageds.include?(recipient)
   end
 
-  def recipient_in_finance_layer?
+  def group_recipient_in_finance_layer?
     recipient.is_a?(Group) &&
       current_ability.user_finance_layer_ids.include?(recipient.layer_group_id)
   end

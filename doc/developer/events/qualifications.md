@@ -38,3 +38,14 @@ Die Qualifikationsart der betrachteten Qualifikation definiert eine Gültigkeits
 - 5. Kurs mit 2 Ausbildungstagen im Jahr 2019 verlängert die Qualifikation von 2018-2024, da mit diesem und dem Kurs von 2018 die 3 Ausbildungstage erreicht wurden. Das Datum des ersten Kurses dieser Ausbildungstage, also demjenigen von 2018, wird als Startdatum der Qualifikation verwendet. Da die Qualifikation bis 2020 reaktivierbar ist, ist diese Verlängerung noch möglich.
 
 Weitere Beispiele siehe [Specs](../../../spec/domain/event/qualifier_spec.rb).
+
+### Offene Ausbildungstage
+
+In der Personen-Historie wird pro Qualifikationsart angezeigt, wie viele Ausbildungstage bis zu einem Stichtag noch zu absolvieren sind:
+
+- Aktive Qualifikation: Stichtag ist das Ablaufdatum.
+- Abgelaufene, aber reaktivierbare Qualifikation: Stichtag ist das Ende der Reaktivierbarkeit.
+
+Angerechnet werden Kurse, die innerhalb der Gültigkeitsdauer der Qualifikationsart (taggenau) vor dem Stichtag liegen. Kurse bis und mit dem Startjahr der Qualifikation zählen nicht, da sie diese nicht mehr verlängern.
+
+Bei reaktivierbaren Qualifikationen ist die angezeigte Anzahl der Höchstwert. Wer früher in der Reaktivierungsphase einen Kurs besucht, braucht unter Umständen weniger Tage, weil dann noch ältere Kurse angerechnet werden.

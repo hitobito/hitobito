@@ -14,7 +14,7 @@ class Invoice::BatchUpdate
 
   def call # rubocop:disable Metrics/MethodLength
     invoices.each do |invoice|
-      next_state = compute_next_state(invoice)
+      next_state = invoice.compute_next_state(send_email: send_email?)
       next if invalid?(invoice, next_state)
 
       Invoice.transaction do
@@ -34,7 +34,7 @@ class Invoice::BatchUpdate
   private
 
   def invalid?(invoice, next_state)
-    if next_state == "reminded" && invoice.invoice_config.payment_reminder_configs.empty?
+    if next_state == "reminded" && !invoice.reminders_configured?
       result.track_error("payment_reminders_missing", invoice)
     elsif send_email? && !invoice.recipient_email
       result.track_error(:recipient_email_invalid, invoice)
@@ -57,16 +57,6 @@ class Invoice::BatchUpdate
     attributes = payment_reminder_attrs(invoice.payment_reminders, invoice.invoice_config,
       invoice.recipient)
     invoice.payment_reminders.create!(attributes)
-  end
-
-  def compute_next_state(invoice)
-    if invoice.draft?
-      send_email? ? "sent" : "issued"
-    elsif invoice.issued? && send_email?
-      "sent"
-    elsif invoice.overdue?
-      "reminded"
-    end
   end
 
   def payment_reminder_attrs(reminders, config, recipient)

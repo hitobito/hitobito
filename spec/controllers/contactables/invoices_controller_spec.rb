@@ -291,6 +291,14 @@ describe Contactables::InvoicesController do
         end.to raise_error(ActiveRecord::RecordNotFound)
       end
 
+      it "manager of recipient does not see draft invoices" do
+        draft = Fabricate(:invoice, group: groups(:bottom_layer_one), recipient:)
+        sign_in(manager)
+
+        get :index, params: person_params
+        expect(assigns(:invoices)).not_to include(draft)
+      end
+
       it "shows cancelled invoices which were issued before" do
         person_invoice.update_columns(state: "cancelled")
 
@@ -313,6 +321,50 @@ describe Contactables::InvoicesController do
       get :index, params: {group_id: recipient_group.id}
       expect(assigns(:invoices)).to eq [group_invoice]
       expect(assigns(:invoices)).not_to include(draft)
+    end
+
+    context "finance person of the issuing layer viewing a person" do
+      let(:layer_person) { Fabricate(Group::BottomLayer::Member.sti_name, group: groups(:bottom_layer_one)).person }
+      let(:layer_person_params) { {group_id: groups(:bottom_layer_one).id, person_id: layer_person.id} }
+
+      before { sign_in(recipient_group_finance) }
+
+      it "sees draft invoices issued by own layer" do
+        draft = Fabricate(:invoice, group: groups(:bottom_layer_one), recipient: layer_person)
+
+        get :index, params: layer_person_params
+        expect(assigns(:invoices)).to include(draft)
+      end
+
+      it "may open draft invoice issued by own layer" do
+        draft = Fabricate(:invoice, group: groups(:bottom_layer_one), recipient: layer_person)
+
+        get :show, params: layer_person_params.merge(id: draft.id)
+        expect(response).to be_successful
+      end
+
+      it "does not see draft invoices issued by other layers" do
+        draft = Fabricate(:invoice, group: groups(:top_layer), recipient: layer_person)
+
+        get :index, params: layer_person_params
+        expect(assigns(:invoices)).not_to include(draft)
+      end
+    end
+
+    context "finance person of the issuing layer viewing oneself" do
+      let(:own_params) { {group_id: groups(:bottom_layer_one).id, person_id: recipient_group_finance.id} }
+
+      before { sign_in(recipient_group_finance) }
+
+      it "sees received invoices and draft invoices issued by own layer" do
+        received = issued_invoice(group: groups(:top_layer), recipient: recipient_group_finance)
+        own_layer_draft = Fabricate(:invoice, group: groups(:bottom_layer_one), recipient: recipient_group_finance)
+        other_layer_draft = Fabricate(:invoice, group: groups(:top_layer), recipient: recipient_group_finance)
+
+        get :index, params: own_params
+        expect(assigns(:invoices)).to include(received, own_layer_draft)
+        expect(assigns(:invoices)).not_to include(other_layer_draft)
+      end
     end
 
     it "recipient person may not open invoice received by someone else" do

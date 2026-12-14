@@ -39,9 +39,9 @@ class Doorkeeper::Hitobito::OidcSessionsController < ActionController::Base # ru
     config = Doorkeeper::OpenidConnect.configuration
     public_key = OpenSSL::PKey.read(config.signing_key).public_key
     algorithm = config.signing_algorithm.upcase.to_s
-    validate_signature = false
-    # FIXME - start validating and handling signatures errors
-    JWT.decode(params[:id_token_hint], public_key, validate_signature, {algorithm: algorithm})[0]
+    JWT.decode(params[:id_token_hint], public_key, true, {algorithm: algorithm})[0]
+  rescue JWT::DecodeError
+    nil
   end
 
   def redirect_target

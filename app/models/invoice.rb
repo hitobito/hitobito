@@ -292,6 +292,20 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
     due_at && due_at < Time.zone.today
   end
 
+  def reminders_configured?
+    invoice_config.payment_reminder_configs.any?
+  end
+
+  def compute_next_state(send_email:)
+    if draft?
+      send_email ? "sent" : "issued"
+    elsif issued? && send_email
+      "sent"
+    elsif overdue?
+      "reminded"
+    end
+  end
+
   def qrcode
     @qrcode ||= Invoice::Qrcode.new(self)
   end

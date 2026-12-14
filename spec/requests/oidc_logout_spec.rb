@@ -80,9 +80,34 @@ RSpec.describe "GET /oidc/logout", type: :request do
     end
 
     it "redirects to supplied url" do
-      get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "http://example.com"}
+      application.update!(redirect_uri: "https://example.com")
+      get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "https://example.com"}
       expect { token.reload }.to raise_error(ActiveRecord::RecordNotFound)
-      expect(response).to redirect_to "http://example.com"
+      expect(response).to redirect_to "https://example.com"
+    end
+
+    it "redirects to any of the registered redirect uris" do
+      application.update!(redirect_uri: "https://app.com/callback\nhttps://example.com")
+      get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "https://example.com"}
+      expect(response).to redirect_to "https://example.com"
+    end
+
+    it "redirects to new_person_session_url if supplied url is not registered for the client" do
+      get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "https://evil.example"}
+      expect { token.reload }.to raise_error(ActiveRecord::RecordNotFound)
+      expect(response).to redirect_to new_person_session_url(oauth: true)
+    end
+
+    it "does not redirect to a url registered for another client" do
+      Fabricate(:application, redirect_uri: "https://evil.example")
+      get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "https://evil.example"}
+      expect(response).to redirect_to new_person_session_url(oauth: true)
+    end
+
+    it "does not redirect to a registered url with an appended host" do
+      application.update!(redirect_uri: "https://example.com")
+      get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "https://example.com.evil.example"}
+      expect(response).to redirect_to new_person_session_url(oauth: true)
     end
 
     describe "with a forged id token" do
@@ -112,16 +137,18 @@ RSpec.describe "GET /oidc/logout", type: :request do
     end
 
     describe "state param" do
+      before { application.update!(redirect_uri: "https://example.com\nhttps://example.com?foo=bar") }
+
       it "includes state param in redirection request" do
-        get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "http://example.com", state: :foo}
+        get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "https://example.com", state: :foo}
         expect { token.reload }.to raise_error(ActiveRecord::RecordNotFound)
-        expect(response).to redirect_to "http://example.com?state=foo"
+        expect(response).to redirect_to "https://example.com?state=foo"
       end
 
       it "adds state param in redirection request" do
-        get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "http://example.com?foo=bar", state: :foo}
+        get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "https://example.com?foo=bar", state: :foo}
         expect { token.reload }.to raise_error(ActiveRecord::RecordNotFound)
-        expect(response).to redirect_to "http://example.com?foo=bar&state=foo"
+        expect(response).to redirect_to "https://example.com?foo=bar&state=foo"
       end
     end
   end

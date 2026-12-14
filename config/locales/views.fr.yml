@@ -2129,9 +2129,9 @@ fr:
 
   qualification_decorator:
     open_training_days_active:
-      Pour que la qualification n'expire pas le %{finish_at}, nous te prions d'effectuer %{days} jours de formation continue avant cette date.
+      Damit die Qualifikation aktiv bleibt, bitten wir dich %{days} Fortbildungstage bis am %{finish_at} zu absolvieren.
     open_training_days_reactivatable:
-      Afin de réactiver ta qualification, nous te demandons de suivre %{days} ours de formation continue jusqu'à %{reactivateable_until} au plus tard.
+      Um deine Qualifikation zu reaktivieren, bitten wir dich %{days} Fortbildungstage bis am %{reactivateable_until} zu absolvieren.
     open_training_days_no_longer_reactivatable: Cette qualification a expiré depuis le %{reactivateable_until}. Si tu as suivi des formations ou des formations continues auparavant et que tu possèdes une attestation de cours pour celles-ci, tu peux la partager avec ton chef de tour. Cela peut éventuellement conduire à une réactivation de ta qualification déjà expirée.
 
   event_invitations:

@@ -98,7 +98,8 @@ describe InvoicesController do
       end.to change { Delayed::Job.count }.by(1)
       expect(page).to have_current_path("/de/groups/#{group.id}/invoices/#{invoice.id}?returning=true")
       expect(page).to have_content(
-        /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+        "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+        'auf der Übersicht "Exporte und Aufgaben"'
       )
     end
 
@@ -109,7 +110,8 @@ describe InvoicesController do
       end.to change { Delayed::Job.count }.by(1)
       expect(page).to have_current_path("/de/groups/#{group.id}/invoices/#{invoice.id}?returning=true")
       expect(page).to have_content(
-        /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+        "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+        'auf der Übersicht "Exporte und Aufgaben"'
       )
     end
 
@@ -120,7 +122,8 @@ describe InvoicesController do
       end.to change { Delayed::Job.count }.by(1)
       expect(page).to have_current_path("/de/groups/#{group.id}/invoices/#{invoice.id}?returning=true")
       expect(page).to have_content(
-        /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+        "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+        'auf der Übersicht "Exporte und Aufgaben"'
       )
     end
   end

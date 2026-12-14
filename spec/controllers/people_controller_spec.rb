@@ -173,16 +173,18 @@ describe PeopleController do
             end.to change(Delayed::Job, :count).by(1)
 
             expect(response).to redirect_to(returning: true)
-            expect(flash[:notice]).to match(
-              /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+            expect(flash[:notice]).to include(
+              "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+              'auf der Übersicht "Exporte und Aufgaben"'
             )
           end
 
           it "exports csv" do
             expect do
               get :index, params: {group_id: group}, format: :csv
-              expect(flash[:notice]).to match(
-                /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+              expect(flash[:notice]).to include(
+                "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+                'auf der Übersicht "Exporte und Aufgaben"'
               )
               expect(response).to redirect_to(returning: true)
             end.to change(Delayed::Job, :count).by(1)
@@ -191,8 +193,9 @@ describe PeopleController do
           it "exports xlsx" do
             expect do
               get :index, params: {group_id: group}, format: :xlsx
-              expect(flash[:notice]).to match(
-                /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+              expect(flash[:notice]).to include(
+                "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+                'auf der Übersicht "Exporte und Aufgaben"'
               )
               expect(response).to redirect_to(returning: true)
             end.to change(Delayed::Job, :count).by(1)
@@ -1254,8 +1257,9 @@ describe PeopleController do
 
     it "GET#index exports to csv using TableDisplay" do
       get :index, params: {group_id: group, selection: true}, format: :csv
-      expect(flash[:notice]).to match(
-        /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+      expect(flash[:notice]).to include(
+        "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+        'auf der Übersicht "Exporte und Aufgaben"'
       )
       expect(Delayed::Job.last.payload_object.send(:exporter)).to eq Export::Tabular::People::TableDisplays
     end

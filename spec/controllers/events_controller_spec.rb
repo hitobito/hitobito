@@ -147,8 +147,10 @@ describe EventsController do
       it "enqueues job on export" do
         expect do
           get :index, params: {group_id: group.id}, format: :csv
-          expect(flash[:notice])
-            .to match(/Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/)
+          expect(flash[:notice]).to include(
+            "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+            'auf der Übersicht "Exporte und Aufgaben"'
+          )
         end.to change(Delayed::Job, :count).by(1)
       end
 

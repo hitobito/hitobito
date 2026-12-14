@@ -105,8 +105,9 @@ describe Event::ParticipationsController do
     it "exports csv files" do
       expect do
         get :index, params: {group_id: group, event_id: course.id}, format: :csv
-        expect(flash[:notice]).to match(
-          /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+        expect(flash[:notice]).to include(
+          "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+          'auf der Übersicht "Exporte und Aufgaben"'
         )
       end.to change(Delayed::Job, :count).by(1)
     end
@@ -114,8 +115,9 @@ describe Event::ParticipationsController do
     it "exports xlsx files" do
       expect do
         get :index, params: {group_id: group, event_id: course.id}, format: :xlsx
-        expect(flash[:notice]).to match(
-          /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+        expect(flash[:notice]).to include(
+          "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+          'auf der Übersicht "Exporte und Aufgaben"'
         )
       end.to change(Delayed::Job, :count).by(1)
     end
@@ -1434,8 +1436,9 @@ describe Event::ParticipationsController do
 
     it "GET#index exports to csv using TableDisplay" do
       get :index, params: {group_id: group.id, event_id: course.id, selection: true}, format: :csv
-      expect(flash[:notice]).to match(
-        /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+      expect(flash[:notice]).to include(
+        "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+        'auf der Übersicht "Exporte und Aufgaben"'
       )
       expect(Delayed::Job.last.payload_object.send(:exporter))
         .to eq Export::Tabular::Event::Participations::TableDisplays

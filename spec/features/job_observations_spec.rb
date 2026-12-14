@@ -23,7 +23,7 @@ describe :job_observations, js: true do
     enqueue_job_by_current_and_other_user(Test::SuccessfulObservableJob)
 
     visit job_observations_path
-    expect(page).to have_content("Jobübersicht")
+    expect(page).to have_content("Exporte und Aufgaben")
 
     within "#job_observations" do
       expect(page).to have_content("Current user job", count: 1)
@@ -92,7 +92,7 @@ describe :job_observations, js: true do
     end
 
     visit job_observations_path
-    expect(page).to have_content("Jobübersicht")
+    expect(page).to have_content("Exporte und Aufgaben")
 
     within "#content" do
       expect(page).to have_content("First job", count: 2)
@@ -170,7 +170,7 @@ describe :job_observations, js: true do
     expect(page).to have_css("turbo-cable-stream-source", visible: false, count: 1)
 
     visit job_observations_path
-    expect(page).to have_content("Jobübersicht")
+    expect(page).to have_content("Exporte und Aufgaben")
 
     expect(page).to have_css("turbo-cable-stream-source", visible: false, count: 2)
   end
@@ -182,7 +182,7 @@ describe :job_observations, js: true do
     expect(page).not_to have_css("turbo-cable-stream-source", visible: false)
 
     visit job_observations_path
-    expect(page).to have_content("Jobübersicht")
+    expect(page).to have_content("Exporte und Aufgaben")
 
     expect(page).not_to have_css("turbo-cable-stream-source", visible: false)
   end

@@ -282,6 +282,22 @@ describe Invoice do
     end
   end
 
+  context "#reminder_due?" do
+    it "is true for an overdue remindable invoice" do
+      expect(Invoice.new(state: "issued", due_at: 1.day.ago)).to be_reminder_due
+    end
+
+    it "is false before the due date" do
+      expect(Invoice.new(state: "issued", due_at: 1.day.from_now)).not_to be_reminder_due
+    end
+
+    %w[payed excess cancelled].each do |state|
+      it "is false for an overdue #{state} invoice" do
+        expect(Invoice.new(state: state, due_at: 1.day.ago)).not_to be_reminder_due
+      end
+    end
+  end
+
   context "#reminders_configured?" do
     let(:invoice) { invoices(:invoice) }
 
@@ -318,6 +334,10 @@ describe Invoice do
 
     it "does not change an issued invoice that is not due" do
       expect(next_state("issued", due_at: 1.day.from_now)).to be_nil
+    end
+
+    it "does not remind an overdue payed invoice" do
+      expect(next_state("payed", due_at: 1.day.ago)).to be_nil
     end
   end
 

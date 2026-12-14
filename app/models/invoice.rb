@@ -245,6 +245,24 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
     STATES_REMINDABLE.include?(state)
   end
 
+  def reminder_due?
+    remindable? && overdue?
+  end
+
+  def reminders_configured?
+    invoice_config.payment_reminder_configs.any?
+  end
+
+  def compute_next_state(send_email:)
+    if draft?
+      send_email ? "sent" : "issued"
+    elsif issued? && send_email
+      "sent"
+    elsif reminder_due?
+      "reminded"
+    end
+  end
+
   def payable?
     STATES_PAYABLE.include?(state)
   end
@@ -290,20 +308,6 @@ class Invoice < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
 
   def overdue?
     due_at && due_at < Time.zone.today
-  end
-
-  def reminders_configured?
-    invoice_config.payment_reminder_configs.any?
-  end
-
-  def compute_next_state(send_email:)
-    if draft?
-      send_email ? "sent" : "issued"
-    elsif issued? && send_email
-      "sent"
-    elsif overdue?
-      "reminded"
-    end
   end
 
   def qrcode

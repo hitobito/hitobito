@@ -1,4 +1,4 @@
-#  Copyright (c) 2017, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2017-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -34,7 +34,9 @@ class Invoice::BatchUpdate
   private
 
   def invalid?(invoice, next_state)
-    if next_state == "reminded" && !invoice.reminders_configured?
+    if invoice.payed?
+      result.track_error("payed_invalid", invoice)
+    elsif reminders_missing?(invoice, next_state)
       result.track_error("payment_reminders_missing", invoice)
     elsif send_email? && !invoice.recipient_email
       result.track_error(:recipient_email_invalid, invoice)
@@ -57,6 +59,10 @@ class Invoice::BatchUpdate
     attributes = payment_reminder_attrs(invoice.payment_reminders, invoice.invoice_config,
       invoice.recipient)
     invoice.payment_reminders.create!(attributes)
+  end
+
+  def reminders_missing?(invoice, next_state)
+    next_state == "reminded" && !invoice.reminders_configured?
   end
 
   def payment_reminder_attrs(reminders, config, recipient)

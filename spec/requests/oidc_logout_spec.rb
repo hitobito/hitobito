@@ -85,6 +85,32 @@ RSpec.describe "GET /oidc/logout", type: :request do
       expect(response).to redirect_to "http://example.com"
     end
 
+    describe "with a forged id token" do
+      let(:claims) { {sub: person.id.to_s, aud: application.uid} }
+
+      it "does not destroy tokens when signed with another key" do
+        forged = JWT.encode(claims, OpenSSL::PKey::RSA.generate(2048), "RS256")
+        get "/oidc/logout", params: {id_token_hint: forged}
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to eq "failed to process token"
+        expect { token.reload }.not_to raise_error
+      end
+
+      it "does not destroy tokens when unsigned" do
+        forged = JWT.encode(claims, nil, "none")
+        get "/oidc/logout", params: {id_token_hint: forged}
+        expect(response).to have_http_status(:unprocessable_content)
+        expect { token.reload }.not_to raise_error
+      end
+
+      it "does not forget the person when signature is invalid" do
+        person.remember_me!
+        forged = JWT.encode(claims, OpenSSL::PKey::RSA.generate(2048), "RS256")
+        get "/oidc/logout", params: {id_token_hint: forged}
+        expect(person.reload.remember_created_at).to be_present
+      end
+    end
+
     describe "state param" do
       it "includes state param in redirection request" do
         get "/oidc/logout", params: {id_token_hint: id_token.as_jws_token, post_logout_redirect_uri: "http://example.com", state: :foo}

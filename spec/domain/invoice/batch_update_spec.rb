@@ -1,4 +1,4 @@
-#  Copyright (c) 2018, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2018-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -56,6 +56,25 @@ describe Invoice::BatchUpdate do
     expect { update([invoice], person) }.not_to change { sent.state }
     expect(results.alert).to have(1).item
     expect(results.notice).to be_empty
+  end
+
+  it "does not remind overdue invoice that is already payed" do
+    sent.update_columns(state: "payed", due_at: 31.days.ago)
+    expect { update([sent]) }.not_to change { sent.payment_reminders.size }
+    expect(sent.reload.state).to eq "payed"
+    expect(results.alert).to have(1).item
+  end
+
+  it "does not remind overdue invoice that is excess" do
+    sent.update_columns(state: "excess", due_at: 31.days.ago)
+    expect { update([sent]) }.not_to change { sent.payment_reminders.size }
+    expect(sent.reload.state).to eq "excess"
+  end
+
+  it "does not remind overdue invoice that is cancelled" do
+    sent.update_columns(state: "cancelled", due_at: 31.days.ago)
+    expect { update([sent]) }.not_to change { sent.payment_reminders.size }
+    expect(sent.reload.state).to eq "cancelled"
   end
 
   it "tracks error if no reminder can be issued because config is missing" do

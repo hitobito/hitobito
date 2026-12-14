@@ -142,7 +142,13 @@ class InvoiceRunsController < CrudController # rubocop:disable Metrics/ClassLeng
   end
 
   def invoices
-    Invoice::Filter.new(params.merge(filter_params)).apply_or_none(group.issued_invoices)
+    Invoice::Filter.new(params.merge(filter_params)).apply_or_none(invoice_scope)
+  end
+
+  def invoice_scope
+    return group.issued_invoices unless entry.persisted?
+
+    group.issued_invoices.where(invoice_run: entry)
   end
 
   def flash_message(action: action_name, count: nil, title: nil)

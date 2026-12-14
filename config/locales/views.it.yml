@@ -2122,9 +2122,9 @@ it:
 
   qualification_decorator:
     open_training_days_active:
-      Per garantire che la vostra qualifica non scada il %{finish_at}, vi chiediamo di completare %{days} giorni di formazione supplementare prima di tale data.
+      Damit die Qualifikation aktiv bleibt, bitten wir dich %{days} Fortbildungstage bis am %{finish_at} zu absolvieren.
     open_training_days_reactivatable:
-      Per riattivare la vostra qualifica, vi chiediamo di completare le giornate di formazione %{days} entro e non oltre %{reactivateable_until}.
+      Um deine Qualifikation zu reaktivieren, bitten wir dich %{days} Fortbildungstage bis am %{reactivateable_until} zu absolvieren.
     open_training_days_no_longer_reactivatable: Questa qualifica è scaduta da %{reactivateable_until}. Se avete frequentato in precedenza corsi di formazione o di aggiornamento e siete in possesso di una conferma del corso, potete condividerla con il vostro accompagnatore. Questo potrebbe portare alla riattivazione della qualifica scaduta.
 
   event_invitations:

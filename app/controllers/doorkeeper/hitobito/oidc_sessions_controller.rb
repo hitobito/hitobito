@@ -45,11 +45,19 @@ class Doorkeeper::Hitobito::OidcSessionsController < ActionController::Base # ru
   end
 
   def redirect_target
-    # rubocop:todo Layout/LineLength
-    URI.parse(params[:post_logout_redirect_uri].presence || new_person_session_url(oauth: true)).tap do |uri|
-      # rubocop:enable Layout/LineLength
+    URI.parse(post_logout_redirect_uri || new_person_session_url(oauth: true)).tap do |uri|
       query = CGI.parse(uri.query.to_s).symbolize_keys.merge(params.to_unsafe_h.slice(:state))
       uri.query = URI.encode_www_form(query) if query.present?
     end
+  end
+
+  def post_logout_redirect_uri
+    requested = params[:post_logout_redirect_uri]
+    requested if requested.present? && registered_redirect_uris.include?(requested)
+  end
+
+  def registered_redirect_uris
+    application = Oauth::Application.find_by(uid: id_token[:aud])
+    application ? application.redirect_uri.split : []
   end
 end

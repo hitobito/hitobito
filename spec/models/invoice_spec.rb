@@ -292,6 +292,45 @@ describe Invoice do
     end
   end
 
+  context "#reminders_configured?" do
+    let(:invoice) { invoices(:invoice) }
+
+    it "is true when the layer has payment reminder configs" do
+      expect(invoice).to be_reminders_configured
+    end
+
+    it "is false when the layer has no payment reminder configs" do
+      invoice.invoice_config.payment_reminder_configs.destroy_all
+      expect(invoice).not_to be_reminders_configured
+    end
+  end
+
+  describe "#compute_next_state" do
+    def next_state(state, send_email: false, due_at: nil)
+      Invoice.new(state: state, due_at: due_at).compute_next_state(send_email: send_email)
+    end
+
+    it "issues a draft" do
+      expect(next_state("draft")).to eq "issued"
+    end
+
+    it "sends a draft" do
+      expect(next_state("draft", send_email: true)).to eq "sent"
+    end
+
+    it "sends an issued invoice" do
+      expect(next_state("issued", send_email: true)).to eq "sent"
+    end
+
+    it "reminds an overdue issued invoice" do
+      expect(next_state("issued", due_at: 1.day.ago)).to eq "reminded"
+    end
+
+    it "does not change an issued invoice that is not due" do
+      expect(next_state("issued", due_at: 1.day.from_now)).to be_nil
+    end
+  end
+
   context "#payable?" do
     %w[issued sent partial payed excess reminded].each do |state|
       it "#{state} invoice is payable" do

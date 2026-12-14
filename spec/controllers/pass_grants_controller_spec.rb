@@ -6,7 +6,7 @@
 require "spec_helper"
 
 describe PassGrantsController do
-  before { sign_in(people(:top_leader)) }
+  before { sign_in(people(:root)) }
 
   let(:group) { groups(:top_layer) }
   let(:pass_definition) { Fabricate(:pass_definition, owner: group) }
@@ -236,8 +236,8 @@ describe PassGrantsController do
   end
 
   context "authorization" do
-    it "denies access for unauthorized user" do
-      sign_in(people(:bottom_member))
+    it "denies access for layer_and_below_full" do
+      sign_in(people(:top_leader))
       expect do
         get :new, params: {
           group_id: group.id,

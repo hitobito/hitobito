@@ -647,6 +647,65 @@ describe InvoicesController do
     expect(Invoice.find_by(title: "current_user").invoice_items.first.name_fr).to eq("Crayon")
   end
 
+  context "with dynamic invoice item" do
+    render_views
+
+    let(:dom) { Capybara::Node::Simple.new(response.body) }
+    let(:invoice) do
+      Fabricate(:invoice, group: group, recipient: people(:bottom_member))
+    end
+    let!(:item) do
+      Invoice::RoleCountItem.new(
+        invoice: invoice,
+        name: "Mitgliederbeitrag",
+        dynamic_cost_parameters: {
+          role_types: [Group::BottomLayer::Member.sti_name],
+          unit_cost: 10.50,
+          period_start_on: 1.month.ago.to_date,
+          period_end_on: 1.month.from_now.to_date
+        }
+      ).tap(&:recalculate!)
+    end
+
+    def item_field_prefix
+      id_field = dom.find("input[name$='[id]'][value='#{item.id}']", visible: false)
+      id_field[:name].delete_suffix("[id]")
+    end
+
+    it "GET#edit does not render unit_cost or count fields for dynamic items" do
+      get :edit, params: {group_id: group.id, id: invoice.id}
+
+      prefix = item_field_prefix
+      expect(dom).to have_css("input[name='#{prefix}[type]']", visible: false)
+      expect(dom).not_to have_css("input[name='#{prefix}[unit_cost]']", visible: false)
+      expect(dom).not_to have_css("input[name='#{prefix}[count]']", visible: false)
+    end
+
+    it "PATCH#update with the values of the edit form keeps count and total of dynamic items" do
+      # count as stored when the invoice was issued, differs from a fresh calculation
+      item.update_columns(count: 5)
+      invoice.reload.recalculate!
+      expect(invoice.reload.total).to eq 52.50
+
+      get :edit, params: {group_id: group.id, id: invoice.id}
+      prefix = item_field_prefix
+      # submit the item fields exactly as rendered by the edit form
+      item_attrs = dom.all("input[name^='#{prefix}[']", visible: false)
+        .to_h { |input| [input[:name].delete_prefix("#{prefix}[").delete_suffix("]"), input[:value]] }
+        .reject { |key, _| key.include?("[") || key.include?("]") }
+
+      patch :update, params: {group_id: group.id, id: invoice.id, invoice: {
+        title: "Geänderter Titel",
+        invoice_items_attributes: {"0" => item_attrs}
+      }}
+
+      invoice.reload
+      expect(invoice.title).to eq "Geänderter Titel"
+      expect(invoice.invoice_items.first.count).to eq 5
+      expect(invoice.total).to eq 52.50
+    end
+  end
+
   def update_issued_at_to_current_year
     sent = invoices(:sent)
     if sent.issued_at.year != Time.zone.today.year

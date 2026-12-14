@@ -2,6 +2,7 @@
 
 ## unreleased
 
+- Beim Bearbeiten einer Rechnung werden Preis und Anzahl dynamischer Rechnungsposten (z.B. aus periodischen Rechnungsvorlagen) nicht mehr überschrieben und neu berechnet (hitobito_pfadi_de#195)
 - Im PDF-Export von Briefen mit Versandinformation steht die Empfängeradresse ab dem zweiten Brief nicht mehr 2 mm zu hoch
 - In der Personenliste von Ebenen können über "Tags hinzufügen" Tags auf eine eingefügte Liste von Personennummern gesetzt werden. Die Funktion kann mit dem Feature-Gate `people.add_tags_by_person_ids` deaktiviert werden. (hitobito_sac_cas#2786)
 - Der Anlass-Export enthält neu Beginn und Ende der Daten in separaten Spalten, im Excel als Datum mit Zeit formatiert (hitobito_sac_cas#2731)

@@ -53,7 +53,6 @@ class InvoiceRunsController < CrudController
       Invoice::BatchCreate.call(entry, current_user, LIMIT_CREATE)
       message = flash_message_create(count: entry.recipients(current_user).count,
         title: entry.title)
-      params[:invoice_run_id] = entry.id  # NOTE: make return_path behave as expected
       redirect_to return_path, notice: message
       session.delete :invoice_referer
     else
@@ -78,7 +77,6 @@ class InvoiceRunsController < CrudController
         entry.update_total
       end
     end
-    params[:invoice_run_id] = entry.id  # NOTE: make return_path behave as expected
     key = (count > 0) ? :notice : :alert
     redirect_to(return_path, key => flash_message(count: count))
   end
@@ -104,24 +102,22 @@ class InvoiceRunsController < CrudController
   end
 
   def return_path # rubocop:todo Metrics/AbcSize,Metrics/MethodLength
-    invoice_run_id = params[:invoice_run_id].presence
     if params[:singular]
-      if invoice_run_id
-        invoice_run_invoice_path(invoice_run_id, invoices.first.id)
+      if entry.persisted?
+        invoice_run_invoice_path(entry, invoices.first.id)
       else
         group_invoice_path(group, invoices.first)
       end
     elsif params.dig(:invoice_run, :recipient_source_id)
       group_invoice_runs_path(group)
-    elsif invoice_run_id
-      group_invoice_run_invoices_path(group, invoice_run_id: invoice_run_id, returning: true)
+    elsif entry.persisted?
+      group_invoice_run_invoices_path(group, invoice_run_id: entry.id, returning: true)
     else
       group_invoices_path(group, returning: true)
     end
   end
 
-  def invoice_run_invoice_path(invoice_run_id, invoice_id)
-    invoice_run = InvoiceRun.find(invoice_run_id)
+  def invoice_run_invoice_path(invoice_run, invoice_id)
     if invoice_run.period_invoice_template
       group_period_invoice_template_invoice_run_invoice_path(
         group,
@@ -131,7 +127,7 @@ class InvoiceRunsController < CrudController
       )
     else
       group_invoice_run_invoice_path(
-        group, invoice_run_id: invoice_run_id, id: invoices.first.id
+        group, invoice_run_id: invoice_run.id, id: invoice_id
       )
     end
   end

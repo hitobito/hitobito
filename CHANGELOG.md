@@ -2,6 +2,7 @@
 
 ## unreleased
 
+- Beim Bearbeiten einer Rechnung werden Preis und Anzahl dynamischer Rechnungsposten (z.B. aus periodischen Rechnungsvorlagen) nicht mehr überschrieben und neu berechnet (hitobito_pfadi_de#195)
 - Die Ansicht Verlauf auf der Person wurde neu strukturiert. Einzelne Bereich können neu auf- und zugeklappt werden (hitobito_sac_cas#2687)
 - Im Login-Menü kann die Zwei-Faktor-Authentifizierung auf dem eigenen Profil neu eingerichtet oder deaktiviert werden, auf anderen Personen nur noch deaktiviert (#1798)
 - Der Rechnungsposten-Export enthält neu die Empfänger-ID sowie das Rechnungsdatum (hitobito_florist#20)

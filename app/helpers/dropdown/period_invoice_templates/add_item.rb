@@ -21,7 +21,7 @@ module Dropdown
     end
 
     def add_item(label, item_class)
-      item = Item.new(label, "javascript:void(0)",
+      item = Item.new(label, "#",
         data: {
           action: "period-invoice-template-form#add",
           period_invoice_template_form_item_class_param: item_class

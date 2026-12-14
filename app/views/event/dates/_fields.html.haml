@@ -9,7 +9,7 @@
 = f.labeled_datetime_field(:finish_at, help_inline: t('events.form.times_are_optional'))
 
 .controls.align-with-form
-  = link_to(ta(:remove), "javascript:void(0)", class: "remove_nested_fields", data: { action: "nested-form#remove" })
+  = link_to(ta(:remove), "#", class: "remove_nested_fields", data: { action: "nested-form#remove" })
 
 .controls.fields-separation
   %hr

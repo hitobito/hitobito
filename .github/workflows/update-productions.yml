@@ -54,9 +54,14 @@ jobs:
           repository: hitobito/hitobito
           ref: master
 
-      - name: Set up Ruby
+      - name: Read tool versions
+        id: toolVersions
+        uses: ./.github/actions/read-tool-versions
+
+      - name: Set up Ruby ${{ steps.toolVersions.outputs.ruby }}
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: ${{ steps.toolVersions.outputs.ruby }}
           bundler: none
 
       - name: Install dependencies

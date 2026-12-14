@@ -11,19 +11,15 @@ require "pathname"
 
 # Allows switching wagons quickly (depends on https://direnv.net/)
 class Setup
-  USED_RUBY_VERSION = "4.0.10"
-  USED_NODE_VERSION = "22.23.4"
-  USED_YARN_VERSION = "1.22.19"
-
   YOUTH_DEPENDENT_WAGONS = %w[pbs cevi pro_natura jubla sjas jemk sac_cas dav].freeze
 
   def run
     write_and_copy(".tool-versions", <<~TOOL_VERSION)
-      ruby #{USED_RUBY_VERSION}
-      nodejs #{USED_NODE_VERSION}
-      yarn #{USED_YARN_VERSION}
+      ruby #{dockerfile_version("RUBY_VERSION")}
+      nodejs #{dockerfile_version("NODEJS_VERSION")}
+      yarn #{dockerfile_version("YARN_VERSION")}
     TOOL_VERSION
-    write_and_copy(".ruby-version", USED_RUBY_VERSION)
+    write_and_copy(".ruby-version", dockerfile_version("RUBY_VERSION"))
 
     write("Wagonfile", gemfile)
     write(".envrc", environment)
@@ -49,6 +45,11 @@ class Setup
     if File.exist?("#{directory}/Gemfile.lock")
       FileUtils.cp("#{directory}/Gemfile.lock", "#{directory}/#{gemfile_dev}.lock")
     end
+  end
+
+  def dockerfile_version(arg)
+    root.join("Dockerfile").read[/^ARG #{arg}="([^"]+)"/, 1] ||
+      abort("ARG #{arg} not found in Dockerfile")
   end
 
   def write_and_copy(name, content)

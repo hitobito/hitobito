@@ -12,19 +12,20 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: 'Set up Ruby and install gems'
+    - name: 'Read tool versions'
+      id: toolVersions
+      uses: ./.github/actions/read-tool-versions
+
+    - name: 'Set up Ruby ${{ steps.toolVersions.outputs.ruby }} and install gems'
       uses: ruby/setup-ruby@v1
       with:
+        ruby-version: ${{ steps.toolVersions.outputs.ruby }}
         bundler-cache: true
 
-    - name: Read .tool-versions
-      uses: marocchino/tool-versions-action@v1
-      id: readToolVersions
-
-    - name: Set up Node.js ${{ steps.readToolVersions.outputs.nodejs }}
+    - name: Set up Node.js ${{ steps.toolVersions.outputs.node }}
       uses: actions/setup-node@v6
       with:
-        node-version: ${{ steps.readToolVersions.outputs.nodejs }}
+        node-version: ${{ steps.toolVersions.outputs.node }}
 
     - name: 'Setup OS'
       run: |

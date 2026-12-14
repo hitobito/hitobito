@@ -507,6 +507,17 @@ describe InvoiceRunsController do
         expect(invoice.cancelled_at).to eq 1.day.from_now.to_date
       end
 
+      it "cancels only the invoices of the run when all invoices are selected" do
+        invoice_run = InvoiceRun.create!(title: "test", group: group, recipient_source: PeopleFilter.new)
+        in_run = Invoice.create!(group: group, title: "test", recipient: person, invoice_run: invoice_run)
+        outside_run = Invoice.create!(group: group, title: "test", recipient: person)
+
+        delete :destroy, params: {group_id: group.id, invoice_run_id: invoice_run.id, ids: "all"}
+
+        expect(in_run.reload.state).to eq "cancelled"
+        expect(outside_run.reload.state).not_to eq "cancelled"
+      end
+
       it "may move multiple invoices to cancelled state" do
         invoice = Invoice.create!(group: group, title: "test", recipient: person)
         other = Invoice.create!(group: group, title: "test", recipient: person)

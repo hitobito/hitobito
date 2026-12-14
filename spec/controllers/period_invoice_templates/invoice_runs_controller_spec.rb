@@ -92,4 +92,24 @@ describe PeriodInvoiceTemplates::InvoiceRunsController do
     expect(flash[:notice]).to eq "Rechnung <i>Test run</i> wurde für 2 Empfänger erstellt."
     expect(InvoiceRun.last.invoices.map(&:payment_information)).to eq ["Payment info"] * 2
   end
+
+  context "DELETE#destroy" do
+    let(:invoice_run) do
+      InvoiceRun.create!(group:, title: "title", recipient_source: GroupsFilter.new,
+        period_invoice_template:)
+    end
+
+    it "cancels only the invoices of the run when all invoices are selected" do
+      in_run = Invoice.create!(group:, title: "in run", recipient: people(:top_leader),
+        invoice_run:)
+      outside_run = Invoice.create!(group:, title: "outside", recipient: people(:top_leader))
+
+      delete :destroy, params: {group_id: group.id,
+                                period_invoice_template_id: period_invoice_template.id,
+                                id: invoice_run.id, ids: "all"}
+
+      expect(in_run.reload.state).to eq "cancelled"
+      expect(outside_run.reload.state).not_to eq "cancelled"
+    end
+  end
 end

@@ -69,7 +69,7 @@ describe Subscription do
     it "renders person as full label" do
       list = Fabricate(:mailing_list, group: groups(:bottom_layer_one))
       subscription = Subscription.new(mailing_list: list, subscriber: people(:top_leader))
-      expect(subscription.to_s).to eq("Top Leader, Greattown")
+      expect(subscription.to_s).to eq("Top Leader, Greattown (#{people(:top_leader).id})")
     end
 
     it "renders event label" do

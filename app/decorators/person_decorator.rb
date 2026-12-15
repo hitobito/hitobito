@@ -16,6 +16,10 @@ class PersonDecorator < ApplicationDecorator
     not_blocked: "lock-open"
   }
 
+  # Person attribute appended to #full_label to identify a person unambiguously,
+  # e.g. in typeaheads. Wagons may set another attribute or nil to omit it.
+  class_attribute :label_identifier, default: :id
+
   include ContactableDecorator
 
   def as_typeahead
@@ -37,12 +41,8 @@ class PersonDecorator < ApplicationDecorator
   def full_label
     label = to_s
     label << ", #{town}" if town?
-    if company?
-      name = full_name
-      label << " (#{name})" if name.present?
-    elsif birthday
-      label << " (#{birthday.year})"
-    end
+    details = [company? ? full_name : birth_year, label_identifier_value].compact_blank
+    label << " (#{details.join("; ")})" if details.present?
     label
   end
 
@@ -182,6 +182,10 @@ class PersonDecorator < ApplicationDecorator
   end
 
   private
+
+  def label_identifier_value
+    model.public_send(label_identifier) if label_identifier
+  end
 
   def login_status_icon_options(login_status)
     {title: I18n.t("people.login_status.#{login_status}")}

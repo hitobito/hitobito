@@ -12,9 +12,8 @@ describe Person::PassesController do
   let(:group) { groups(:top_group) }
   let(:definition) { Fabricate(:pass_definition, owner: groups(:top_layer)) }
   let!(:grant) do
-    Fabricate(:pass_grant, pass_definition: definition, grantor: group).tap do |g|
-      g.role_types = [Group::TopGroup::Leader.sti_name]
-    end
+    Fabricate(:pass_grant, pass_definition: definition, grantor: group,
+      role_types: [Group::TopGroup::Leader.sti_name])
   end
   let(:other) { Fabricate(Group::TopGroup::Leader.sti_name, group: group).person }
   let(:dom) { Capybara::Node::Simple.new(response.body) }

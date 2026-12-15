@@ -81,9 +81,8 @@ describe "Role pass callbacks" do
         unrelated_def = Fabricate(:pass_definition, owner: groups(:top_layer))
         Fabricate(:pass_grant,
           pass_definition: unrelated_def,
-          grantor: groups(:top_group)).tap do |g|
-          g.role_types = [Group::TopGroup::Secretary.sti_name]
-        end
+          grantor: groups(:top_group),
+          role_types: [Group::TopGroup::Secretary.sti_name])
         unrelated_pass = Fabricate(:pass,
           person: person,
           pass_definition: unrelated_def,

@@ -75,18 +75,8 @@ class Subscription < ActiveRecord::Base
     mailing_list.group.self_and_descendants.without_deleted.without_archived
   end
 
-  def grouped_role_types # rubocop:todo Metrics/CyclomaticComplexity
-    result = {}
-    role_classes = related_role_types.map(&:role_class)
-    Role::TypeList.new(subscriber.class).each do |layer, groups|
-      groups_result = {}
-      groups.each do |group, role_types|
-        role_types_result = role_types.select { |rt| role_classes.include?(rt) }
-        groups_result[group] = role_types_result if role_types_result.present?
-      end
-      result[layer] = groups_result if groups_result.present?
-    end
-    result
+  def grouped_role_types
+    group_assigned_role_types(subscriber.class)
   end
 
   def included_subscription_tags_ids

@@ -24,6 +24,17 @@ class PassPopulateJob < BaseJob
       pass = Pass.find_or_initialize_by(person: person, pass_definition: pass_definition)
       recompute_state!(pass)
     end
+
+    recompute_passes_of_former_subscribers(pass_definition, subscribers)
+  end
+
+  def recompute_passes_of_former_subscribers(pass_definition, subscribers)
+    pass_definition.passes.where.not(person_id: subscribers.people.select(:id)).find_each do |pass|
+      recompute_state!(pass)
+      if pass.saved_change_to_state?
+        pass.pass_installations.where.not(state: :revoked).update_all(needs_sync: true)
+      end
+    end
   end
 
   def recompute_state!(pass)

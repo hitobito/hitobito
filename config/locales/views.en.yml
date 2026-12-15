@@ -1293,6 +1293,12 @@ en:
       payed_invalid:
         one: "Invoice %{number}has already been paid."
         other: "%{count}invoices have already been paid."
+      cancelled_invalid:
+        one: "Rechnung %{number} wurde bereits storniert."
+        other: "%{count} Rechnungen wurden bereits storniert."
+      partial_invalid:
+        one: "Rechnung %{number} wurde bereits teilweise bezahlt."
+        other: "%{count} Rechnungen wurden bereits teilweise bezahlt."
       reminded_invalid:
         one: "Reminder %{number}has already been sent."
         other: "%{count}reminders have already been sent."

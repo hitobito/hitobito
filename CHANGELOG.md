@@ -2,7 +2,7 @@
 
 ## Version 2.11
 
-- Beim Bearbeiten einer Rechnung werden Preis und Anzahl dynamischer Rechnungsposten (z.B. aus periodischen Rechnungsvorlagen) nicht mehr überschrieben und neu berechnet (hitobito_pfadi_de#195)
+- Beim Bearbeiten einer Rechnung werden Preis und Anzahl dynamischer Rechnungsposten aus Sammelrechnungen nicht mehr überschrieben und neu berechnet (hitobito_pfadi_de#195)
 - Im PDF-Export von Briefen mit Versandinformation steht die Empfängeradresse ab dem zweiten Brief nicht mehr 2 mm zu hoch
 - Die Zahlungsliste einer Ebene und deren Export sind nur noch mit Finanzberechtigung auf dieser Ebene zugänglich
 - Zahlungen ohne Rechnung werden der Ebene zugeordnet, die sie importiert hat, und nur noch dort in der Zahlungsliste und im Export angezeigt. Früher importierte Zahlungen ohne Rechnung erscheinen auf der obersten Ebene (#4684)

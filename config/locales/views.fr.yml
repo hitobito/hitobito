@@ -1311,6 +1311,14 @@ fr:
         one: "Facture %{number} a déjà été payée."
         many: "%{count} factures ont déjà été payées."
         other: "%{count} factures ont déjà été payées."
+      cancelled_invalid:
+        one: "Rechnung %{number} wurde bereits storniert."
+        many: "%{count} Rechnungen wurden bereits storniert."
+        other: "%{count} Rechnungen wurden bereits storniert."
+      partial_invalid:
+        one: "Rechnung %{number} wurde bereits teilweise bezahlt."
+        many: "%{count} Rechnungen wurden bereits teilweise bezahlt."
+        other: "%{count} Rechnungen wurden bereits teilweise bezahlt."
       reminded_invalid:
         one: "Rappel %{number} a déjà été établi."
         many: "%{count} rappels ont déjà été établis."

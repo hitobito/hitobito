@@ -1309,6 +1309,14 @@ it:
         one: "La fattura %{number} è appena stata pagata."
         many: "%{count} fatture sono appena state pagate."
         other: "%{count} fatture sono appena state pagate."
+      cancelled_invalid:
+        one: "Rechnung %{number} wurde bereits storniert."
+        many: "%{count} Rechnungen wurden bereits storniert."
+        other: "%{count} Rechnungen wurden bereits storniert."
+      partial_invalid:
+        one: "Rechnung %{number} wurde bereits teilweise bezahlt."
+        many: "%{count} Rechnungen wurden bereits teilweise bezahlt."
+        other: "%{count} Rechnungen wurden bereits teilweise bezahlt."
       reminded_invalid:
         one: "Il sollecito %{number} è appena stato emesso."
         many: "%{count} solleciti sono appena stati emessi."

@@ -1290,6 +1290,12 @@ de_DE:
       payed_invalid:
         one: "Rechnung %{number} wurde bereits bezahlt."
         other: "%{count} Rechnungen wurde bereits bezahlt."
+      cancelled_invalid:
+        one: "Rechnung %{number} wurde bereits storniert."
+        other: "%{count} Rechnungen wurden bereits storniert."
+      partial_invalid:
+        one: "Rechnung %{number} wurde bereits teilweise bezahlt."
+        other: "%{count} Rechnungen wurden bereits teilweise bezahlt."
       reminded_invalid:
         one: "Mahnung %{number} wurde bereits erstellt."
         other: "%{count} Mahnungen wurden bereits erstellt."

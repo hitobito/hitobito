@@ -91,6 +91,15 @@ describe FullTextController, type: :controller do
         expect(@response.body).to include(people(:bottom_member).full_name)
       end
 
+      it "renders person label with identifier" do
+        person = people(:bottom_member)
+        get :index, params: {q: "Bottom Member"}, format: :json
+
+        result = JSON.parse(@response.body).find { |r| r["id"] == person.id && r["type"] == "person" }
+        expect(result["label"]).to eq PersonDecorator.new(person).full_label
+        expect(result["label"]).to end_with "#{person.id})"
+      end
+
       it "finds groups" do
         get :index, params: {q: groups(:bottom_layer_one).to_s[0..5]}, format: :json
 

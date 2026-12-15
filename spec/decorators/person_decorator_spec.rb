@@ -12,7 +12,7 @@ describe PersonDecorator, :draper_with_helpers do
 
   subject(:decorator) { PersonDecorator.new(person) }
 
-  its(:full_label) { should == "Top Leader, Greattown" }
+  its(:full_label) { should == "Top Leader, Greattown (#{person.id})" }
   its(:address_name) { should == "<strong>Top Leader</strong>" }
 
   context "with town and birthday" do
@@ -25,7 +25,7 @@ describe PersonDecorator, :draper_with_helpers do
         town: "City")
     end
 
-    its(:full_label) { should == "Fra Stuck / Schu, City (1976)" }
+    its(:full_label) { should == "Fra Stuck / Schu, City (1976; #{person.id})" }
     its(:address_name) { should == "Coorp<br /><strong>Fra Stuck / Schu</strong>" }
     its(:additional_name) { should == "Coorp" }
   end
@@ -41,9 +41,52 @@ describe PersonDecorator, :draper_with_helpers do
         company: true)
     end
 
-    its(:full_label) { should == "Coorp, City (Fra Stuck)" }
+    its(:full_label) { should == "Coorp, City (Fra Stuck; #{person.id})" }
     its(:address_name) { should == "<strong>Coorp</strong><br />Fra Stuck" }
     its(:additional_name) { should == "Fra Stuck" }
+  end
+
+  describe "#full_label" do
+    let(:person) do
+      Fabricate.build(:person, first_name: "Fra", last_name: "Stuck", nickname: nil, town: nil, birthday: nil)
+    end
+
+    it "omits details and identifier for new person" do
+      expect(decorator.full_label).to eq "Fra Stuck"
+    end
+
+    it "shows only identifier without birthday" do
+      person.save!
+      expect(decorator.full_label).to eq "Fra Stuck (#{person.id})"
+    end
+
+    context "with custom label_identifier" do
+      around do |example|
+        previous = PersonDecorator.label_identifier
+        example.run
+      ensure
+        PersonDecorator.label_identifier = previous
+      end
+
+      it "uses configured attribute" do
+        PersonDecorator.label_identifier = :nickname
+        person.nickname = "Schu"
+        expect(decorator.full_label).to eq "Fra Stuck / Schu (Schu)"
+      end
+
+      it "omits identifier if set to nil" do
+        PersonDecorator.label_identifier = nil
+        person.birthday = "3.8.76"
+        person.save!
+        expect(decorator.full_label).to eq "Fra Stuck (1976)"
+      end
+    end
+  end
+
+  describe "#as_typeahead" do
+    it "contains full label with identifier" do
+      expect(decorator.as_typeahead).to eq(id: person.id, label: "Top Leader, Greattown (#{person.id})")
+    end
   end
 
   context "roles grouped" do

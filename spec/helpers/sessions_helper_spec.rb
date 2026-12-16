@@ -18,14 +18,16 @@ describe SessionsHelper do
       expect(render_self_registration_title(group)).to eq "düdeldü"
     end
 
-    it "returns regular title if #custom_self_registration_title is blank" do
-      expected_title = t("groups/self_registration.new.title", group_name: group.name)
-
+    it "returns title with layer name if #custom_self_registration_title is blank" do
       group.custom_self_registration_title = nil
-      expect(render_self_registration_title(group)).to eq expected_title
+      expect(render_self_registration_title(group)).to eq "Registrierung zu Toppers, Top"
 
       group.custom_self_registration_title = ""
-      expect(render_self_registration_title(group)).to eq expected_title
+      expect(render_self_registration_title(group)).to eq "Registrierung zu Toppers, Top"
+    end
+
+    it "returns title without layer name if group is layer" do
+      expect(render_self_registration_title(groups(:top_layer))).to eq "Registrierung zu Top"
     end
   end
 

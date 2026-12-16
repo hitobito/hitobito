@@ -4,6 +4,7 @@
 
 - content_for(:head) do
   %meta{name: "description", content: t(".meta_description", application_name: Settings.application.name)}
+  %meta{name: "robots", content: "noindex"}
 
 - title render_self_registration_title(group)
 

@@ -8,7 +8,7 @@
 module SessionsHelper
   def render_self_registration_title(group)
     group.custom_self_registration_title.presence ||
-      t("groups/self_registration.new.title", group_name: group.name)
+      t("groups/self_registration.new.title", group_name: self_registration_group_name(group))
   end
 
   def render_self_registration_link
@@ -17,5 +17,11 @@ module SessionsHelper
       link_to t("layouts.unauthorized.main_self_registration"),
         group_self_registration_path(group_id: group.id)
     end
+  end
+
+  private
+
+  def self_registration_group_name(group)
+    group.layer? ? group.name : "#{group.name}, #{group.layer_group.name}"
   end
 end

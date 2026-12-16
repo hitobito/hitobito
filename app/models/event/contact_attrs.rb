@@ -8,10 +8,13 @@ module Event::ContactAttrs
 
   included do
     class_attribute :mandatory_contact_attrs,
+      :profile_only_contact_attrs,
       :possible_contact_attrs,
       :possible_contact_associations
 
     self.mandatory_contact_attrs = [:email, :first_name, :last_name]
+
+    self.profile_only_contact_attrs = [:email, :first_name, :last_name, :birthday]
 
     self.possible_contact_attrs = [:first_name, :last_name, :nickname, :email,
       :address_care_of, :address_addition, :street, :housenumber, :postbox, :zip_code, :town,

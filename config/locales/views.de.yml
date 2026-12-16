@@ -486,6 +486,7 @@ de:
         and: und
 
     participation_contact_datas:
+      profile_only_info: Dieser Wert kann während einer Anmeldung nicht angepasst werden.
       edit:
         title: Kontaktangaben der teilnehmenden Person
         wizard_title: Kontaktangaben

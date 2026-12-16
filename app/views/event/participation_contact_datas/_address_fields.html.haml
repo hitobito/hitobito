@@ -3,8 +3,8 @@
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito_pbs.
 
-= f.labeled_input_field(:address_care_of) if event.show_contact_attr?(:address_care_of)
-= f.labeled_input_field(:address_addition) if event.show_contact_attr?(:address_addition)
+- [:address_care_of, :address_addition].each do |a|
+  = contact_data_field(f, a, event:) { f.labeled_input_field(a) }
 
 - if event.show_contact_attr_address
   = f.labeled(:street, Person.human_attribute_name(:street), class: 'd-flex') do
@@ -13,14 +13,14 @@
     %div.col-2.ms-sm-auto.d-flex
       = f.label(:housenumber, t('contactable.address_fields.housenumber'), class: 'col-form-label w-100')
       = f.input_field(:housenumber)
-= f.labeled_input_field(:postbox) if event.show_contact_attr?(:postbox)
-= f.labeled_input_field(:zip_code) if event.show_contact_attr?(:zip_code)
-= f.labeled_input_field(:town) if event.show_contact_attr?(:town)
+- [:postbox, :zip_code, :town].each do |a|
+  = contact_data_field(f, a, event:) { f.labeled_input_field(a) }
 
 - if event.show_contact_attr?(:country)
-  = f.labeled(:country) do
-    .shown.ms-0
-      = f.country_field
+  = contact_data_field(f, :country, event:) do
+    = f.labeled(:country) do
+      .shown.ms-0
+        = f.country_field
 
   - # Check is required as partial is also rendered for guests which do not have a canton field
   - if f.object.is_a?(Event::ParticipationContactData)

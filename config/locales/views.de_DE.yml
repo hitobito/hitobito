@@ -250,6 +250,8 @@ de_DE:
   dropdown/people_login:
     button: "Login"
     send_login: Login schicken
+    activate_totp: Zwei-Faktor-Authentifizierung einrichten
+    reset_totp: Zwei-Faktor-Authentifizierung zurücksetzen
     setup_totp: Zwei-Faktor-Authentifizierung einrichten
     setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
     disable_totp: Zwei-Faktor-Authentifizierung deaktivieren
@@ -663,7 +665,7 @@ de_DE:
         registered: Zwei-Faktor-Authentifizierung erfolgreich aktiviert
         signed_in: Erfolgreich eingeloggt
 
-      failure: Einmalcode ungültig
+      failure: One-Time Code inkorrekt
     new:
       title: Zwei-Faktor-Authentifizierung
       hint_registered_html: "Bitte gib den angezeigten Code aus deiner Authenticator-App an, um deine Identität zu bestätigen."
@@ -671,7 +673,7 @@ de_DE:
       copy_secret: "hier"
       hint_copy_secret_html: "Wenn du den 2FA-Schlüssel direkt kopieren möchtest, kannst du %{link} klicken, um ihn zu kopieren."
     form:
-      totp_code: Einmalcode
+      totp_code: One-Time Code
       totp_code_placeholder: Bitte sechsstelligen Code eingeben...
       submit: Absenden
   events:
@@ -2060,6 +2062,9 @@ de_DE:
       remove_tags: Tags entfernen
       add_tags: Tags hinzufügen
       add_to_mailing_list: Zu Abo hinzufügen
+    totp_reset:
+      flashes:
+        success: Du wirst beim nächsten Login aufgefordert, Zwei-Faktor-Authentifizierung erneut einzurichten
 
     totp_disable:
       flashes:
@@ -2084,9 +2089,9 @@ de_DE:
 
   qualification_decorator:
     open_training_days_active:
-      Damit die Qualifikation aktiv bleibt, bitten wir dich %{days} Fortbildungstage bis am %{finish_at} zu absolvieren.
+      Damit die Qualifikation am %{finish_at} nicht abläuft, bitten wir dich bis spätestens dahin %{days} Fortbildungstage zu absolvieren.
     open_training_days_reactivatable:
-      Um deine Qualifikation zu reaktivieren, bitten wir dich %{days} Fortbildungstage bis am %{reactivateable_until} zu absolvieren.
+      Um deine Qualifikation zu reaktivieren, bitten wir dich %{days} Fortbildungstage bis spätestens %{reactivateable_until} zu absolvieren.
     open_training_days_no_longer_reactivatable: Diese Qualifikation ist seit dem %{reactivateable_until} abgelaufen. Falls du davor Aus- oder Fortbildungen besucht hast und du für diese eine Kursbestätigung besitzt, kannst du diese mit deinem Tourenchef teilen. Allenfalls kann dies zu einer Reaktivierung deiner bereits abgelaufenen Qualifikation führen.
 
   event_invitations:

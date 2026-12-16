@@ -251,6 +251,8 @@ fr:
   dropdown/people_login:
     button: "Login"
     send_login: Envoyer login
+    activate_totp: Configurer la validation en deux étapes
+    reset_totp: Réinitialiser la validation en deux étapes
     setup_totp: Zwei-Faktor-Authentifizierung einrichten
     setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
     disable_totp: Désactiver la validation en deux étapes
@@ -669,7 +671,7 @@ fr:
         registered: Validation en deux étapes activée correctement
         signed_in: Connexion réussie
 
-      failure: Einmalcode ungültig
+      failure: Code à usage unique incorrect
     new:
       title: Validation en deux étapes
       hint_registered_html: "Saisis le code affiché dans ton application Authenticator pour confirmer ton identité."
@@ -677,7 +679,7 @@ fr:
       copy_secret: "ici"
       hint_copy_secret_html: "Si tu veux copier directement la clé 2FA, tu peux cliquer sur %{link} pour la copier."
     form:
-      totp_code: Einmalcode
+      totp_code: Code à usage unique
       totp_code_placeholder: Saisir le code à 6 chiffres
       submit: Envoyer
   events:
@@ -2113,6 +2115,9 @@ fr:
       remove_tags: Enlever les tags
       add_tags: Rajouter des tags
       add_to_mailing_list: Ajouter à l'abonnement
+    totp_reset:
+      flashes:
+        success: Lors de ta prochaine connexion, tu seras invité à reconfigurer l'authentification à deux facteurs.
 
     totp_disable:
       flashes:
@@ -2137,9 +2142,9 @@ fr:
 
   qualification_decorator:
     open_training_days_active:
-      Damit die Qualifikation aktiv bleibt, bitten wir dich %{days} Fortbildungstage bis am %{finish_at} zu absolvieren.
+      Pour que la qualification n'expire pas le %{finish_at}, nous te prions d'effectuer %{days} jours de formation continue avant cette date.
     open_training_days_reactivatable:
-      Um deine Qualifikation zu reaktivieren, bitten wir dich %{days} Fortbildungstage bis am %{reactivateable_until} zu absolvieren.
+      Afin de réactiver ta qualification, nous te demandons de suivre %{days} ours de formation continue jusqu'à %{reactivateable_until} au plus tard.
     open_training_days_no_longer_reactivatable: Cette qualification a expiré depuis le %{reactivateable_until}. Si tu as suivi des formations ou des formations continues auparavant et que tu possèdes une attestation de cours pour celles-ci, tu peux la partager avec ton chef de tour. Cela peut éventuellement conduire à une réactivation de ta qualification déjà expirée.
 
   event_invitations:

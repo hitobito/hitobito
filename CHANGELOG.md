@@ -1,6 +1,6 @@
 # Hitobito Changelog
 
-## unreleased
+## Version 2.11
 
 - Beim Bearbeiten einer Rechnung werden Preis und Anzahl dynamischer Rechnungsposten aus Sammelrechnungen nicht mehr überschrieben und neu berechnet (hitobito_pfadi_de#195)
 - Personen mit Finanzberechtigung auf einer Ebene sehen im Rechnungstab von Personen und Gruppen wieder alle Rechnungsentwürfe dieser Ebene (#4731)

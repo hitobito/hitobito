@@ -17,6 +17,7 @@ describe Event::ParticipationMailer do
   let(:event) { Fabricate(:event) }
   let(:participation) { Fabricate(:event_participation, event: event, participant: person) }
   let(:mail) { Event::ParticipationMailer.confirmation(participation) }
+  let(:pdf_text) { PDF::Inspector::Text.analyze(mail.parts.second.body.raw_source).strings.join(" ") }
 
   before { Fabricate(:phone_number, contactable: person, public: true) }
 
@@ -74,20 +75,26 @@ describe Event::ParticipationMailer do
 
     it "renders participant info" do
       is_expected.to match(%r{Teilnehmer/-in:<br/>})
-      # rubocop:todo Layout/LineLength
-      is_expected.to match(%r{<strong>Top Leader</strong><p>Greatstreet 345<br />3456 Greattown</p><p><a href="mailto:top_leader@example.com">top_leader@example.com</a>})
-      # rubocop:enable Layout/LineLength
+      is_expected.to include(
+        "<strong>Top Leader</strong><p>Greatstreet 345<br />3456 Greattown</p>" \
+        '<p><a href="mailto:top_leader@example.com">top_leader@example.com</a>'
+      )
     end
 
-    it "renders application questions if present" do
-      question = event_questions(:top_ov)
-      event.questions << event_questions(:top_ov)
-      question2 = event.questions.create!(question: "foo", required: false, admin: true)
-      participation.answers.detect { |a| a.question_id == question.id }.update!(answer: "GA")
-      participation.answers.detect { |a| a.question_id == question2.id }.update!(answer: "Bar")
+    it "does not render application answers and additional_information" do
+      participation.update!(additional_information: "I'm not showing up")
+      answer_question("Are you showing up?", "No I'm not showing up")
 
-      is_expected.to match(%r{Fragen:.*GA})
-      is_expected.not_to match(%r{Fragen:.*Bar})
+      is_expected.not_to include(
+        "I'm not showing up",
+        "Are you showing up?",
+        "No I'm not showing up"
+      )
+      expect(pdf_text).not_to include(
+        "I'm not showing up",
+        "Are you showing up?",
+        "No I'm not showing up"
+      )
     end
   end
 
@@ -108,9 +115,10 @@ describe Event::ParticipationMailer do
     it { is_expected.to match(/Hallo Top/) }
 
     it "contains participation url" do
-      # rubocop:todo Layout/LineLength
-      is_expected.to match(%r{test.host/groups/#{event.groups.first.id}/events/#{event.id}/participations/#{participation.id}})
-      # rubocop:enable Layout/LineLength
+      is_expected.to include(
+        "test.host/groups/#{event.groups.first.id}/events/#{event.id}" \
+        "/participations/#{participation.id}"
+      )
     end
 
     it "sends to all email addresses of participant" do
@@ -276,14 +284,6 @@ describe Event::ParticipationMailer do
     it "does not allow xss injection in event location" do
       event.update(location: "Location:<script>alert('xss');</script>")
       expect(subject).to include("Location:&lt;script&gt;alert(&#39;xss&#39;);&lt;/script&gt;")
-    end
-
-    it "does not allow xss injection in additional information" do
-      participation.update!(additional_information: "Additional Information:<script>alert('xss');</script>")
-      mail = Event::ParticipationMailer.confirmation(participation)
-      subject = mail.parts.first.body
-      expect(subject).to include("Bemerkungen:<br/>")
-      expect(subject).to include("Additional Information:&lt;script&gt;alert(&#39;xss&#39;);&lt;/script&gt;")
     end
 
     it "does not allow xss injection in participant name" do

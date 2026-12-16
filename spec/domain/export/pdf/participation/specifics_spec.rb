@@ -79,6 +79,12 @@ describe Export::Pdf::Participation::Specifics do
     end
   end
 
+  it "renders nothing if it should not include answers" do
+    described_class.new(pdf, participation, include_answers: false).render
+
+    expect(text_with_position).to be_empty
+  end
+
   context "answer visibility" do
     let(:event) { Fabricate(:event, groups: [groups(:top_group)]) }
     let(:question) { Fabricate(:event_question, event: event) }

@@ -8,6 +8,8 @@
 module Export::Pdf::Participation
   class Specifics < Section
     def render
+      return unless include_answers
+
       data = answers.map { |a| [strip_tags(a.question.question), a.answer] }
 
       if data.present?

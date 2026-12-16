@@ -42,6 +42,7 @@
 - Neue Telefonnummern und zusätzliche E-Mail-Adressen sind standardmässig nicht mehr öffentlich sichtbar (#4085)
 - Bevorzugte E-Mail-Kategorien einer Mailing-Liste werden über ein Mehrfachauswahlfeld statt Freitext gepflegt (#4482)
 - Auf dem Anmeldungen-Tab in Kursen werden die Einträge nach Anmeldedatum sortiert (hitobito_youth#156)
+- Die Anmeldebestätigung per E-Mail und das angehängte PDF enthalten keine Antworten auf Anmeldefragen und keine Bemerkungen mehr (hitobito_jubla#314)
 
 ## Version 2.11
 

@@ -9,7 +9,7 @@ module Export::Pdf::Participation
   class Section
     include ActionView::Helpers::SanitizeHelper
 
-    attr_reader :pdf, :participation, :viewer
+    attr_reader :pdf, :participation, :viewer, :include_answers
 
     class_attribute :model_class
 
@@ -20,10 +20,11 @@ module Export::Pdf::Participation
 
     delegate :event, :person, :application, to: :participation
 
-    def initialize(pdf, participation, viewer: nil)
+    def initialize(pdf, participation, viewer: nil, include_answers: true)
       @pdf = pdf
       @participation = participation
       @viewer = viewer
+      @include_answers = include_answers
     end
 
     private

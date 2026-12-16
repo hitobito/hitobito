@@ -23,15 +23,12 @@ class Event::ParticipationMailer < ApplicationMailer
 
   def confirmation(participation)
     @participation = participation
-    @include_answers = true
 
     filename = Export::Pdf::Participation.filename(participation)
-    attachments[filename] = Export::Pdf::Participation.render(participation)
-
-    content = participation.pending? ? CONTENT_PENDING : CONTENT_CONFIRMATION
+    attachments[filename] = Export::Pdf::Participation.render(participation, include_answers: false)
 
     record_system_mail_for(person)
-    compose(person, content)
+    compose(person, confirmation_content_key)
   end
 
   def approval(participation, recipients)
@@ -65,6 +62,10 @@ class Event::ParticipationMailer < ApplicationMailer
   end
 
   private
+
+  def confirmation_content_key
+    participation.pending? ? CONTENT_PENDING : CONTENT_CONFIRMATION
+  end
 
   def placeholder_recipient_name
     person.greeting_name
@@ -134,8 +135,6 @@ class Event::ParticipationMailer < ApplicationMailer
     infos << labeled(:description) { event.description.to_s }
     infos << labeled(:location) { convert_newlines_to_breaks(event.location) }
     infos << contact_details
-    infos << answers_details if @include_answers
-    infos << additional_information_details
     infos << placeholder_participation_details
     join_lines(infos.compact, br_tag * 2)
   end
@@ -163,28 +162,6 @@ class Event::ParticipationMailer < ApplicationMailer
       label = event.class.human_attribute_name(key)
       formatted = block_given? ? yield : value
       label.html_safe + ":" + br_tag + formatted
-    end
-  end
-
-  def answers_details
-    answers = load_application_answers
-    if answers.present?
-      text = ["#{Event::Participation.human_attribute_name(:answers)}:"]
-      answers.each do |a|
-        text << "#{a.question.question}: #{a.answer}"
-      end
-      join_lines(text)
-    end
-  end
-
-  def load_application_answers
-    participation.answers.list.where(event_questions: {admin: false})
-  end
-
-  def additional_information_details
-    if participation.additional_information?
-      escape_html(t("activerecord.attributes.event/participation.additional_information") + ":") +
-        br_tag + convert_newlines_to_breaks(participation.additional_information)
     end
   end
 

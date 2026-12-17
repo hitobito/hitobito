@@ -48,6 +48,7 @@
 - Auf dem Anmeldungen-Tab in Kursen werden die Einträge nach Anmeldedatum sortiert (hitobito_youth#156)
 - Die Anmeldebestätigung per E-Mail und das angehängte PDF enthalten keine Antworten auf Anmeldefragen und keine Bemerkungen mehr (hitobito_jubla#314)
 - JSON:API: Teilnahmen können mit `filter[active]=false` bzw. `filter[active]=all` abgefragt werden. Ohne Filter werden weiterhin nur aktive Teilnahmen geliefert (hitobito_sac_cas#2782)
+- Aktive, zukünftige und abgelaufene Rollen können im Verlauf der Person bearbeitet und gelöscht werden. Das endgültige Löschen abgelaufener und archivierter Rollen erfordert die Berechtigung "admin" (#4152)
 
 ## Version 2.11
 

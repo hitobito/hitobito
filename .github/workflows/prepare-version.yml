@@ -151,6 +151,8 @@ jobs:
         env:
           NEXT_VERSION: ${{ needs.version.outputs.version }}
           RELEASE_STAGE: ${{ inputs.stage }}
+          # Only the organization variable, never INTEGRATION_DEPLOY_BRANCH_OVERRIDE:
+          # all compositions must sync translations from the same branch.
           TRANSLATIONS_BRANCH: ${{ vars.INTEGRATION_DEPLOY_BRANCH || 'master' }}
           DRY_RUN: ${{ needs.settings.outputs.dry_run }}
         run: |

@@ -61,7 +61,7 @@ describe Event::Answer do
     end
 
     context "with alphabetic sort turned off (by default)" do
-      it "orders by question id and includes translations" do
+      it "orders by question position and includes translations" do
         participation.init_answers
         ids = participation.answers.pluck(:id)
 
@@ -69,7 +69,7 @@ describe Event::Answer do
         expect do
           list = participation.answers.list.to_a
           expect(list.map { |a| a.question.question })
-            .to eq(["Ich bin Vegetarier", "Sonst noch was?", "GA oder Halbtax?"])
+            .to eq(["GA oder Halbtax?", "Sonst noch was?", "Ich bin Vegetarier"])
           expect(list.map(&:id)).to match_array(ids)
         end.to make(3).db_queries
       end

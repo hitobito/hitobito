@@ -40,11 +40,12 @@ class Event::QuestionTemplate < ActiveRecord::Base
   def self.applicable_to(groups, event_type: nil, admin: false, default: true)
     return none if groups.blank?
 
-    joins(:question)
+    joins(:question, :group)
       .where(default:, event_type: [event_type, "", nil])
       .in_hierarchy(groups)
+      .order("groups.lft")
       .merge(Event::Question.where(admin: admin).list)
-      .select(attribute_names)
+      .select(attribute_names, "groups.lft")
   end
 
   def derive_question

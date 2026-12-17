@@ -43,6 +43,11 @@ describe Export::Tabular::People::ParticipationsFull do
       expect(subject[:"question_#{event_questions(:top_ov).id}"]).to eq "GA oder Halbtax?"
       expect(subject.keys.count { |key| key =~ /question/ }).to eq(3)
     end
+
+    it "orders question columns by position" do
+      expect(subject.select { |key, _| key =~ /question/ }.values)
+        .to eq ["GA oder Halbtax?", "Sonst noch was?", "Ich bin Vegetarier"]
+    end
   end
 
   context "answer visibility" do

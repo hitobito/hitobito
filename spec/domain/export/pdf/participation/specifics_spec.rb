@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2023-2024, Puzzle ITC. This file is part of
+#  Copyright (c) 2023-2026, Puzzle ITC. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -33,11 +33,15 @@ describe Export::Pdf::Participation::Specifics do
   let(:participation) { Event::Participation.create(event: event, person: person) }
   let!(:question1) { Event::Question.create!(question: "B", required: false, event: event) }
   let!(:question2) { Event::Question.create!(question: "A", required: false, event: event) }
+  let!(:question3) { Event::Question.create!(question: "C", required: false, event: event) }
   let!(:answer1) {
     Event::Answer.find_or_create_by(question: question1, participation: participation).update(answer: "answer b")
   }
   let!(:answer2) {
     Event::Answer.find_or_create_by(question: question2, participation: participation).update(answer: "answer a")
+  }
+  let!(:answer3) {
+    Event::Answer.find_or_create_by(question: question3, participation: participation).update(answer: "answer c")
   }
 
   context "with questions set to sort by id (by default)" do
@@ -50,13 +54,39 @@ describe Export::Pdf::Participation::Specifics do
         [69, 747, "answer b"],
         [59, 731, "A"],
         [69, 731, "answer a"],
-        [57, 696, "Bemerkungen"],
-        [57, 673, "-"]
+        [59, 715, "C"],
+        [69, 715, "answer c"],
+        [57, 680, "Bemerkungen"],
+        [57, 657, "-"]
       ].pretty_inspect
     end
   end
 
-  context "with questions set to sort by id (by default)" do
+  context "with question positions" do
+    before do
+      question1.update!(position: 3)
+      question2.update!(position: 2)
+      question3.update!(position: 1)
+    end
+
+    it "renders answers by question position" do
+      described_class.new(pdf, participation).render
+
+      expect(text_with_position.pretty_inspect).to eq [
+        [57, 773, "Anmeldeangaben"],
+        [59, 747, "C"],
+        [69, 747, "answer c"],
+        [59, 731, "A"],
+        [69, 731, "answer a"],
+        [59, 715, "B"],
+        [69, 715, "answer b"],
+        [57, 680, "Bemerkungen"],
+        [57, 657, "-"]
+      ].pretty_inspect
+    end
+  end
+
+  context "with questions set to sort alphabetically" do
     around do |example|
       original = Event::Question.list_alphabetically
       Event::Question.list_alphabetically = true
@@ -73,8 +103,10 @@ describe Export::Pdf::Participation::Specifics do
         [69, 747, "answer a"],
         [59, 731, "B"],
         [69, 731, "answer b"],
-        [57, 696, "Bemerkungen"],
-        [57, 673, "-"]
+        [59, 715, "C"],
+        [69, 715, "answer c"],
+        [57, 680, "Bemerkungen"],
+        [57, 657, "-"]
       ].pretty_inspect
     end
   end

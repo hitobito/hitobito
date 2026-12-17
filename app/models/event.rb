@@ -507,13 +507,8 @@ class Event < ActiveRecord::Base # rubocop:disable Metrics/ClassLength
   end
 
   def init_questions
-    application_questions << Event::QuestionTemplate
-      .applicable_to(groups, event_type: self.class.sti_name, default: true)
-      .map(&:derive_question)
-
-    admin_questions << Event::QuestionTemplate
-      .applicable_to(groups, event_type: self.class.sti_name, default: true, admin: true)
-      .map(&:derive_question)
+    application_questions << derive_default_questions(admin: false)
+    admin_questions << derive_default_questions(admin: true)
   end
 
   def course?
@@ -605,6 +600,14 @@ class Event < ActiveRecord::Base # rubocop:disable Metrics/ClassLength
   end
 
   private
+
+  def derive_default_questions(admin:)
+    Event::QuestionTemplate
+      .applicable_to(groups, event_type: self.class.sti_name, default: true, admin:)
+      .map.with_index(1) do |template, position|
+        template.derive_question.tap { |question| question.position = position }
+      end
+  end
 
   def assert_type_is_allowed_for_groups # rubocop:disable Metrics/CyclomaticComplexity
     master = groups.try(:first)

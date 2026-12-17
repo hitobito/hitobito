@@ -9,6 +9,21 @@ require "spec_helper"
 
 describe Event::QuestionTemplate do
   let(:template) { event_question_templates(:ga_template) }
+  let(:second_template) { event_question_templates(:vegi_template) }
+  let!(:bottom_layer_template) do
+    Event::QuestionTemplate.create!(
+      group: groups(:bottom_layer_one),
+      default: true,
+      question: Event::Question::Default.new(question: "Bottom B")
+    )
+  end
+  let!(:second_bottom_layer_template) do
+    Event::QuestionTemplate.create!(
+      group: groups(:bottom_layer_one),
+      default: true,
+      question: Event::Question::Default.new(question: "Bottom A")
+    )
+  end
 
   describe "#applicable_to" do
     it "returns applicable templates" do
@@ -43,6 +58,24 @@ describe Event::QuestionTemplate do
       template.update!(default: false)
 
       expect(Event::QuestionTemplate.applicable_to([groups(:top_layer)])).not_to include(template)
+    end
+
+    context "ordering" do
+      before { [template, second_template].each { _1.update!(inherit: true) } }
+
+      it "returns templates by layer and then by id" do
+        expect(Event::QuestionTemplate.applicable_to([groups(:bottom_group_one_one)]).to_a)
+          .to eq [template, second_template, bottom_layer_template, second_bottom_layer_template]
+      end
+
+      it "returns templates by layer and then alphabetically when list_alphabetically is set" do
+        Event::Question.list_alphabetically = true
+
+        expect(Event::QuestionTemplate.applicable_to([groups(:bottom_group_one_one)]).to_a)
+          .to eq [second_template, template, second_bottom_layer_template, bottom_layer_template]
+      ensure
+        Event::Question.list_alphabetically = false
+      end
     end
 
     it "returns no template when no groups are passed" do

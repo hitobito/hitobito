@@ -85,9 +85,15 @@ class TableDisplay < ActiveRecord::Base
   end
 
   def available(list = [])
-    relevant_columns.keys + relevant_multi_columns.flat_map do |multi_column|
-      multi_column.available(list)
-    end
+    available_single_columns + available_multi_columns(list)
+  end
+
+  def available_single_columns
+    relevant_columns.keys
+  end
+
+  def available_multi_columns(list = [])
+    relevant_multi_columns.flat_map { |multi_column| multi_column.available(list) }
   end
 
   def sort_statements(list)

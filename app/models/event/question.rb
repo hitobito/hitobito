@@ -67,6 +67,7 @@ class Event::Question < ActiveRecord::Base
   include I18nEnums
 
   self.list_alphabetically = Settings.event.questions.list_alphabetically
+  self.default_list_order = [:position, :id]
 
   belongs_to :event
 

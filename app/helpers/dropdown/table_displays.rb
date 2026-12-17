@@ -34,10 +34,16 @@ module Dropdown
     end
 
     def load_items
-      table_display
-        .available(@list)
-        .select { |c| table_display.column_for(c).label(c) }
-        .sort_by { |c| table_display.column_for(c).label(c) }
+      labelled(table_display.available_single_columns).sort_by { |c| column_label(c) } +
+        labelled(table_display.available_multi_columns(@list))
+    end
+
+    def labelled(columns)
+      columns.select { |c| column_label(c) }
+    end
+
+    def column_label(column)
+      table_display.column_for(column).label(column)
     end
 
     def render_items

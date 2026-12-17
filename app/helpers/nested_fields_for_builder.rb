@@ -12,6 +12,8 @@ class NestedFieldsForBuilder
   class_attribute :stimulus_controller
   self.stimulus_controller = "nested-form"
 
+  class_attribute :container_html_options, default: {}
+
   attr_reader :assoc, :partial_name, :record_object, :options, :limit
 
   def initialize(form, assoc, partial_name = nil, record_object = nil, options = nil, limit = nil)
@@ -58,7 +60,7 @@ class NestedFieldsForBuilder
   end
 
   def fields_body(&block)
-    content_tag(:div, id: "#{assoc}_fields") do
+    content_tag(:div, **container_html_options, id: "#{assoc}_fields") do
       fields_for(assoc, record_object) do |fields|
         content_tag(:div, class: "fields", style: ("display: none" if fields.object._destroy)) do
           render_block_or_partial(fields, partial_name, &block)

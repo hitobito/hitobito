@@ -6,16 +6,19 @@
 top_ov:
   event: top_course
   required: false
+  position: 1
   type: Event::Question::Default
 
 top_vegi:
   event: top_course
   required: false
+  position: 3
   type: Event::Question::Default
 
 top_more:
   event: top_course
   required: false
+  position: 2
   type: Event::Question::Default
 
 # global questions (not assigned to event)

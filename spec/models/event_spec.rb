@@ -595,6 +595,21 @@ describe Event do
       expect(e.application_questions.size).to eq(0)
     end
 
+    it "adds default question positions by layer" do
+      Event::QuestionTemplate.update_all(inherit: true)
+      ga, schub, vegi = event_question_templates(:ga_template, :schub_template, :vegi_template)
+      ga.update!(group: groups(:bottom_layer_one))
+      vegi.question.update!(admin: true)
+
+      e = Event.new(groups: [groups(:bottom_group_one_one)])
+      e.init_questions
+      application_positions = e.application_questions.map { [_1.template_id, _1.position] }
+      admin_positions = e.admin_questions.map { [_1.template_id, _1.position] }
+
+      expect(application_positions).to eq [[schub.id, 1], [ga.id, 2]]
+      expect(admin_positions).to eq [[vegi.id, 1]]
+    end
+
     it "does not add question if template is default false" do
       Event::QuestionTemplate.update_all(default: false)
       e = Event.new(groups: [groups(:top_layer)])
@@ -603,20 +618,43 @@ describe Event do
     end
   end
 
-  describe "admin_questions" do
-    it "sorts by id asc" do
-      Event::Question.create!(question: "B", required: false, event: event, admin: true)
-      Event::Question.create!(question: "A", required: false, event: event, admin: true)
-      expect(event.reload.admin_questions.map(&:question)).to eq ["B", "A"]
+  shared_examples "ordered questions" do |association, admin:|
+    let(:event) { events(:top_event) }
+    let(:admin_question) { admin }
+
+    def create_question(text, position: nil)
+      Event::Question.create!(question: text, position:, admin: admin_question, event:)
+    end
+
+    it "sorts by position" do
+      create_question("C")
+      create_question("B", position: 2)
+      create_question("A", position: 1)
+      expect(event.reload.public_send(association).map(&:question)).to eq %w[A B C]
+    end
+
+    it "sorts questions without position by id" do
+      create_question("B")
+      create_question("A")
+      expect(event.reload.public_send(association).map(&:question)).to eq %w[B A]
+    end
+
+    it "sorts alphabetically when list_alphabetically is set" do
+      Event::Question.list_alphabetically = true
+      create_question("B")
+      create_question("A")
+      expect(event.reload.public_send(association).map(&:question)).to eq %w[A B]
+    ensure
+      Event::Question.list_alphabetically = false
     end
   end
 
+  describe "admin_questions" do
+    it_behaves_like "ordered questions", :admin_questions, admin: true
+  end
+
   describe "application_questions" do
-    it "sorts by id asc" do
-      Event::Question.create!(question: "A", required: false, event: event)
-      expect(event.reload.application_questions.map(&:question)).to eq ["Ich bin Vegetarier", "Sonst noch was?",
-        "GA oder Halbtax?", "A"]
-    end
+    it_behaves_like "ordered questions", :application_questions, admin: false
   end
 
   context "event_dates" do
@@ -976,6 +1014,19 @@ describe Event do
         d.dates << Fabricate.build(:event_date, event: d)
         d.save!
       end.to change { Event::Question.count }.by(2)
+    end
+
+    it "copies question positions" do
+      Fabricate(:event_question, event:, question: "Second", position: 2)
+      Fabricate(:event_question, event:, question: "First", position: 1)
+      Fabricate(:event_question, event:, question: "Admin", position: 1, admin: true)
+
+      d = event.duplicate
+      application_positions = d.application_questions.map { [_1.question, _1.position] }
+      admin_positions = d.admin_questions.map { [_1.question, _1.position] }
+
+      expect(application_positions).to eq [["First", 1], ["Second", 2]]
+      expect(admin_positions).to eq [["Admin", 1]]
     end
 
     it "copies all groups" do

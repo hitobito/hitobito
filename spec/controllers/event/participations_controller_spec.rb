@@ -260,6 +260,19 @@ describe Event::ParticipationsController do
       end
     end
 
+    context "answer order" do
+      render_views
+
+      it "renders answers ordered by question position" do
+        course.questions[0].update!(question: "Chicken", position: 2)
+        course.questions[1].update!(question: "Egg", position: 1)
+
+        get :show, params: {group_id: group.id, event_id: course.id, id: participation.id}
+
+        expect(response.body).to match(/Egg.*Chicken/m)
+      end
+    end
+
     context "answer visibility" do
       let(:cook_participation) { Fabricate(:event_participation, event: course) }
       let(:cook) { cook_participation.person }
@@ -1428,7 +1441,7 @@ describe Event::ParticipationsController do
           get :index, params: {group_id: group.id, event_id: course.id}
         end.count
 
-        expect(with_column - baseline).to be_between(25, 26) # 25 for single spec, 26 when run in suite
+        expect(with_column - baseline).to be_between(21, 22) # 21 for single spec, 22 when run in suite
       end
     end
 

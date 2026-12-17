@@ -16,9 +16,7 @@ module TableDisplays::Event::Participations
 
       def available(list)
         list.map(&:event).uniq.flat_map do |event|
-          event.questions.pluck(:id).map { |id|
-            "event_question_#{id}"
-          }
+          event.questions.list.map { |question| "event_question_#{question.id}" }
         end.uniq
       end
     end

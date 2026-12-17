@@ -38,6 +38,7 @@
 - Neue Telefonnummern und zusätzliche E-Mail-Adressen sind standardmässig nicht mehr öffentlich sichtbar (#4085)
 - Bevorzugte E-Mail-Kategorien einer Mailing-Liste werden über ein Mehrfachauswahlfeld statt Freitext gepflegt (#4482)
 - Auf dem Anmeldungen-Tab in Kursen werden die Einträge nach Anmeldedatum sortiert (hitobito_youth#156)
+- Aktive, zukünftige und abgelaufene Rollen können im Verlauf der Person bearbeitet und gelöscht werden. Das endgültige Löschen abgelaufener und archivierter Rollen erfordert die Berechtigung "admin" (#4152)
 
 ## Version 2.11
 

@@ -28,7 +28,7 @@ class EventsController < CrudController # rubocop:todo Metrics/ClassLength
       ],
       application_questions_attributes: [
         :id, :question, :choices, :multiple_choices, :type,
-        :required, :sensitive, :template_id, :_destroy,
+        :required, :sensitive, :template_id, :position, :_destroy,
         {
           choices_attributes: [:choice, :_destroy],
           visible_role_types: []
@@ -36,7 +36,7 @@ class EventsController < CrudController # rubocop:todo Metrics/ClassLength
       ],
       admin_questions_attributes: [
         :id, :question, :choices, :multiple_choices, :type,
-        :required, :sensitive, :template_id, :_destroy,
+        :required, :sensitive, :template_id, :position, :_destroy,
         {
           choices_attributes: [:choice, :_destroy],
           visible_role_types: []

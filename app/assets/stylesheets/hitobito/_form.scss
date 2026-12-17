@@ -691,6 +691,17 @@ input.switcher {
     overflow: visible;
   }
 }
+
+.accordion[data-controller~="sortable"] {
+  --bs-accordion-btn-bg: #{$light};
+  --bs-accordion-active-bg: #{$light};
+  --bs-accordion-active-color: #{$black};
+
+  &.sorting .accordion-collapse {
+    display: none;
+  }
+}
+
 .chosen-drop {
   height: 0;
   overflow: hidden;

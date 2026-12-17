@@ -293,6 +293,79 @@ describe EventsController, js: true do
     end
   end
 
+  describe "sorting application questions" do
+    def drag_question(from, to)
+      handle = find("#application_questions_fields > .fields:nth-of-type(#{from}) [data-sortable-handle]")
+      target = find("#application_questions_fields > .fields:nth-of-type(#{to})")
+
+      page.driver
+        .browser
+        .action
+        .click_and_hold(handle.native)
+        .move_by(0, 5)
+        .pause(duration: 0.2) # this prevents some timing issues in headless runs which seem to just be too slow
+        .move_to(target.native)
+        .pause(duration: 0.2) # this prevents some timing issues in headless runs which seem to just be too slow
+        .release
+        .perform
+    end
+
+    before do
+      event.questions.create!(question: "First", position: 1)
+      event.questions.create!(question: "Second", position: 2)
+      event.questions.create!(question: "Third", position: 3)
+      sign_in
+      visit edit_group_event_path(event.group_ids.first, event.id)
+      click_link "Anmeldeangaben"
+    end
+
+    it "updates positions on drag and persists the order" do
+      expect(find("#application_questions_fields")).to have_text(/First.*Second.*Third/m)
+
+      drag_question(3, 1)
+      expect(find("#application_questions_fields")).to have_text(/Third.*First.*Second/m)
+
+      drag_question(2, 3)
+      expect(find("#application_questions_fields")).to have_text(/Third.*Second.*First/m)
+
+      click_save
+      expect(page).to have_content("wurde erfolgreich aktualisiert")
+      expect(event.application_questions.reload.map { [_1.question, _1.position] })
+        .to eq [["Third", 1], ["Second", 2], ["First", 3]]
+    end
+  end
+
+  describe "application questions without positions" do
+    before do
+      event.questions.create!(question: "First")
+      event.questions.create!(question: "Second")
+      sign_in
+      visit edit_group_event_path(event.group_ids.first, event.id)
+      click_link "Anmeldeangaben"
+    end
+
+    it "assigns positions in displayed order without drag" do
+      click_save
+      expect(page).to have_content("wurde erfolgreich aktualisiert")
+      expect(event.application_questions.reload.map { [_1.question, _1.position] })
+        .to eq [["First", 1], ["Second", 2]]
+    end
+
+    it "assigns the next position to a new question" do
+      add_question_with_choices(
+        question_text: "Third",
+        required: false,
+        multiple_choices: false,
+        choices: []
+      )
+
+      click_save
+      expect(page).to have_content("wurde erfolgreich aktualisiert")
+      expect(event.application_questions.reload.map { [_1.question, _1.position] })
+        .to eq [["First", 1], ["Second", 2], ["Third", 3]]
+    end
+  end
+
   describe "global application_questions" do
     subject(:question_fields_element) do
       click_link I18n.t("event.participations.application_answers")

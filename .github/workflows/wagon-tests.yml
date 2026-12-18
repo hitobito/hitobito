@@ -165,7 +165,12 @@ jobs:
       - name: ${{ inputs.wagon_repository }} brakeman
         working-directory: ${{ inputs.wagon_repository }}
         run: |
-          bundle exec brakeman -q --exit-on-warn --ensure-ignore-notes
+          if grep -q 'wagon_brakeman:' ../.hitobito_core_repo/.github/workflows/wagon-tests.yml; then
+            bundle exec brakeman -q --exit-on-warn --ensure-ignore-notes
+          else
+            bundle exec brakeman -q --exit-on-warn --ensure-ignore-notes ||
+              echo "::warning::brakeman findings are reported but not enforced, the core at this ref has no brakeman in its wagon CI yet"
+          fi
 
   wagon_frontend_lint:
     name: JavaScript and SCSS lint
@@ -208,10 +213,16 @@ jobs:
         env:
           WAGON: ${{ inputs.wagon_repository }}
         run: |
-          if [ -d "../$WAGON/app/javascript" ]; then
+          if ! grep -q '"@biomejs/biome"' package.json; then
+            echo "::notice::Skipping JavaScript lint, the core at this ref has no Biome"
+          elif [ -d "../$WAGON/app/javascript" ]; then
             ./node_modules/.bin/biome lint --no-errors-on-unmatched --max-diagnostics=none "../$WAGON/app/javascript"
           fi
-          ./node_modules/.bin/stylelint --config .stylelintrc.json --allow-empty-input "../$WAGON/app/assets/stylesheets/**/*.scss"
+          if ! grep -q '"stylelint"' package.json; then
+            echo "::notice::Skipping SCSS lint, the core at this ref has no Stylelint"
+          else
+            ./node_modules/.bin/stylelint --config .stylelintrc.json --allow-empty-input "../$WAGON/app/assets/stylesheets/**/*.scss"
+          fi
 
 
   wagon_seeds:

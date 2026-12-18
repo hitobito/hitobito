@@ -101,16 +101,11 @@ Die Übersetzung in andere Sprachen erfolgt über die
 Organisation hitobito der Core und die verschiedenen Wagon Projekte eingerichtet. Übersetzer
 erhalten in der Regel Zugriff auf den Core und die für sie relevanten Wagons.
 
-Regeln für Entwickler, die Synchronisation und die Transifex-GitHub-Integration sind unter
-[Internationalization](common/i18n.md) beschrieben, die Umstellung eines Repos auf die
-Integration unter [Transifex-Integration](../operator/06_transifex_integration.md).
+Die Synchronisation mit der Transifex-GitHub-Integration und die Rake Tasks sind unter
+[Internationalization](common/i18n.md) beschrieben, das Einrichten eines neuen Wagons unter
+[Transifex-Integration](../operator/06_transifex_integration.md).
 
-Folgende Punkte müssen beim Erstellen eines Wagons beachtet werden:
-
-* Ein Transifex Projekt wird nur benötigt, wenn der Wagon übersetzt werden soll. Bleibt er
-einsprachig, wird Transifex nicht gebraucht.
-* Transifex Projekt Name muss gleich wie der Gem Name des Wagons sein.
-* Die Ursprungssprache ist Deutsch (diese kann über Transifex nicht bearbeitet werden)
+* Ein Transifex Projekt wird nur benötigt, wenn der Wagon übersetzt werden soll.
 * Falls die deutschen Texte auch über Transifex angepasst werden sollen, dann muss im Transifex
   Projekt eine Deutsch Variante wie `de_CH` (Schweiz) oder `de_DE` (Deutschland) hinzugefügt werden
   und die gleiche Variante im `config/settings.yml` des Wagons unter `application.german_variant`
@@ -119,25 +114,6 @@ einsprachig, wird Transifex nicht gebraucht.
 * Damit Ein-/Mehrzahlformen in allen Sprachen angegeben werden können, müssen in den deutschen
 Localefiles immer die Keys `one` und `other` angegeben werden, auch wenn diese (im Deutschen)
 identisch sind.
-* Für alle im Wagon definierten Sprachen müssen initial entsprechende Locale Dateien erzeugt werden
-oder mit `tx pull -l [lang]` von Transifex gepullt werden. Sonst werden nur Sprachen, welche lokal
-bereits vorhanden sind gepullt.
-
-Die Übersetzungen synchronisiert die Transifex-GitHub-Integration (siehe
-[Internationalization](common/i18n.md)). Die Konfiguration pflegen zwei Rake Tasks, im Wagon mit
-dem Prefix `app:`:
-
-**`hitobito_wagon$ rake app:tx:init`** Erstellt `transifex.yml` und `.tx/config` für einen neuen
-Wagon.
-
-**`hitobito_wagon$ rake app:tx:config`** Aktualisiert `.tx/config` und, falls vorhanden,
-`transifex.yml` aus den deutschen Locale Dateien. Muss beim Erstellen oder Entfernen einer Locale
-Datei ausgeführt werden.
-
-**`hitobito_wagon$ rake app:tx:pull`** Holt die Übersetzungen mit dem Transifex Client, z.B. zur
-Vorbereitung eines Hotfix auf `stable`. Ausserhalb von `master` warnt der Task deutlich: Die
-Dateien haben die Struktur von `master` und müssen vor dem Commit bereinigt werden.
-
 
 Beim Übersetzen in Transifex sind folgende Punkte zu beachten:
 

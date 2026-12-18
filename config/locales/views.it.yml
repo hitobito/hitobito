@@ -92,7 +92,7 @@ it:
 
     jump_to_content: "Vai al contenuto principale"
 
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     export_requires_person: "Dieser Export läuft im Hintergrund und benötigt eine angemeldete Person. Mit API-Tokens bitte die JSON-API verwenden."
 
   list:
@@ -635,7 +635,7 @@ it:
     questions:
       add_choice: "Possibile risposta risposta"
       sensitive_caption: Le risposte vengono cancellate %{cutoff} mesi dopo la conclusione dell'evento.
-      required_caption: È necessario rispondere a questa domanda al momento della registrazione.
+      required_caption: Diese Frage muss beim Anmelden beantwortet werden.
       visibility_fields:
         caption: "Einsehbar für"
       visibility_explanation: Antworten sind für %{roles} immer einsehbar. Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
@@ -760,7 +760,7 @@ it:
     preconditions: "qualifiche necessarie"
     tabs:
       participants: "Partecipanti"
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   event/applications:
     approved: "L'iscrizione è stata accettata"
@@ -778,7 +778,7 @@ it:
     not_allowed_due_to_guest_limit: "Non è possibile aggiungere altri ospiti a questo evento."
 
   event/invitations:
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     description: "Eingeladene Personen können sich via %{model_name}-Seite an- oder abmelden. Die Personen erhalten keine automatische Einladungs-Mail."
 
   event/kinds:
@@ -793,7 +793,7 @@ it:
     success: "%{full_entry_label} è stato creato con successo."
     success_for_external_manager: "%{full_entry_label} è stato salvato con successo."
     instructions: "per l'iscrizione definitiva devi stampare questa pagina tramita <i>stampare<i>, firmarla e spedirla per posta all'indirizzo corrispondente"
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     waiting_list: "Tutti i posti sono attualmente occupati, l'iscrizione è in lista d'attesa."
     pending: "È stata creata una pre-registrazione per %{full_entry_label}. La partecipazione non è ancora definitiva e deve essere confermata dall'amministrazione dell'evento."
 
@@ -1024,7 +1024,7 @@ it:
     tabs:
       deleted: "Cancellato"
       statistics: "Statistica"
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     statistics:
       title: Statistica
       year: Anno di nascita
@@ -1195,7 +1195,7 @@ it:
         esr_number_heading: Riferimento
         currency: Valuta
         amount: Importo
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     recipients_empty: La lista dei destinatari è vuota, non può creare nessun PDF.
     evaluations:
       show:
@@ -1346,7 +1346,7 @@ it:
       other: "%{count} fatture sono state annullate."
 
   payments:
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     create:
       flash:
         success: Pagamento sopra i %{amount} è stato registrato
@@ -1430,7 +1430,7 @@ it:
       end: "Finire l'imitazione"
 
   mailchimp_synchronizations:
-    wait_for_synchronization: "Ihre Daten werden aktuell an MailChimp gesendet. Dies kann einen Moment dauern. Danach wird die ausgewählte Liste mit den Kontakten aus %{application_name} aktualisiert sein. Der Status der Synchronisation ist auf der Jobübersicht zu sehen: %{overview_link}"
+    wait_for_synchronization: 'Ihre Daten werden aktuell an MailChimp gesendet. Dies kann einen Moment dauern. Danach wird die ausgewählte Liste mit den Kontakten aus %{application_name} aktualisiert sein. Der Status der Synchronisation ist auf der Übersicht "Exporte und Aufgaben" zu sehen: %{overview_link}'
 
   mailing_lists:
     subscriber_lists:
@@ -1540,7 +1540,7 @@ it:
           unknown_recipient: Destinatario sconosciuto
           retrieved: Ricevere
           bounce_rejected: Rimbalzo rifiutato
-      export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+      export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
       show:
         recipients_empty: La lista dei destinatari è vuota, non può creare nessun PDF.
       export:
@@ -2098,7 +2098,7 @@ it:
       add_role: Aggiungi ruolo
       set_main_group: Impostare il gruppo principale
 
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     export_email_needed: "Per l'esportazione è necessario un indirizzo e-mail"
 
     multiselect_actions:
@@ -2507,7 +2507,7 @@ it:
     subscription:
       only_persons_with: "Solo persone con"
       persons_excluded_with: "Escludere le persone con:"
-    export_enqueued: "L'esportazione viene avviata in background e, una volta completata, potrà essere scaricata dalla panoramica dei processi: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   taggable:
     add_tag: Aggiungere tag
@@ -2516,7 +2516,7 @@ it:
 
   job_observations:
     index:
-      title: Panoramica dei processi
+      title: Exporte und Aufgaben
     job_observation:
       no_progress_provided: Questo processo non presenta uno stato di avanzamento tracciabile
     notification:

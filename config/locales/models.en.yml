@@ -127,9 +127,6 @@ en:
               not_after_start: 'must be after "from"'
         event/question:
           attributes:
-            choices:
-              requires_more_than_one_choice: 'needs at least two picks'
-              requires_exactly_one_choice: 'must contain exactly one answer'
             question:
               application_blank: must be filled in for registration information
               admin_blank: must be filled in for administration information

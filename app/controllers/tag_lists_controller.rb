@@ -15,6 +15,8 @@ class TagListsController < ListController
   before_action :authorize_import, only: [:new_import, :import]
 
   def create
+    return reject_unknown_tags(list_filter_params) unless tags_permitted?(people_ids)
+
     Bulk::TagAddJob.new(people_ids, tag_names).enqueue!
     redirect_to_people
   end
@@ -34,6 +36,8 @@ class TagListsController < ListController
 
   def import
     found_ids = importable_people.where(id: import_ids).pluck(:id)
+    return reject_unknown_tags unless tags_permitted?(found_ids)
+
     tagged_ids = tag_names.present? ? found_ids : []
     Bulk::TagAddJob.new(tagged_ids, tag_names).enqueue! if tagged_ids.present?
 
@@ -63,6 +67,21 @@ class TagListsController < ListController
 
   def flash_message(type, attrs = {})
     I18n.t("#{controller_name}.#{action_name}.#{type}", **attrs)
+  end
+
+  def tags_permitted?(ids)
+    return true if ids.empty? || unknown_tags.empty?
+
+    Person.where(id: ids).preload_groups.any? { |person| can?(:create_tags, person) }
+  end
+
+  def unknown_tags
+    @unknown_tags ||= ActsAsTaggableOn::Tag.unknown_names(tag_names)
+  end
+
+  def reject_unknown_tags(redirect_params = {})
+    redirect_to(group_people_path(group, redirect_params),
+      alert: I18n.t("tag_lists.unknown_tags", tags: unknown_tags.join(", ")))
   end
 
   def authorize_import

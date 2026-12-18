@@ -40,6 +40,10 @@ module Import
       @people ||= populate_people
     end
 
+    def ignored_tags
+      people.flat_map(&:ignored_tags).uniq(&:downcase)
+    end
+
     def id_mapped?
       data.first&.key?(:id) || false
     end

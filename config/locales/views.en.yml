@@ -919,6 +919,7 @@ en:
       before: before
       after: after
       blank: is empty
+      not_blanl: is not empty
 
   full_text:
     index:

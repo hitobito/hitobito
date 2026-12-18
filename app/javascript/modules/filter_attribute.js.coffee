@@ -58,7 +58,7 @@ app.FilterAttribute = {
   toggleValueVisibility: (e) ->
     input = $(e.target).closest(".filter_attribute_form").find(".attribute_value_input")
 
-    if (e.target.value == "blank")
+    if (e.target.value in ["blank", "not_blank"])
       input.addClass("invisible")
     else
       input.removeClass("invisible")
@@ -66,4 +66,4 @@ app.FilterAttribute = {
 
 $(document).on('change', '#attribute_filter', app.FilterAttribute.add)
 $(document).on('click', '.remove_filter_attribute', app.FilterAttribute.remove)
-$(document).on('click', '.attribute_constraint_dropdown', app.FilterAttribute.toggleValueVisibility)
+$(document).on('change', '.attribute_constraint_dropdown', app.FilterAttribute.toggleValueVisibility)

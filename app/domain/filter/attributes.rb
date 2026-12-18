@@ -28,7 +28,7 @@ module Filter::Attributes
   end
 
   def applicable?(tuple)
-    tuple[:key].present? && (tuple[:value].present? || tuple[:constraint] == "blank")
+    tuple[:key].present? && (tuple[:value].present? || %w[blank not_blank].include?(tuple[:constraint]))
   end
 
   def generic_constraints
@@ -94,6 +94,7 @@ module Filter::Attributes
     when "greater", "after" then ">"
     when "smaller", "before" then "<"
     when "equal", "blank" then "="
+    when "not_blank" then "!="
     else raise("unexpected constraint: #{constraint.inspect}")
     end
   end
@@ -102,7 +103,7 @@ module Filter::Attributes
     case constraint.to_s
     when "match", "not_match"
       "%#{ActiveRecord::Base.send(:sanitize_sql_like, value.to_s.strip)}%"
-    when "blank"
+    when "blank", "not_blank"
       ""
     when "include"
       value
@@ -130,6 +131,7 @@ module Filter::Attributes
     when "greater" then attribute && attribute.to_i > value.to_i
     when "smaller" then attribute && attribute.to_i < value.to_i
     when "blank" then attribute.blank?
+    when "not_blank" then !attribute.blank?
     else attribute.to_s == value
     end
   end

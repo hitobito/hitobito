@@ -89,7 +89,7 @@ class Filter::AttributeControl # rubocop:disable Rails/HelperInstanceVariable
   end
 
   def constraint_options # rubocop:disable Metrics/CyclomaticComplexity, Metrics/AbcSize
-    filters = filter_options(:equal, :blank)
+    filters = filter_options(:equal, :blank, :not_blank)
     if type == :string || type == :text || key.blank?
       filters += filter_options(:match, :not_match)
     end
@@ -177,7 +177,7 @@ class Filter::AttributeControl # rubocop:disable Rails/HelperInstanceVariable
       options[:class],
       "attribute_value_input"
     ]
-    classes << "invisible" if constraint == "blank"
+    classes << "invisible" if %w[blank not_blank].include?(constraint)
     html_options.merge(options.except(:control_class))
       .merge(class: classes.compact.join(" "))
   end

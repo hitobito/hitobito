@@ -123,6 +123,15 @@ describe Events::Filter::Attributes do
         end
       end
 
+      context "not_blank" do
+        let(:constraint) { "not_blank" }
+
+        it "excludes events without rich text and keeps populated descriptions" do
+          ActionText::RichText.where(record: @raclette.translations.to_a).delete_all
+          expect(entries).to match_array([@pizza, @fondue])
+        end
+      end
+
       context "blank" do
         let(:constraint) { "blank" }
         let(:value) { "" }

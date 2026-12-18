@@ -25,7 +25,7 @@ describe PeopleFilterHelper do
       attributes << [0, {key: "gender", constraint: "equal", value: "m"}]
       expect(node).to have_select(count: 2)
       expect(node).to have_select(count: 1, disabled: true)
-      expect(node).to have_select options: ["ist leer", "ist genau"]
+      expect(node).to have_select options: ["ist leer", "ist nicht leer", "ist genau"]
       expect(node).to have_select options: ["weiblich", "männlich", "unbekannt"]
       expect(node).to have_select selected: "Geschlecht", disabled: true
       expect(node).to have_select selected: "männlich"
@@ -37,7 +37,7 @@ describe PeopleFilterHelper do
 
       expect(node).to have_select(count: 2)
       expect(node).to have_select(count: 1, disabled: true)
-      expect(node).to have_select options: ["ist leer", "ist genau"]
+      expect(node).to have_select options: ["ist leer", "ist nicht leer", "ist genau"]
       expect(node).to have_select(with_options: ["Bern"], selected: "Bern")
       expect(node).to have_select selected: "Kanton", disabled: true
       expect(value[:name]).to eq "filters[attributes][#{time}][value]"
@@ -49,11 +49,18 @@ describe PeopleFilterHelper do
       attributes << [0, {key: "company", constraint: "equal", value: "true"}]
       expect(node).to have_select(count: 2)
       expect(node).to have_select(count: 1, disabled: true)
-      expect(node).to have_select options: ["ist leer", "ist genau"]
+      expect(node).to have_select options: ["ist leer", "ist nicht leer", "ist genau"]
       expect(node).to have_select options: ["ja", "nein"]
       expect(node).to have_select selected: "Firma", disabled: true
       expect(node).to have_select selected: "ja"
       expect(value[:name]).to eq "filters[attributes][#{time}][value]"
+    end
+
+    it "hides the value for a saved not blank filter" do
+      attributes << [0, {key: "gender", constraint: "not_blank", value: ""}]
+
+      expect(node).to have_select(selected: "ist nicht leer")
+      expect(node).to have_css(".attribute_value_input.invisible", visible: :all)
     end
 
     it "renders a text field for i18n_enum attributes without a labels method" do

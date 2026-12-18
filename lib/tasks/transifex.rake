@@ -1,87 +1,43 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2023, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
-# requires transifex-client system package
+require_relative "../transifex/config"
+
+# Translations on Transifex, see Transifex::Config. The tasks run without the
+# environment, they only work with files and the Transifex client.
 # rubocop:disable Rails/RakeEnvironment
 namespace :tx do
-  desc "Configure locale files for transifex"
-  task :config do
-    Dir.glob(File.join("config", "locales", "*.de.yml")).each do |file|
-      resource = File.basename(file)[/^(.+)\.de\.yml$/, 1]
-      slug = resource.gsub(/\W/, "-")
-      gemspec = Dir.glob("*.gemspec").first
-      project = gemspec ? gemspec[/^(.+)\.gemspec$/, 1] : "hitobito"
-
-      sh %W[tx set --auto-local
-        -r #{project}.#{slug}
-        'config/locales/#{resource}.<lang>.yml'
-        --source-lang de
-        --execute].join(" ")
-    end
-  end
-
-  desc "Init a wagon to use transifex"
+  desc "Set up transifex.yml and .tx/config for a new wagon"
   task :init do
-    sh "tx init"
-  end
-
-  desc "Push source files (=german locales) to transifex"
-  task :push do
-    TransifexHelper.with_tx { sh "tx push -s" }
-  end
-
-  desc "Pull translations from transifex"
-  task :pull do
-    # force pull because git locale file timestamps
-    # will be newer than transifex files during rpm build.
-    #
-    # The mode sourceastranslation replaces missing translations
-    # with the source-string
-    TransifexHelper.with_tx { sh "tx pull -f --mode sourceastranslation" }
-  end
-
-  # desc 'Save transifex credentials from env into .transifexrc'
-  task :auth do
-    username = ENV["RAILS_TRANSIFEX_USERNAME"]
-    password = ENV["RAILS_TRANSIFEX_PASSWORD"]
-    if username && password
-      host = ENV["RAILS_TRANSIFEX_HOST"] || "https://www.transifex.com"
-      rc = ["[#{host}]",
-        "hostname = #{host}",
-        "password = #{password}",
-        "token =",
-        "username = #{username}"].join("\n")
-      File.open(".transifexrc", "w") { |f| f.puts rc }
-    else
-      puts "No username and password given"
+    unless Transifex::Config.integration?
+      Transifex::Config.write_integration_config
+      puts "Link the Transifex GitHub integration in the Transifex project " \
+        "#{Transifex::Config.project} after pushing #{Transifex::Config::INTEGRATION_CONFIG}."
     end
+    Transifex::Config.write_client_config unless File.exist?(Transifex::Config::CLIENT_CONFIG)
+  end
+
+  desc "Update .tx/config and, if present, transifex.yml from the german locale files"
+  task :config do
+    Transifex::Config.write_integration_config if Transifex::Config.integration?
+    Transifex::Config.write_client_config
+  end
+
+  desc "Pull the translations from transifex (warns on branches other than master)"
+  task :pull do
+    Transifex::Config.pull
   end
 
   namespace :wagon do
+    desc "Pull the translations of all wagons from transifex"
     task :pull do
-      ENV["CMD"] = "if [ -f .tx/config ]; then tx pull -f; fi"
-      Rake::Task["wagon:exec"].invoke
-    end
-    task :push do
-      ENV["CMD"] = "if [ -f .tx/config ]; then tx push -s; fi"
+      ENV["CMD"] = Transifex::Config.wagon_pull_command
       Rake::Task["wagon:exec"].invoke
     end
   end
 end
 # rubocop:enable Rails/RakeEnvironment
-
-module TransifexHelper
-  module_function
-
-  def with_tx
-    if File.exist?(".tx")
-      yield
-    else
-      puts "Transifex not configured. Please run rake tx:init first"
-    end
-  end
-end

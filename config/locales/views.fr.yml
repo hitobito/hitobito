@@ -929,6 +929,7 @@ fr:
       before: avant le
       after: après le
       blank: est vide
+      not_blank: est pas vide
 
   full_text:
     index:

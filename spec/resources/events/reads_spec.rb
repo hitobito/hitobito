@@ -108,6 +108,16 @@ describe EventResource, type: :resource do
       expect(d[0].sideload(:participations)).to be_present
     end
 
+    it "includes only active participations" do
+      pending_participation = Fabricate(:event_participation, event: course, active: false)
+      params[:filter] = {id: {eq: course.id}}
+      params[:include] = "participations"
+      render
+      ids = d[0].sideload(:participations).map(&:id)
+      expect(ids).to include(event_participations(:top).id)
+      expect(ids).not_to include(pending_participation.id)
+    end
+
     describe "contact_details" do
       let(:contact) do
         Fabricate(:person, first_name: "Kurt", last_name: "Kontakt", email: "kurt@example.com",

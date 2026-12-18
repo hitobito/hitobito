@@ -41,6 +41,102 @@ describe Person::HistoryController do
       end
     end
 
+    context "person without active roles" do
+      let(:person) { Fabricate(:person) }
+      let!(:ended_role) do
+        Fabricate(Group::BottomGroup::Member.sti_name, group: groups(:bottom_group_one_one),
+          person: person, start_on: 3.years.ago, end_on: 2.years.ago)
+      end
+
+      it "is shown in root group" do
+        get :index, params: {group_id: Group.root.id, id: person.id}
+
+        expect(response).to be_successful
+        expect(assigns(:ended_or_archived_roles)).to eq([ended_role])
+      end
+
+      it "is not found in other group" do
+        expect { get :index, params: {group_id: groups(:bottom_group_one_one).id, id: person.id} }
+          .to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it "is not accessible in root group without admin permission" do
+        sign_in(Fabricate(Group::BottomLayer::Leader.sti_name,
+          group: groups(:bottom_layer_one)).person)
+
+        expect { get :index, params: {group_id: Group.root.id, id: person.id} }
+          .to raise_error(CanCan::AccessDenied)
+      end
+    end
+
+    context "role actions" do
+      render_views
+
+      let(:body) { Capybara::Node::Simple.new(response.body) }
+      let(:group) { groups(:bottom_group_one_one) }
+      let(:person) { Fabricate(:person) }
+      let(:return_url) { history_group_person_path(group, person) }
+
+      let!(:active) { build_role(start_on: 1.year.ago) }
+      let!(:future) { build_role(start_on: 1.year.from_now) }
+      let!(:ended) { build_role(start_on: 3.years.ago, end_on: 2.years.ago) }
+      let!(:archived) do
+        build_role(start_on: 3.years.ago, end_on: 2.years.ago, archived_at: 1.year.ago)
+      end
+
+      def build_role(**attrs)
+        Fabricate(Group::BottomGroup::Leader.sti_name, group: group, person: person, **attrs)
+      end
+
+      def actions(role)
+        body.all("tr#role_#{role.id} td a[title]").map { |a| [a[:title], a[:href]] }
+      end
+
+      def edit_link(role) = ["Bearbeiten", edit_group_role_path(group, role, return_url:)]
+
+      def hard_destroy_link(role)
+        ["Endgültig löschen", hard_destroy_group_role_path(group, role, return_url:)]
+      end
+
+      it "are complete for admin" do
+        get :index, params: {group_id: group.id, id: person.id}
+
+        expect(actions(active)).to eq [edit_link(active),
+          ["Beenden", group_role_path(group, active, return_url:)]]
+        expect(actions(future)).to eq [edit_link(future),
+          ["Löschen", group_role_path(group, future, return_url:)]]
+        expect(actions(ended)).to eq [edit_link(ended), hard_destroy_link(ended)]
+        expect(actions(archived)).to eq [hard_destroy_link(archived)]
+      end
+
+      it "exclude edit of archived roles for root user" do
+        allow_any_instance_of(Person).to receive(:root?).and_return(true)
+
+        get :index, params: {group_id: group.id, id: person.id}
+
+        expect(actions(archived)).to eq [hard_destroy_link(archived)]
+      end
+
+      it "exclude hard destroy without admin permission" do
+        sign_in(Fabricate(Group::BottomLayer::Leader.sti_name,
+          group: groups(:bottom_layer_one)).person)
+
+        get :index, params: {group_id: group.id, id: person.id}
+
+        expect(actions(active).map(&:first)).to eq %w[Bearbeiten Beenden]
+        expect(actions(ended)).to eq [edit_link(ended)]
+        expect(actions(archived)).to be_empty
+      end
+
+      it "are empty without write permission" do
+        sign_in(person)
+
+        get :index, params: {group_id: group.id, id: person.id}
+
+        expect([active, future, ended, archived].flat_map { |r| actions(r) }).to be_empty
+      end
+    end
+
     context "sections" do
       render_views
 

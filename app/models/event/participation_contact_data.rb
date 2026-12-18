@@ -1,4 +1,4 @@
-#  Copyright (c) 2012-2024, Pfadibewegung Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Pfadibewegung Schweiz. This file is part of
 #  hitobito_youth and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_youth.
@@ -23,6 +23,7 @@ class Event::ParticipationContactData
   include ActiveModel::Validations
 
   validate :assert_required_contact_attrs_valid
+  validate :assert_profile_only_attrs_unchanged
   validate :assert_person_attrs_valid
 
   class << self
@@ -83,12 +84,20 @@ class Event::ParticipationContactData
   end
 
   def required_attrs
-    @required_attrs ||= event.required_contact_attrs.map(&:to_sym) +
-      event.class.mandatory_contact_attrs
+    @required_attrs ||= (event.required_contact_attrs.map(&:to_sym) +
+      event.class.mandatory_contact_attrs).reject { |a| profile_only?(a) && present_in_profile?(a) }
   end
 
   def mark_as_required?(_attr)
     false
+  end
+
+  def profile_only?(attr)
+    event.class.profile_only_contact_attrs.include?(attr.to_sym)
+  end
+
+  def present_in_profile?(attr)
+    person.attribute_in_database(attr).present?
   end
 
   def possible_contact_associations
@@ -105,6 +114,14 @@ class Event::ParticipationContactData
 
       if model_params[a].blank?
         errors.add(a, t("errors.messages.blank"))
+      end
+    end
+  end
+
+  def assert_profile_only_attrs_unchanged
+    event.class.profile_only_contact_attrs.each do |attr|
+      if present_in_profile?(attr) && person.will_save_change_to_attribute?(attr)
+        errors.add(attr, :profile_only_changed)
       end
     end
   end

@@ -4,6 +4,7 @@
 
 - Selbstregistrierungs-Seiten werden nicht mehr von Suchmaschinen indexiert und zeigen den Namen der Ebene an (hitobito_youth#146)
 - In der Personensuche beim Hinzufügen von Personen (z.B. Rolle hinzufügen) und im Dropdown der globalen Suche wird neu die Personennummer angezeigt. Wagons können das angezeigte Attribut über `PersonDecorator.label_identifier` anpassen (hitobito_pbs#474)
+- Bei der Anlassanmeldung werden Vorname, Nachname, Haupt-E-Mail und Geburtstag, die bereits erfasst sind, nur noch angezeigt und können nicht mehr angepasst werden (#4719)
 - Beim Bearbeiten einer Rechnung werden Preis und Anzahl dynamischer Rechnungsposten aus Sammelrechnungen nicht mehr überschrieben und neu berechnet (hitobito_pfadi_de#195)
 - Personen mit Finanzberechtigung auf einer Ebene sehen im Rechnungstab von Personen und Gruppen wieder alle Rechnungsentwürfe dieser Ebene (#4731)
 - Im PDF-Export von Briefen mit Versandinformation steht die Empfängeradresse ab dem zweiten Brief nicht mehr 2 mm zu hoch

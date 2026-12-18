@@ -92,8 +92,8 @@ describe "EventRegisterManaged", js: true do
             contact_data_path = contact_data_group_event_participations_path(group, event)
             expect(current_path).to eq(contact_data_path)
 
-            expect(page).to have_field("Vorname", with: managed.first_name)
-            expect(page).to have_field("Nachname", with: managed.last_name)
+            expect(page).to have_text(managed.first_name)
+            expect(page).to have_text(managed.last_name)
 
             find_all('button.btn[type="submit"]').last.click
             expect(page).to have_content "Anmeldung als Teilnehmer/-in"
@@ -124,8 +124,8 @@ describe "EventRegisterManaged", js: true do
             contact_data_path = contact_data_group_event_participations_path(group, event)
             expect(current_path).to eq(contact_data_path)
 
-            expect(page).to have_field("Vorname", with: managed.first_name)
-            expect(page).to have_field("Nachname", with: managed.last_name)
+            expect(page).to have_text(managed.first_name)
+            expect(page).to have_text(managed.last_name)
 
             find("input#event_participation_contact_datas_managed_privacy_policy_accepted").click
             find_all('button.btn[type="submit"]').last.click
@@ -190,8 +190,8 @@ describe "EventRegisterManaged", js: true do
               contact_data_path = contact_data_group_event_participations_path(group, event)
               expect(current_path).to eq(contact_data_path)
 
-              expect(page).to have_field("Vorname", with: managed.first_name)
-              expect(page).to have_field("Nachname", with: managed.last_name)
+              expect(page).to have_text(managed.first_name)
+              expect(page).to have_text(managed.last_name)
 
               find_all('button.btn[type="submit"]').last.click
               expect(page).to have_content "Anmeldung als Teilnehmer/-in"

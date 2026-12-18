@@ -486,6 +486,7 @@ de:
         and: und
 
     participation_contact_datas:
+      profile_only_info: Diese Angaben können nur auf der Profilseite geändert werden.
       edit:
         title: Kontaktangaben der teilnehmenden Person
         wizard_title: Kontaktangaben

@@ -24,9 +24,11 @@ namespace :hitobito do
         puts "      * #{group}"
         roles.each do |r|
           twofa_tag = "2FA " if r.two_factor_authentication_enforced
+          permissions = r.permissions
+          permissions += [:basic_permissions_only] if r.basic_permissions_only
           role_class_info = "  --  (#{r})" if with_classes
 
-          puts "        * #{r.label}: #{twofa_tag}#{r.permissions.inspect}#{role_class_info}"
+          puts "        * #{r.label}: #{twofa_tag}#{permissions.inspect}#{role_class_info}"
         end
       end
     end

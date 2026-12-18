@@ -91,23 +91,16 @@ der Workflow fehlschlägt, wird es im Browser geöffnet.
 
 Das Release-Script fasst Übersetzungen nicht an. Die
 [Transifex-GitHub-Integration](06_transifex_integration.md) synchronisiert
-sie direkt auf `master` (ADR-013). Transifex kennt pro Ressource nur einen
-Stand der deutschen Quelle, nämlich den von `master`:
+sie nur auf `master`, Transifex kennt nur dessen Struktur (ADR-013).
 
-- **Releases von `stable`, Hotfix- oder Kunden-Branches** (z.B. `sac-stable`)
-  verändern die Locale-Dateien nicht. `stable` hat die Übersetzungen vom
-  Zeitpunkt des Cuts. Wichtige spätere Übersetzungen werden gezielt Key für Key
-  übernommen, nie durch Cherry-Pick eines ganzen Übersetzungs-Commits (der
-  enthält die Struktur von `master`). `rake tx:pull` holt sie auf `stable`,
-  warnt aber deutlich: Das Ergebnis hat die Struktur von `master` und muss vor
-  dem Commit bereinigt werden (`git diff config/locales`). Nach einem Release von `stable` muss
-  `git diff <vorheriges-tag> <neues-tag> -- config/locales` leer sein.
-- **Damit ein Regular Release aktuelle Übersetzungen hat**, müssen sie vor dem
-  Cut von `stable` auf `master` sein (Übersetzungsschluss, danach den Sync der
-  Integration abwarten, höchstens das eingestellte Intervall).
-
-Hintergrund: [hitobito#4668](https://github.com/hitobito/hitobito/issues/4668),
-[ADR-013](../architecture/adr/013_uebersetzungen-und-deployments.md).
+- **Regular Release:** Übersetzungen müssen vor dem Cut von `stable` auf
+  `master` sein (Übersetzungsschluss, danach den Sync der Integration
+  abwarten, höchstens 60 Minuten).
+- **Releases von `stable`, Hotfix- oder Kunden-Branches** haben die
+  Übersetzungen vom Zeitpunkt des Cuts. Spätere Übersetzungen werden Key für
+  Key übernommen, nie durch Cherry-Pick eines Übersetzungs-Commits (Struktur
+  von `master`). `rake tx:pull` hilft dabei, das Ergebnis muss aber vor dem
+  Commit mit `git diff config/locales` bereinigt werden.
 
 # Ausblick und Hinweise
 

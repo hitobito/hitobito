@@ -84,9 +84,23 @@ module RolesHelper
     Roles::TerminateRoleLink.new(role, self).render
   end
 
-  def link_action_end_or_destroy(role, options = {})
+  def role_destroy_column_title(roles)
+    if roles.any? { |role| role_ends_on_destroy?(role) }
+      t("roles.end.title")
+    else
+      ti("link.delete")
+    end
+  end
+
+  private
+
+  def role_ends_on_destroy?(role)
+    role.ends_on_destroy? && !role.ended?
+  end
+
+  def link_action_role_end_or_destroy(role, options = {})
     path = group_role_path(role.group, role, options)
-    return link_action_destroy(path) unless role.ends_on_destroy?
+    return link_action_destroy(path) if role.ended? || role.future? || role.starts_today?
 
     link_to icon(:"circle-stop", filled: true),
       path,
@@ -95,16 +109,6 @@ module RolesHelper
       alt: t("roles.end.title"),
       data: {confirm: t("roles.end.confirm"), method: :delete}
   end
-
-  def path_after_role_deletion(roles)
-    if roles.length > 1
-      url_for
-    else
-      history_group_person_path(Group.root_id, roles.first.person_id)
-    end
-  end
-
-  private
 
   def standard_role(group)
     group.standard_role ? group.standard_role.sti_name : nil

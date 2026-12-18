@@ -78,6 +78,9 @@ class Ability
     cannot :update_email, Person do |p|
       p.root?
     end
+    cannot [:update, :destroy], Role do |r|
+      r.group&.archived?
+    end
   end
 
   def define_user_abilities(current_store, current_user_context, include_manageds = true)

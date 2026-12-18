@@ -13,8 +13,9 @@
       - table.attr(:start_on, t('global.from')) { |r| f(r.start_on) }
       - table.attr(:end_on, t('global.until')) { |r| f(r.end_on) }
       - render_extensions :history_columns, locals: { t: table }
-      - if roles.any? { |r| can?(:edit, r)}
-        - table.col(ti("link.edit"), {class: 'right'}) { |r| link_action_edit(edit_group_role_path(r.group, r, return_url: url_for)) if can?(:edit, r) }
-      - if roles.any? { |r| can?(:destroy, r) }
-        - table.col(t("roles.end.title"), {class: 'right'}) { |r| link_action_end_or_destroy(r, return_url: path_after_role_deletion(roles)) if can?(:destroy, r) }
+      - if roles.any? { |r| can?(:edit, r) }
+        - table.col(ti("link.edit"), {class: 'center'}) { |r| link_action_edit(edit_group_role_path(r.group, r, return_url: url_for)) if can?(:edit, r) }
+      - destroy_links = roles.to_h { |r| [r, (link_action_role_end_or_destroy(r, return_url: url_for) if can?(:destroy, r))] }
+      - if destroy_links.values.any?
+        - table.col(role_destroy_column_title(roles), {class: 'center'}) { |r| destroy_links[r] }
       - table.col(nil, {class: 'right'}) { |r| terminate_role_link(r) }

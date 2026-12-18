@@ -80,8 +80,8 @@ If the wagon is the main wagon for a new organization structure, you can additio
     `application.german_variant` in the wagon's `config/settings.yml` (the core defaults to `de_CH`)
   * Rename customer specific locale files to generic `config/locales/wagon.xx.yml` format
   * Make sure there is all required locale files in the wagon's config/locales folder (all non default language files can be empty on init)
-  * create .tx/config and add all files (you might copy it from
-    [here](https://github.com/hitobito/hitobito_die_mitte/blob/master/.tx/config) or use rake app::tx:init), the host needs be https://transifex.com
+  * create `transifex.yml` and `.tx/config` with `rake app:tx:init` and set up the
+    [Transifex GitHub integration](../../operator/06_transifex_integration.md) (German)
 * Also see the guidelines for internationalization
 
 If the wagon is not for a specific organisation and does not define a group structure, you should delete the following files:

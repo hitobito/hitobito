@@ -173,8 +173,11 @@ Hat die Integration bereits neue Ressourcen angelegt, so vorgehen:
 
 - **Neue oder entfernte Locale-Datei:** `rake tx:config` ausführen, das
   aktualisiert `transifex.yml` und `.tx/config`.
-- **Übersetzungen im Repo geändert:** werden beim nächsten Sync überschrieben.
-  Korrekturen gehören in Transifex.
+- **Übersetzungen im Repo geändert oder mit neuen Keys committet:** Die
+  Integration importiert sie nicht, der nächste Sync überschreibt sie mit dem
+  deutschen Text. Korrekturen gehören in Transifex, oder sie werden auf
+  `master` mit `rake tx:push_translations TX_TOKEN=… APPLY=1` hochgeladen,
+  bevor die Integration das nächste Mal synchronisiert.
 - **Quelle von einem anderen Branch gepusht** (`tx push -s`): Transifex schickt
   nach Sekunden Übersetzungen mit der Struktur dieses Branches nach `master`,
   und Übersetzungen abweichender Texte gehen verloren. Reparatur:

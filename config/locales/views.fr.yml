@@ -92,7 +92,7 @@ fr:
 
     jump_to_content: "Aller au contenu principal"
 
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     export_requires_person: "Dieser Export läuft im Hintergrund und benötigt eine angemeldete Person. Mit API-Tokens bitte die JSON-API verwenden."
 
   list:
@@ -637,7 +637,7 @@ fr:
     questions:
       add_choice: "Ajouter une réponse possible"
       sensitive_caption: Les réponses seront supprimées %{cutoff} mois après la fin de l'événement.
-      required_caption: Il faut répondre à cette question lors de l'inscription.
+      required_caption: Diese Frage muss beim Anmelden beantwortet werden.
       visibility_fields:
         caption: "Visible pour"
       visibility_explanation: Les réponses sont toujours visibles pour %{roles}. L'accès peut être accordé à d'autres rôles pour chaque question.
@@ -762,7 +762,7 @@ fr:
     preconditions: "Qualifications requises"
     tabs:
       participants: "Participants"
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   event/applications:
     approved: "L'inscription a été autorisée."
@@ -780,7 +780,7 @@ fr:
     not_allowed_due_to_guest_limit: "Tu ne peux pas ajouter d'autres invités à cette événement."
 
   event/invitations:
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     description: "Eingeladene Personen können sich via %{model_name}-Seite an- oder abmelden. Die Personen erhalten keine automatische Einladungs-Mail."
 
   event/kinds:
@@ -795,7 +795,7 @@ fr:
     success: "%{full_entry_label} a été ajouté avec succès."
     success_for_external_manager: "%{full_entry_label} a été créé avec succès."
     instructions: "Pour l'inscription définitive, tu dois imprimer cette page en utilisant l'option <i>imprimer</i>, puis la signer et l'envoyer par poste à l'adresse indiquée."
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     waiting_list: "Toutes les places sont actuellement prises, l'inscription est sur la liste d'attente."
     pending: " Une pré-entrée a été créée pour  %{full_entry_label}. La participation n'est pas encore définitive et doit être confirmée par la direction de l'événement."
 
@@ -1026,7 +1026,7 @@ fr:
     tabs:
       deleted: "Eléments effacés"
       statistics: "Statistiques"
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     statistics:
       title: Statistiques
       year: Année de naissance
@@ -1197,7 +1197,7 @@ fr:
         esr_number_heading: Numéro de référence
         currency: Devise
         amount: Montant
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     recipients_empty: La liste des destinataires est vide. Impossible de créer un PDF.
     evaluations:
       show:
@@ -1348,7 +1348,7 @@ fr:
       other: "%{count} factures ont été annulées."
 
   payments:
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     create:
       flash:
         success: La facture supérieur à %{amount} saisie.
@@ -1432,7 +1432,7 @@ fr:
       end: "Terminer l'imitation"
 
   mailchimp_synchronizations:
-    wait_for_synchronization: "Ihre Daten werden aktuell an MailChimp gesendet. Dies kann einen Moment dauern. Danach wird die ausgewählte Liste mit den Kontakten aus %{application_name} aktualisiert sein. Der Status der Synchronisation ist auf der Jobübersicht zu sehen: %{overview_link}"
+    wait_for_synchronization: 'Ihre Daten werden aktuell an MailChimp gesendet. Dies kann einen Moment dauern. Danach wird die ausgewählte Liste mit den Kontakten aus %{application_name} aktualisiert sein. Der Status der Synchronisation ist auf der Übersicht "Exporte und Aufgaben" zu sehen: %{overview_link}'
 
   mailing_lists:
     subscriber_lists:
@@ -1542,7 +1542,7 @@ fr:
           unknown_recipient: destinataire inconnu
           retrieved: Recevoir
           bounce_rejected: Bounce refusé
-      export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+      export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
       show:
         recipients_empty: La liste des destinataires est vide. Impossible de créer un PDF.
       export:
@@ -2098,7 +2098,7 @@ fr:
       add_role: Ajouter un rôle
       set_main_group: Déterminer le groupe principal
 
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     export_email_needed: "Adresse e-mail requise pour l'export."
 
     multiselect_actions:
@@ -2507,7 +2507,7 @@ fr:
     subscription:
       only_persons_with: "Seulement personnes avec:"
       persons_excluded_with: "Personnes exclues avec:"
-    export_enqueued: "L'exportation commence en arrière-plan et peut être téléchargée une fois terminée depuis l'aperçu des travaux: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   taggable:
     add_tag: Rajouter un tag
@@ -2516,7 +2516,7 @@ fr:
 
   job_observations:
     index:
-      title: Aperçu des tâches
+      title: Exporte und Aufgaben
     job_observation:
       no_progress_provided: Cette tâche ne présente aucune progression mesurable
     notification:

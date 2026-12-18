@@ -89,6 +89,8 @@ module Synchronize
       end
 
       def obsolete_segment_ids
+        return [] unless Settings.mailchimp.create_tag_segments
+
         client.fetch_segments.reject { |s| tags.key?(s[:name]) }.pluck(:id)
       end
 

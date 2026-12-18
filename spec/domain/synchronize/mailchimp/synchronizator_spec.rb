@@ -131,6 +131,8 @@ describe Synchronize::Mailchimp::Synchronizator do
   context "#obsolete_segment_ids" do
     subject(:obsolete_segment_ids) { sync.send(:obsolete_segment_ids) }
 
+    before { allow(Settings.mailchimp).to receive(:create_tag_segments).and_return(true) }
+
     it "is empty when no remote segments exist" do
       allow(client).to receive(:fetch_segments).and_return([])
       expect(obsolete_segment_ids).to be_empty
@@ -146,6 +148,15 @@ describe Synchronize::Mailchimp::Synchronizator do
       mailing_list.subscriptions.create!(subscriber: top_leader)
       top_leader.update(tag_list: %w[foo])
       expect(obsolete_segment_ids).to be_empty
+    end
+
+    context "with create_tag_segments disabled" do
+      before { allow(Settings.mailchimp).to receive(:create_tag_segments).and_return(false) }
+
+      it "is empty if no local tag exists for remote segment" do
+        allow(client).to receive(:fetch_segments).and_return(segments(%w[foo]))
+        expect(obsolete_segment_ids).to be_empty
+      end
     end
   end
 

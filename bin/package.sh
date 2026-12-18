@@ -6,7 +6,7 @@
 # from there and continue with the output in the sources folder.
 # The shared folder contains artifacts that are reusable over multiple runs.
 # Run this script with the same ruby version activated as on the target server.
-# Database and transifex environment variables have to be set.
+# Database environment variables have to be set.
 
 BUNDLE_WITHOUT='development:test:metrics:console'
 EXCLUDE_DIRS='doc spec test vendor/cache log tmp .rspec Wagonfile.ci \
@@ -78,23 +78,10 @@ rsync -a --delete public/assets ../shared/
 # generate error pages
 RAILS_GROUPS=assets bundleExec rails generate error_pages
 
-# download translation files
-if [[ !( -z $RAILS_TRANSIFEX_HOST ) && ( -z $RAILS_TRANSIFEX_DISABLED ) ]]; then
-  echo "[$RAILS_TRANSIFEX_HOST]
-hostname = $RAILS_TRANSIFEX_HOST
-password = $RAILS_TRANSIFEX_PASSWORD
-token =
-username = $RAILS_TRANSIFEX_USERNAME
-" > ~/.transifexrc
-
-  bundleExec rake tx:pull tx:wagon:pull -t
-fi
-
 # remove unnecessary files
 for dir in $EXCLUDE_DIRS; do
   [ -e $dir ] && rm -rf $dir
 done
-rm -f ~/.transifexrc
 
 # recreate empty directories
 mkdir tmp log

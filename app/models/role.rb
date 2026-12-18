@@ -216,6 +216,10 @@ class Role < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
     start_on.nil? || start_on < Date.current
   end
 
+  def starts_today?
+    start_on == Date.current
+  end
+
   def terminatable?
     self.class.terminatable && # class is marked as terminatable
       !terminated? && # role is not already terminated

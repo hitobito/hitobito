@@ -45,15 +45,13 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
       change_type
     else
       assign_attributes
-      super(location: after_update_location)
+      super(location: -> { after_update_location })
     end
   end
 
   def destroy
     super do |format|
-      location = return_path
-      location ||= can?(:show, entry.person) ? person_path(entry.person_id) : group_path(parent)
-      format.html { redirect_to(location) }
+      format.html { redirect_to(after_destroy_location) }
     end
   end
 
@@ -225,18 +223,42 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
   end
 
   def after_update_location
-    unless entry.ended?
-      return url_for return_path_options if return_path.present?
-      return group_person_path(entry.group_id, entry.person_id)
-    end
+    return history_location || person_or_group_location if history_return_group
+    return group_person_path(entry.group_id, entry.person_id) unless entry.ended?
 
+    person_or_group_location
+  end
+
+  def after_destroy_location
+    return history_location || person_or_group_location if history_return_group
+
+    return_path || person_or_group_location
+  end
+
+  def person_or_group_location
     can?(:show, entry.person) ? person_path(entry.person_id) : group_path(parent)
   end
 
-  def return_path_options
-    return_path_options = Rails.application.routes.recognize_path(return_path)
-    return_path_options[:group_id] = entry.group_id
-    return_path_options
+  def history_location
+    person = entry.person.reload
+    return unless can?(:history, person)
+
+    group = person_in_group?(history_return_group) ? history_return_group : Group.root
+    history_group_person_path(group, person)
+  end
+
+  def person_in_group?(group)
+    group.root? || Role.exists?(person_id: entry.person_id, group_id: group.id)
+  end
+
+  def history_return_group
+    return false if return_path.nil?
+    return @history_return_group unless @history_return_group.nil?
+
+    route = Rails.application.routes.recognize_path(return_path)
+    return unless route[:controller] == "person/history"
+
+    @history_return_group = Group.find_by(id: route[:group_id])
   end
 
   def set_group_selection

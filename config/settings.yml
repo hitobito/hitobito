@@ -267,6 +267,7 @@ mailchimp:
   batch_size: 250
   enabled: true
   subscribe_managers: true
+  create_tag_segments: true
 
 addresses:
   url: https://webservices.post.ch:17017/IN_ZOPAxFILES/v1/groups/1062/versions/latest/file/gateway

@@ -66,6 +66,9 @@ Projekt → Settings → Integrations → GitHub → Link repository (als Servic
 ## Betrieb
 
 - **Neue oder entfernte Locale-Datei:** `rake tx:config` ausführen.
+- **Übersetzungen mit neuen Keys committet:** Die Integration importiert sie nicht, der nächste
+  Sync überschreibt sie mit dem deutschen Text. Auf `master` mit
+  `rake tx:push_translations TX_TOKEN=… APPLY=1` hochladen, bevor die Integration synchronisiert.
 - **Quelle versehentlich von einem anderen Branch gepusht** (`tx push -s`): Transifex schickt
   Übersetzungen mit der Struktur dieses Branches nach `master`. Reparatur:
   1. Quelle von `master` neu einlesen: ein Commit auf `master` an der deutschen Locale-Datei.

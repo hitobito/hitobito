@@ -45,6 +45,7 @@
 - Auf dem Anmeldungen-Tab in Kursen werden die Einträge nach Anmeldedatum sortiert (hitobito_youth#156)
 - Die Anmeldebestätigung per E-Mail und das angehängte PDF enthalten keine Antworten auf Anmeldefragen und keine Bemerkungen mehr (hitobito_jubla#314)
 - JSON:API: Teilnahmen können mit `filter[active]=false` bzw. `filter[active]=all` abgefragt werden. Ohne Filter werden weiterhin nur aktive Teilnahmen geliefert (hitobito_sac_cas#2782)
+- Das Recht zum Erstellen neuer Tags wird auch beim Hinzufügen von Tags über die Mehrfachauswahl, über eine Liste von Personennummern und beim CSV-Import geprüft (hitobito_pfadi_de#67)
 
 ## Version 2.11
 

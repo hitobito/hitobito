@@ -1949,6 +1949,7 @@ de:
       requests:
         one: "%{count} %{role} wird eine Zugriffsanfrage für ihre Personendaten erhalten, die Daten werden nicht importiert."
         other: "%{count} %{role} werden eine Zugriffsanfrage für ihre Personendaten erhalten, die Daten werden nicht importiert."
+      ignored_tags: "Folgende Tags existieren nicht und werden nicht zugewiesen, da du keine neuen Tags erstellen darfst: %{tags}"
 
     create:
       new:
@@ -1963,6 +1964,7 @@ de:
       requests:
         one: "%{count} %{role} hat eine Zugriffsanfrage für ihre Personendaten erhalten. Allfällige Änderungen durch diesen Import müssen nach der Bestätigung der Anfrage erneut vorgenommen werden."
         other: "%{count} %{role} haben eine Zugriffsanfrage für ihre Personendaten erhalten. Allfällige Änderungen durch diesen Import müssen nach der Bestätigung der Anfragen erneut vorgenommen werden."
+      ignored_tags: "Folgende Tags existieren nicht und wurden nicht zugewiesen, da du keine neuen Tags erstellen darfst: %{tags}"
 
   people:
     passes_aside:
@@ -2354,6 +2356,7 @@ de:
       validation: Validierung
 
   tag_lists:
+    unknown_tags: "Es wurden keine Tags hinzugefügt. Folgende Tags existieren nicht und du darfst keine neuen Tags erstellen: %{tags}"
     destroy:
       success:
         zero: Es wurden keine Tags entfernt

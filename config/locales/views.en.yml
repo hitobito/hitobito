@@ -91,7 +91,7 @@ en:
 
     jump_to_content: "Skip to main content"
 
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     export_requires_person: "Dieser Export läuft im Hintergrund und benötigt eine angemeldete Person. Mit API-Tokens bitte die JSON-API verwenden."
 
   list:
@@ -631,7 +631,7 @@ en:
     questions:
       add_choice: "Add an answer option"
       sensitive_caption: Replies will be deleted %{cutoff} months after the event ends.
-      required_caption: 'This question must be answered during registration. '
+      required_caption: Diese Frage muss beim Anmelden beantwortet werden.
       visibility_fields:
         caption: "Einsehbar für"
       visibility_explanation: Antworten sind für %{roles} immer einsehbar. Weiteren Rollen kann der Zugriff pro Frage gewährt werden.
@@ -756,7 +756,7 @@ en:
     preconditions: "Required qualifications"
     tabs:
       participants: "Participants"
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   event/applications:
     approved: "The application was approved."
@@ -774,7 +774,7 @@ en:
     not_allowed_due_to_guest_limit: "Du kannst in diesem Anlass keine weiteren Gäste hinzufügen."
 
   event/invitations:
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     description: "Eingeladene Personen können sich via %{model_name}-Seite an- oder abmelden. Die Personen erhalten keine automatische Einladungs-Mail."
 
   event/kinds:
@@ -789,7 +789,7 @@ en:
     success: "%{full_entry_label} has successfully been created. Please check the contact data, and update them if necessary."
     success_for_external_manager: "%{full_entry_label} was successfully created."
     instructions: "For the definite registration you have to print the confirmation of participation by<i>printing</i>, sign it and send it by mail to the corresponding address."
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     waiting_list: "All places are currently taken, registration is on the waiting list."
     pending: "Es wurde eine Voranmeldung für %{full_entry_label} erstellt. Die Teilnahme ist noch nicht definitiv und muss von der Anlassverwaltung bestätigt werden."
 
@@ -1014,7 +1014,7 @@ en:
     tabs:
       deleted: "Deleted"
       statistics: "Statistics"
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     statistics:
       title: Statistics
       year: Year
@@ -1183,7 +1183,7 @@ en:
         esr_number_heading: Reference
         currency: Currency
         amount: Invoice
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     recipients_empty: Empfängerliste ist leer, kann kein PDF erstellen.
     evaluations:
       show:
@@ -1318,7 +1318,7 @@ en:
       other: "%{count} Invoices have been cancelled."
 
   payments:
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     create:
       flash:
         success: Payment of %{amount}has been registered.
@@ -1400,7 +1400,7 @@ en:
       end: "End imitation"
 
   mailchimp_synchronizations:
-    wait_for_synchronization: "Ihre Daten werden aktuell an MailChimp gesendet. Dies kann einen Moment dauern. Danach wird die ausgewählte Liste mit den Kontakten aus %{application_name} aktualisiert sein. Der Status der Synchronisation ist auf der Jobübersicht zu sehen: %{overview_link}"
+    wait_for_synchronization: 'Ihre Daten werden aktuell an MailChimp gesendet. Dies kann einen Moment dauern. Danach wird die ausgewählte Liste mit den Kontakten aus %{application_name} aktualisiert sein. Der Status der Synchronisation ist auf der Übersicht "Exporte und Aufgaben" zu sehen: %{overview_link}'
 
   mailing_lists:
     subscriber_lists:
@@ -1507,7 +1507,7 @@ en:
           unknown_recipient: Sender unknown
           retrieved: Receive
           bounce_rejected: Bounce rejected
-      export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+      export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
       show:
         recipients_empty: Empfängerliste ist leer, kann kein PDF erstellen.
       export:
@@ -2042,7 +2042,7 @@ en:
       add_role: Add role
       set_main_group: Set main group
 
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     export_email_needed: "Email needed for export."
 
     multiselect_actions:
@@ -2449,7 +2449,7 @@ en:
     subscription:
       only_persons_with: "Only people with:"
       persons_excluded_with: "Exclude people with:"
-    export_enqueued: "The export has started in the background and can be downloaded from the job overview once it is complete: %{overview_link}"
+    export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   taggable:
     add_tag: Add tag
@@ -2458,7 +2458,7 @@ en:
 
   job_observations:
     index:
-      title: Job Overview
+      title: Exporte und Aufgaben
     job_observation:
       no_progress_provided: This job has no trackable progress
     notification:

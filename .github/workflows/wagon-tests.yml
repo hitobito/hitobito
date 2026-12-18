@@ -195,6 +195,7 @@ jobs:
 
       - name: Read Node.js version from core .tool-versions
         id: node
+        working-directory: .
         run: |
           echo "version=$(awk '$1 == "nodejs" {print $2}' hitobito/.tool-versions)" >> "$GITHUB_OUTPUT"
 

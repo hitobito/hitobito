@@ -81,7 +81,11 @@ module Synchronize
       end
 
       def missing_segments
-        tags.keys - client.fetch_segments.pluck(:name)
+        creatable_segment_names - client.fetch_segments.pluck(:name)
+      end
+
+      def creatable_segment_names
+        Settings.mailchimp.create_tag_segments ? tags.keys : [@default_tag].compact
       end
 
       def obsolete_segment_ids

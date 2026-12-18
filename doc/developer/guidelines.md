@@ -101,6 +101,10 @@ Die Übersetzung in andere Sprachen erfolgt über die
 Organisation hitobito der Core und die verschiedenen Wagon Projekte eingerichtet. Übersetzer
 erhalten in der Regel Zugriff auf den Core und die für sie relevanten Wagons.
 
+Regeln für Entwickler, die Synchronisation und die Transifex-GitHub-Integration sind unter
+[Internationalization](common/i18n.md) beschrieben, die Umstellung eines Repos auf die
+Integration unter [Transifex-Integration](../operator/06_transifex_integration.md).
+
 Folgende Punkte müssen beim Erstellen eines Wagons beachtet werden:
 
 * Ein Transifex Projekt wird nur benötigt, wenn der Wagon übersetzt werden soll. Bleibt er
@@ -119,21 +123,20 @@ identisch sind.
 oder mit `tx pull -l [lang]` von Transifex gepullt werden. Sonst werden nur Sprachen, welche lokal
 bereits vorhanden sind gepullt.
 
-Für die verschiedenen Commands für den [Transifex Client](http://docs.transifex.com/client/) wurden
-Rake Tasks erstellt. Alle Tasks können in den Wagon Verzeichnissen mit dem Prefix `app:` ausgeführt
-werden. Der Client muss dazu installiert sein.
+Die Übersetzungen synchronisiert die Transifex-GitHub-Integration (siehe
+[Internationalization](common/i18n.md)). Die Konfiguration pflegen zwei Rake Tasks, im Wagon mit
+dem Prefix `app:`:
 
-**`hitobito_wagon$ rake app:tx:init`** Erstellt die Transifex Grundkonfiguration für einen Wagon.
+**`hitobito_wagon$ rake app:tx:init`** Erstellt `transifex.yml` und `.tx/config` für einen neuen
+Wagon.
 
-**`hitobito_wagon$ rake app:tx:config`** Erstellt Dateikonfigurationen für alle deutschen Locale
-Dateien. Muss beim Erstellen einer neuen Locale Datei ausgeführt werden.
+**`hitobito_wagon$ rake app:tx:config`** Aktualisiert `.tx/config` und, falls vorhanden,
+`transifex.yml` aus den deutschen Locale Dateien. Muss beim Erstellen oder Entfernen einer Locale
+Datei ausgeführt werden.
 
-**`hitobito_wagon$ rake app:tx:push`** Kopiert die deutschen Locale Dateien auf den Transifex
-Server.
-
-**`hitobito_wagon$ rake app:tx:pull`** Kopiert alle übersetzten Dateien vom Transifex Server. Dies
-kann ebenfalls von den Entwicklern getan werden, damit die Übersetzungen auch ab und zu im Git
-abgelegt werden.
+**`hitobito_wagon$ rake app:tx:pull`** Holt die Übersetzungen mit dem Transifex Client, z.B. zur
+Vorbereitung eines Hotfix auf `stable`. Ausserhalb von `master` warnt der Task deutlich: Die
+Dateien haben die Struktur von `master` und müssen vor dem Commit bereinigt werden.
 
 
 Beim Übersetzen in Transifex sind folgende Punkte zu beachten:

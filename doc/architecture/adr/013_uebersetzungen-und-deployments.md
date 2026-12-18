@@ -82,6 +82,38 @@ Die Umstellung kann nach und nach gemacht werden, da auch mit der Integration we
 #### Aufwände
 - vermutlich wird es eine WV-Aufgabe und reduziert damit unser Wartungsbudget
 
+## Nachtrag: Erkenntnisse aus der Umsetzung (2026-12-17)
+
+Der Entscheid (Integration mit Commits, Intervall max. 60 Minuten, Schwelle 1 %) wurde mit einem
+Testrepo und Testprojekt bestätigt ([hitobito#4668](https://github.com/hitobito/hitobito/issues/4668)).
+Ergänzend gilt:
+
+- **Branch-Schutz:** Required Status Checks blockieren die direkten Commits der App, Admins
+  umgehen sie, die App nicht. Die App "Transifex Integration" wird deshalb in einem
+  Repository-Ruleset in die Bypass-Liste aufgenommen. Eine Classic Branch Protection kann keine
+  Apps von Status Checks ausnehmen und wird durch ein Ruleset ersetzt. Die Übersetzungs-Commits
+  landen damit ohne vorgängige CI auf `master` (wie bisher die Commits des Release-Scripts).
+- **Release-Script:** Seit alle Repos umgestellt sind (Dezember 2026), enthält es keine
+  Übersetzungen mehr, ebenso die Prepare-Workflows und `bin/package.sh`. Releases von `stable`
+  und anderen Branches verändern die Locale-Dateien nicht mehr (Fehler 2.11.7: Pull mit der
+  Struktur von `master`).
+- **Kein `tx push` neben der Integration:** Ein Push der Quelle von einem anderen Stand führt nach
+  Sekunden zu Übersetzungs-Commits mit falscher Struktur auf `master` und löscht Übersetzungen
+  abweichender Texte. Es gibt deshalb keinen Rake-Task für den Push mehr.
+  `tx:pull` bleibt für Branches ausser `master` (z.B. Hotfix auf `stable`) und warnt dort
+  deutlich vor der Struktur von `master`.
+- **Download-Modus:** `transifex.yml` setzt `mode: sourceastranslation`, die Dateien sind damit
+  vollständig und identisch mit `tx pull --mode sourceastranslation` (ADR-010/011).
+- **Weitere Erkenntnisse:** Andere Branches werden ignoriert, Sprachen unter der Schwelle nicht
+  gelöscht, Übersetzungen im Repo beim nächsten Sync überschrieben. Die Integration ist nur in der
+  Weboberfläche konfigurierbar, und die Org muss Transifex in der OAuth Application Policy
+  freigeben.
+- **PR-Modus** wurde als Alternative getestet (ein PR für alle Sprachen, Auto-Merge per Workflow
+  möglich), aber nicht gewählt: Merge-Aufwand oder zusätzliche Automatisierung, kein Intervall,
+  Konflikte blockieren den PR.
+
+Anleitung für die Umstellung eines Repos: [Transifex-Integration](../../operator/06_transifex_integration.md).
+
 ## Kommentare/Advice
 
 ### codez 2025-12-05

@@ -251,9 +251,9 @@ fr:
   dropdown/people_login:
     button: "Login"
     send_login: Envoyer login
-    setup_totp: Zwei-Faktor-Authentifizierung einrichten
+    setup_totp: Configurer l'authentification à deux facteurs
     setup_totp_confirmation: Die bestehende Zwei-Faktor-Authentifizierung wird ersetzt, sobald die neue eingerichtet ist. Fortfahren?
-    disable_totp: Désactiver la validation en deux étapes
+    disable_totp: Désactiver l'authentification à deux facteurs
     unblock_person: Débloquer le login
 
   dropdown/invoices:
@@ -666,16 +666,16 @@ fr:
   second_factor_authentication:
     flash:
       success:
-        registered: Validation en deux étapes activée correctement
+        registered: Authentification à deux facteurs activée correctement
         signed_in: Connexion réussie
 
       failure: Einmalcode ungültig
     new:
-      title: Validation en deux étapes
+      title: Authentification à deux facteurs
       hint_registered_html: "Saisis le code affiché dans ton application Authenticator pour confirmer ton identité."
-      hint_unregistered_html: "Scanne le QR code avec ton smartphone à l'aide de l'application Authenticator et saisis le code affiché pour activer l'authentification à double facteur. Tu n'as pas encore installé l'application Authenticator ? Nous te le recommandons %{link}"
+      hint_unregistered_html: "Scanne le QR code avec ton smartphone à l'aide de l'application Authenticator et saisis le code affiché pour activer l'authentification à deux facteurs. Tu n'as pas encore installé l'application Authenticator ? Nous te le recommandons %{link}"
       copy_secret: "ici"
-      hint_copy_secret_html: "Si tu veux copier directement la clé 2FA, tu peux cliquer sur %{link} pour la copier."
+      hint_copy_secret_html: "Si tu veux copier directement la clé A2F, tu peux cliquer sur %{link} pour la copier."
     form:
       totp_code: Einmalcode
       totp_code_placeholder: Saisir le code à 6 chiffres
@@ -2116,13 +2116,13 @@ fr:
 
     totp_disable:
       flashes:
-        success: Validation en deux étapes désactivée correctement
+        success: Authentification à deux facteurs désactivée correctement
 
     login_status:
       no_login: Pas de login
       password_email_sent: L'invitation a été envoyée
       login: Le login est activé
-      two_factors: Le login avec 2FA est activé
+      two_factors: Le login avec A2F est activé
       status_off: Non existant
       blocked: Bloqué
       not_blocked: Non bloqué

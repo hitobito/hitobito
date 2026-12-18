@@ -5,8 +5,9 @@
 
 = locked_contact_data_fields(f, event:)
 
-= field_set_tag do
-  = render 'person_name_fields', f: f
+- person_name_fields = render('person_name_fields', f: f)
+- if person_name_fields.present?
+  = field_set_tag { person_name_fields }
 
 = render 'event/participation_contact_datas/address_fields', f: f
 

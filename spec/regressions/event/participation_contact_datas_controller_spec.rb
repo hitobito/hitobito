@@ -37,6 +37,27 @@ describe Event::ParticipationContactDatasController, type: :controller do
       expect(dom).to have_no_selector("#social_accounts_fields")
     end
 
+    it "does not render empty name fieldset if all name fields are locked or hidden" do
+      course.update!({hidden_contact_attrs: %w[nickname company_name]})
+
+      get :edit, params: {group_id: course.groups.first.id, event_id: course.id,
+                          event_role: {type: "Event::Course::Role::Participant"}}
+
+      expect(dom).to have_text(person.first_name)
+      expect(dom.first("fieldset").native.inner_html.strip).to be_present
+    end
+
+    it "renders name fieldset with first and last name inputs if blank in profile" do
+      person.update_columns(first_name: nil, last_name: nil, nickname: "Topper")
+      course.update!({hidden_contact_attrs: %w[nickname company_name]})
+
+      get :edit, params: {group_id: course.groups.first.id, event_id: course.id,
+                          event_role: {type: "Event::Course::Role::Participant"}}
+
+      expect(dom).to have_selector("fieldset input#event_participation_contact_data_first_name")
+      expect(dom).to have_selector("fieldset input#event_participation_contact_data_last_name")
+    end
+
     it "shows all contact fields by default" do
       get :edit, params: {group_id: course.groups.first.id, event_id: course.id,
                           event_role: {type: "Event::Course::Role::Participant"}}

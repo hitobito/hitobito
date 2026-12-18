@@ -178,6 +178,15 @@ describe Export::Tabular::People::TableDisplays do
       expect(people_list.data_rows.first.last).to eq "GA"
     end
 
+    it "does not include selected participant attributes that are already built in columns" do
+      TableDisplay.table_display_columns = registered_columns
+      table_display.selected = [:"participant.company", :"participant.email"]
+
+      expect(people_list.attributes).not_to include(:"participant.company", :"participant.email")
+      expect(people_list.labels.count("Firma")).to eq 1
+      expect(people_list.labels.count("Haupt-E-Mail")).to eq 1
+    end
+
     it "does not include the same attribute twice" do
       table_display.selected = [:"participant.additional_information", :"participant.additional_information"]
       expect(people_list.attributes.grep(/additional_information/).count).to eq 1

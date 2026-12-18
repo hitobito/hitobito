@@ -18,7 +18,15 @@ module Export::Tabular::Event::Participations
       Person.human_attribute_name(attr)
     end
 
+    def selected_labels
+      super.reject { |attr, _label| built_in_person_attribute?(attr) }
+    end
+
     private
+
+    def built_in_person_attribute?(attr)
+      person_attributes.include?(attr.to_s.delete_prefix("participant.").to_sym)
+    end
 
     def people_ids
       @people_ids ||= people_list.pluck("id")

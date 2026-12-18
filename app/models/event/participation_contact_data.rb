@@ -84,8 +84,8 @@ class Event::ParticipationContactData
   end
 
   def required_attrs
-    @required_attrs ||= event.required_contact_attrs.map(&:to_sym) +
-      event.class.mandatory_contact_attrs
+    @required_attrs ||= (event.required_contact_attrs.map(&:to_sym) +
+      event.class.mandatory_contact_attrs).reject { |a| profile_only?(a) && present_in_profile?(a) }
   end
 
   def mark_as_required?(_attr)
@@ -111,7 +111,6 @@ class Event::ParticipationContactData
   def assert_required_contact_attrs_valid
     required_attrs.each do |a|
       next assert_phone_number_present if a.to_sym == :phone_numbers
-      next if profile_only?(a) && present_in_profile?(a)
 
       if model_params[a].blank?
         errors.add(a, t("errors.messages.blank"))

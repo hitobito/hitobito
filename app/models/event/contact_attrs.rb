@@ -14,7 +14,7 @@ module Event::ContactAttrs
 
     self.mandatory_contact_attrs = [:email, :first_name, :last_name]
 
-    self.profile_only_contact_attrs = [:email, :first_name, :last_name, :birthday]
+    self.profile_only_contact_attrs = [:first_name, :last_name, :email, :birthday]
 
     self.possible_contact_attrs = [:first_name, :last_name, :nickname, :email,
       :address_care_of, :address_addition, :street, :housenumber, :postbox, :zip_code, :town,

@@ -75,6 +75,18 @@ describe Event::ParticipationContactData do
     end
   end
 
+  context "#required_attrs" do
+    it "excludes profile only attrs present in profile" do
+      expect(participation_contact_data(attributes).required_attrs).not_to include(:first_name)
+    end
+
+    it "includes profile only attrs blank in profile" do
+      person.update_columns(first_name: nil)
+
+      expect(participation_contact_data(attributes).required_attrs).to include(:first_name)
+    end
+  end
+
   context "profile only validation" do
     it "is invalid when changing profile only attr present in profile" do
       contact_data = participation_contact_data(attributes.merge(last_name: "Whoops, I don't know how the form works"))

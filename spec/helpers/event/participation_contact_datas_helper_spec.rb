@@ -28,12 +28,14 @@ describe Event::ParticipationContactDatasHelper, type: :helper do
       expect(contact_data_field(:birthday)).to have_field("entry_birthday")
     end
 
-    it "renders text label and hint if field is profile only" do
-      html = contact_data_field(:first_name)
+    it "renders nothing if field is profile only and present in profile" do
+      expect(contact_data_field(:first_name)).to be_nil
+    end
 
-      expect(html).to have_text("Top")
-      expect(html)
-        .to have_text("Dieser Wert kann während einer Anmeldung nicht angepasst werden.")
+    it "marks required field as required if blank in profile" do
+      person.update_columns(first_name: nil)
+
+      expect(contact_data_field(:first_name)).to have_css("label.required")
     end
 
     it "renders nothing if attr is hidden" do
@@ -47,6 +49,77 @@ describe Event::ParticipationContactDatasHelper, type: :helper do
 
       it "renders field" do
         expect(contact_data_field(:first_name)).to have_field("entry_first_name")
+      end
+    end
+  end
+
+  describe "#locked_contact_data_fields" do
+    subject(:html) { helper.locked_contact_data_fields(form, event:) }
+
+    it "renders profile only attrs present in profile as text" do
+      expect(html).not_to have_css("fieldset")
+      expect(html).to have_css("dd", text: "Top")
+      expect(html).to have_text("Leader")
+      expect(html).to have_text(person.email)
+      expect(html).not_to have_field("entry_first_name")
+    end
+
+    it "renders hint above the values" do
+      hint = "Diese Angaben können nur auf der Profilseite geändert werden."
+
+      expect(html).to have_css(".form-text", text: hint, count: 1)
+      expect(html.index(hint)).to be < html.index("Vorname")
+    end
+
+    it "separates locked values from form fields" do
+      expect(html).to have_css("dl + hr")
+    end
+
+    it "renders no hint if hint text is blank" do
+      allow(helper).to receive(:t).and_call_original
+      allow(helper).to receive(:t).with("event.participation_contact_datas.profile_only_info")
+        .and_return("")
+
+      expect(html).to have_css("dd", text: "Top")
+      expect(html).not_to have_css(".form-text")
+    end
+
+    it "renders profile only attrs in configured order" do
+      expect(html.index("Vorname")).to be < html.index("Nachname")
+      expect(html.index("Nachname")).to be < html.index("Haupt-E-Mail")
+    end
+
+    it "renders no form controls or labels" do
+      expect(html).not_to have_css("input, label")
+    end
+
+    it "skips attrs blank in profile" do
+      person.update_columns(birthday: nil)
+
+      expect(html).not_to have_text("Geburtstag")
+    end
+
+    it "skips hidden attrs" do
+      person.update_columns(birthday: Date.new(2000, 1, 1))
+      event.update!(hidden_contact_attrs: ["birthday"])
+
+      expect(html).not_to have_text("Geburtstag")
+    end
+
+    context "with wizard form builder" do
+      let(:form) { WizardFormBuilder.new(:entry, entry, helper, {}) }
+
+      it "aligns rows and hint with the wizard label column" do
+        expect(html).to have_css("dt.col-md-3.col-lg-4", text: "Vorname")
+        expect(html).to have_css(".form-text.offset-md-3.offset-lg-4")
+      end
+    end
+
+    context "entry without profile only attrs" do
+      let(:entry) { Event::Guest.new(first_name: "Top") }
+
+      it "renders nothing" do
+        expect(html).to be_nil
       end
     end
   end

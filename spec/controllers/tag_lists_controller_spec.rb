@@ -16,6 +16,11 @@ describe TagListsController do
   let(:tag_list_double) { double("tag_list") }
   let(:people_list_double) { double("people_list") }
 
+  def deny_create_tags(people = anything)
+    allow(controller).to receive(:can?).and_call_original
+    allow(controller).to receive(:can?).with(:create_tags, people).and_return(false)
+  end
+
   context "authorization" do
     it "filters out people whose tags we cannot manage from create request" do
       post :create, params: {
@@ -128,6 +133,46 @@ describe TagListsController do
         tags: "new tag"
       }
       expect(flash[:notice]).to include "Tags auf 2 Personen werden im Hintergrund erstellt"
+    end
+
+    context "without create_tags permission" do
+      before do
+        Fabricate(:tag, name: "Existing")
+        deny_create_tags
+      end
+
+      def add_tags(tags, **params)
+        post :create, params: {group_id: group.id, ids: bottom_member.id, tags: tags, **params}
+      end
+
+      it "rejects unknown tags" do
+        expect { add_tags("existing, foo, lang: de", range: "deep") }
+          .not_to change { [Delayed::Job.count, ActsAsTaggableOn::Tag.count] }
+
+        expect(flash[:notice]).to be_nil
+        expect(flash[:alert]).to eq "Es wurden keine Tags hinzugefügt. Folgende Tags existieren nicht " \
+          "und du darfst keine neuen Tags erstellen: foo, lang:de"
+        expect(response).to redirect_to(group_people_path(group, range: "deep"))
+      end
+
+      it "adds existing tags regardless of case" do
+        expect do
+          add_tags("existing")
+          Delayed::Worker.new.work_off
+        end.not_to change { ActsAsTaggableOn::Tag.count }
+
+        expect(flash[:alert]).to be_nil
+        expect(bottom_member.reload.tag_list).to eq ["Existing"]
+      end
+    end
+
+    it "permits unknown tags if they may be created on one of the people" do
+      deny_create_tags(leader)
+
+      expect do
+        post :create, params: {group_id: group.id, ids: "#{leader.id},#{bottom_member.id}", tags: "foo"}
+      end.to change { Delayed::Job.count }.by(1)
+      expect(flash[:alert]).to be_nil
     end
   end
 
@@ -349,6 +394,28 @@ describe TagListsController do
       it "does not enqueue a job without tags" do
         expect { import(bottom_member.id.to_s, tags: "") }.not_to change { Delayed::Job.count }
         expect(flash[:notice]).to eq "Es wurden keine Tags erstellt"
+      end
+
+      it "rejects unknown tags without create_tags permission" do
+        deny_create_tags
+
+        expect { import(bottom_member.id.to_s) }
+          .not_to change { [Delayed::Job.count, ActsAsTaggableOn::Tag.count] }
+
+        expect(flash[:notice]).to be_nil
+        expect(flash[:alert]).to eq "Es wurden keine Tags hinzugefügt. Folgende Tags existieren nicht " \
+          "und du darfst keine neuen Tags erstellen: CSS_Versand_2026"
+        expect(response).to redirect_to(group_people_path(group))
+      end
+
+      it "adds existing tags without create_tags permission" do
+        Fabricate(:tag, name: "CSS_Versand_2026")
+        deny_create_tags
+
+        import(bottom_member.id.to_s)
+
+        expect(enqueued_ids).to eq [bottom_member.id]
+        expect(flash[:alert]).to be_nil
       end
 
       it "is denied without import_person_tags permission" do

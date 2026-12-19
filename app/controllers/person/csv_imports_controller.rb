@@ -36,6 +36,7 @@ class Person::CsvImportsController < ApplicationController
     valid_for_import? do
       @entries = importer.people.map(&:person)
       set_importer_flash_info
+      set_importer_flash_ignored_tags
       set_importer_flash_errors
     end
   end
@@ -58,6 +59,7 @@ class Person::CsvImportsController < ApplicationController
     importer.errors.clear # do not display previous validation errors
     importer.import
     set_importer_flash_info
+    set_importer_flash_ignored_tags
     set_importer_flash_errors
     redirect_to group_people_path(redirect_params)
   end
@@ -69,12 +71,20 @@ class Person::CsvImportsController < ApplicationController
     add_importer_info_to_flash(:alert, :failed, importer.failure_count)
   end
 
+  def set_importer_flash_ignored_tags
+    tags = limit_messages(importer.ignored_tags)
+    return if tags.empty?
+
+    add_to_flash(:alert,
+      translate([action_name, :ignored_tags].join(".").to_sym, tags: tags.join(", ")))
+  end
+
   def set_importer_flash_errors
-    errors = importer.errors
-    if errors.size > 10
-      errors = errors.take(10) + ["..."]
-    end
-    errors.each { |error| add_to_flash(:alert, error) }
+    limit_messages(importer.errors).each { |error| add_to_flash(:alert, error) }
+  end
+
+  def limit_messages(messages)
+    (messages.size > 10) ? messages.take(10) + ["..."] : messages
   end
 
   def add_importer_info_to_flash(flash, key, count)
@@ -138,6 +148,15 @@ class Person::CsvImportsController < ApplicationController
     @can_manage_tags = current_ability.can?(:manage_person_tags, group)
   end
 
+  # New people have no roles to check permissions on yet, so check whether
+  # tags may be created on someone having the imported role.
+  def can_create_tags?
+    person = Person.new
+    person.association(:roles).target = [role_type.new(group: group)]
+    person.association(:groups).target = [group]
+    can?(:create_tags, person)
+  end
+
   def load_can_import_with_id
     @can_import_with_id = current_ability.can?(:import_people_with_id, group)
   end
@@ -186,7 +205,7 @@ class Person::CsvImportsController < ApplicationController
   def map_headers_and_import
     data = parser.map_data(field_mappings)
     @importer = Import::PersonImporter.new(data, group, role_type, override: override_behaviour,
-      can_manage_tags: can_manage_tags)
+      can_manage_tags: can_manage_tags, can_create_tags: can_create_tags?)
     @importer.user_ability = current_ability
   end
 

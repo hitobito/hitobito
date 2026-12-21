@@ -58,7 +58,7 @@ jobs:
 
       - name: 'Yarn install'
         run: |
-          yarn install --frozen-lockfile
+          yarn install --immutable
 
       - name: 'JavaScript lint'
         run: |

@@ -207,7 +207,7 @@ jobs:
       - name: Yarn install
         working-directory: hitobito
         run: |
-          yarn install --frozen-lockfile
+          yarn install --immutable
 
       - name: ${{ inputs.wagon_repository }} JavaScript and SCSS lint
         working-directory: hitobito

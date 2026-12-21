@@ -48,6 +48,7 @@
     "source-map-js": "^1.2.2",
     "immutable": "^4.3.9",
     "jquery": "^3.7.1",
-    "@hotwired/turbo": "8.0.2"
-  }
+    "@hotwired/turbo": "8.0.23"
+  },
+  "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba"
 }

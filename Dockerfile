@@ -7,7 +7,6 @@
 ARG RUBY_VERSION="4.0"
 ARG BUNDLER_VERSION="4.0.22"
 ARG NODEJS_VERSION="22"
-ARG YARN_VERSION="1.22.19"
 ARG DEBIAN_VERSION="trixie"
 
 # Packages
@@ -26,7 +25,7 @@ ARG PRE_INSTALL_SCRIPT="\
   echo 'Pin: origin deb.nodesource.com' >> /etc/apt/preferences.d/preferences && \
   echo 'Pin-Priority: 1001' >> /etc/apt/preferences.d/preferences \
 "
-ARG INSTALL_SCRIPT="node -v && npm -v && npm install -g yarn && yarn set version ${YARN_VERSION}"
+ARG INSTALL_SCRIPT="node -v && npm -v && npm install -g yarn"
 ARG PRE_BUILD_SCRIPT="\
      git submodule status | tee WAGON_VERSIONS; \
      rm -rf hitobito/.git; \
@@ -131,7 +130,8 @@ RUN    bundle config set --local deployment 'true' \
 
 # only copy things needed for yarning
 # COPY package.json yarn.lock ./
-# COPY .yarn ./.yarn/
+# COPY .yarnrc.yml ./
+# COPY .yarn/releases ./.yarn/releases/
 # install npms for the frontend
 RUN yarn install --immutable
 
@@ -144,7 +144,7 @@ RUN bash -vxc "${POST_BUILD_SCRIPT:-"echo 'no POST_BUILD_SCRIPT provided'"}"
 
 # TODO: Save artifacts
 
-RUN rm -rf vendor/cache/ .git spec/ node_modules/ .npm/
+RUN rm -rf vendor/cache/ .git spec/ node_modules/ .npm/ .yarn/berry/ .yarn/install-state.gz
 
 #################################
 #         Run/App Stage         #

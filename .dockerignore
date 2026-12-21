@@ -77,7 +77,8 @@ TAGS
 
 /node_modules
 yarn-debug.log*
-.yarn-integrity
+/.yarn/*
+!/.yarn/releases
 
 # for those who want to reduce errors in the rails-log
 public/favicon.ico

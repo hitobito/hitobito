@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2023-2023, Puzzle ITC. This file is part of
+#  Copyright (c) 2023-2026, Puzzle ITC. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -61,14 +61,6 @@ module Release
         in_dir(hitobito_group_dir) do
           notify "Updating #{@all_wagons.join(", ")}"
           notify @message
-
-          ["hitobito", *(@all_wagons.map { |wgn| "hitobito_#{wgn}" })].each do |dir|
-            in_dir(dir) do
-              upload_translation_sources
-              update_translations
-              push
-            end
-          end
 
           in_dir(composition_repo_dir) do
             unless working_in_composition_dir?

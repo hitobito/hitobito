@@ -101,12 +101,11 @@ Die Übersetzung in andere Sprachen erfolgt über die
 Organisation hitobito der Core und die verschiedenen Wagon Projekte eingerichtet. Übersetzer
 erhalten in der Regel Zugriff auf den Core und die für sie relevanten Wagons.
 
-Folgende Punkte müssen beim Erstellen eines Wagons beachtet werden:
+Die Synchronisation mit der Transifex-GitHub-Integration und die Rake Tasks sind unter
+[Internationalization](common/i18n.md) beschrieben, das Einrichten eines neuen Wagons unter
+[Transifex-Integration](../operator/06_transifex_integration.md).
 
-* Ein Transifex Projekt wird nur benötigt, wenn der Wagon übersetzt werden soll. Bleibt er
-einsprachig, wird Transifex nicht gebraucht.
-* Transifex Projekt Name muss gleich wie der Gem Name des Wagons sein.
-* Die Ursprungssprache ist Deutsch (diese kann über Transifex nicht bearbeitet werden)
+* Ein Transifex Projekt wird nur benötigt, wenn der Wagon übersetzt werden soll.
 * Falls die deutschen Texte auch über Transifex angepasst werden sollen, dann muss im Transifex
   Projekt eine Deutsch Variante wie `de_CH` (Schweiz) oder `de_DE` (Deutschland) hinzugefügt werden
   und die gleiche Variante im `config/settings.yml` des Wagons unter `application.german_variant`
@@ -115,26 +114,6 @@ einsprachig, wird Transifex nicht gebraucht.
 * Damit Ein-/Mehrzahlformen in allen Sprachen angegeben werden können, müssen in den deutschen
 Localefiles immer die Keys `one` und `other` angegeben werden, auch wenn diese (im Deutschen)
 identisch sind.
-* Für alle im Wagon definierten Sprachen müssen initial entsprechende Locale Dateien erzeugt werden
-oder mit `tx pull -l [lang]` von Transifex gepullt werden. Sonst werden nur Sprachen, welche lokal
-bereits vorhanden sind gepullt.
-
-Für die verschiedenen Commands für den [Transifex Client](http://docs.transifex.com/client/) wurden
-Rake Tasks erstellt. Alle Tasks können in den Wagon Verzeichnissen mit dem Prefix `app:` ausgeführt
-werden. Der Client muss dazu installiert sein.
-
-**`hitobito_wagon$ rake app:tx:init`** Erstellt die Transifex Grundkonfiguration für einen Wagon.
-
-**`hitobito_wagon$ rake app:tx:config`** Erstellt Dateikonfigurationen für alle deutschen Locale
-Dateien. Muss beim Erstellen einer neuen Locale Datei ausgeführt werden.
-
-**`hitobito_wagon$ rake app:tx:push`** Kopiert die deutschen Locale Dateien auf den Transifex
-Server.
-
-**`hitobito_wagon$ rake app:tx:pull`** Kopiert alle übersetzten Dateien vom Transifex Server. Dies
-kann ebenfalls von den Entwicklern getan werden, damit die Übersetzungen auch ab und zu im Git
-abgelegt werden.
-
 
 Beim Übersetzen in Transifex sind folgende Punkte zu beachten:
 

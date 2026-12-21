@@ -17,18 +17,26 @@ module Transifex
   # and overwrites them with the next sync (ADR-013). This uploads the translations of single
   # keys via the API, but only real ones: values equal to the german source are skipped, they
   # are the placeholders of --mode sourceastranslation.
+  #
+  # With since, only keys whose german source is new or changed since this commit are
+  # considered, and only translations changed together with it. Old german placeholders of a
+  # reworded text stay unchanged and are skipped. This is what the workflow push-translations
+  # does after a push to master.
   class TranslationPush
     PLURAL_KEYS = %w[zero one two few many other].freeze
 
     Change = Struct.new(:language, :key, :translation_id, :strings, :current, keyword_init: true)
 
-    def initialize(api:, out: $stdout)
+    def initialize(api:, out: $stdout, since: nil)
       @api = api
       @out = out
+      @since = since
+      @missing_keys = []
     end
 
     # Returns the changes, uploads them if apply is true.
     def run(apply: false)
+      check_since
       changes = Config.existing_slugs.flat_map do |source_file, slug|
         resource_changes("o:#{Config::ORGANIZATION}:p:#{Config.project}:r:#{slug}", source_file)
       end
@@ -37,24 +45,51 @@ module Transifex
       changes
     end
 
+    # Keys not in Transifex yet, its import of the source may still be running
+    def missing_keys = @missing_keys.uniq
+
     private
 
     def resource_changes(resource_id, source_file)
-      source = flatten(load_locale(source_file))
+      source = read(source_file)
+      keys = changed(source_file, source).keys
+      return [] if keys.empty?
+
       string_ids = @api.string_ids(resource_id)
       translation_files(source_file).flat_map do |language, file|
         translations = @api.translations(resource_id, language)
-        flatten(load_locale(file)).filter_map do |key, value|
+        values = changed(file, read(file).slice(*keys))
+        values.filter_map do |key, value|
           change(language, key, value, source[key], string_ids[key], translations)
         end
       end
+    end
+
+    # all values of the file, or with since those that are new or changed
+    def changed(file, values)
+      return values unless @since
+
+      previous = flatten(load_locale(previous_content(file)))
+      values.reject { |key, value| previous[key] == value }
+    end
+
+    def previous_content(file)
+      content = IO.popen(["git", "show", "#{@since}:#{file}"], err: File::NULL, &:read)
+      $?.success? ? content : "" # new file
+    end
+
+    def check_since
+      return if @since.nil? ||
+        system("git", "rev-parse", "--verify", "--quiet", "#{@since}^{commit}", out: File::NULL)
+
+      raise ArgumentError, "Unknown commit #{@since}"
     end
 
     def change(language, key, value, source, string_id, translations)
       return if source.nil? || value == source # unknown key or german placeholder
 
       translation_id, current = translations[string_id]
-      return skip(language, key, string_id ? "language" : "key") unless translation_id
+      return skip(language, key, string_id) unless translation_id
 
       strings = strings_of(value)
       Change.new(language:, key:, translation_id:, strings:, current:) unless current == strings
@@ -65,8 +100,11 @@ module Transifex
       value.is_a?(Hash) ? value : {"other" => value}
     end
 
-    def skip(language, key, what)
-      @out.puts("#{language} #{key}: #{what} not in Transifex yet, try again later")
+    # the key is missing if Transifex does not know the string, otherwise the language
+    def skip(language, key, string_id)
+      @missing_keys << key unless string_id
+      @out.puts("#{language} #{key}: #{string_id ? "language" : "key"} not in Transifex yet, " \
+        "try again later")
       nil
     end
 
@@ -89,9 +127,14 @@ module Transifex
       end.to_h
     end
 
-    def load_locale(file)
-      locale = YAML.safe_load_file(file, permitted_classes: [Symbol, Date], aliases: true)
-      locale&.values&.first || {}
+    # flat keys and values of a locale file
+    def read(file)
+      flatten(load_locale(File.read(file)))
+    end
+
+    def load_locale(content)
+      locale = YAML.safe_load(content, permitted_classes: [Symbol, Date], aliases: true)
+      locale.is_a?(Hash) ? locale.values.first || {} : {}
     end
 
     # {"a" => {"b" => "x"}} => {"a.b" => "x"}, plurals stay a hash, other values are ignored

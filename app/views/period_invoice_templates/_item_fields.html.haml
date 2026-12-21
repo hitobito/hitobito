@@ -8,7 +8,7 @@
     = item_fields.hidden_field(:type, value: item_fields.object.class.name)
     = render "#{item_fields.object.class.name.underscore}_fields", f: item_fields
     .controls.align-with-form
-      = link_to(ta(:remove), "javascript:void(0)", class: "remove_nested_fields", data: { action: "period-invoice-template-form#remove" })
+      = link_to(ta(:remove), "#", class: "remove_nested_fields", data: { action: "period-invoice-template-form#remove" })
     = item_fields.hidden_field(:_destroy)
     .controls.fields-separation
       %hr

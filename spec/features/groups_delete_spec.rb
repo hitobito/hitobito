@@ -17,6 +17,10 @@ describe :groups_delete, type: :feature, js: true do
 
   def open_delete_modal
     visit group_path(group)
+    # Wait for the mdoal to fully open before doing the next step
+    page.execute_script(
+      "document.addEventListener('shown.bs.modal', (event) => event.target.dataset.shown = true)"
+    )
     first(".btn-group.dropdown .dropdown-toggle").click
     click_link "Löschen"
   end
@@ -44,6 +48,15 @@ describe :groups_delete, type: :feature, js: true do
 
       expect(page).to have_selector("#confirm-group-deletion.modal", visible: :visible)
       expect(Group.find(group.id)).not_to be_deleted
+    end
+
+    it "closes the modal on cancel" do
+      open_delete_modal
+
+      within("#confirm-group-deletion[data-shown]") { click_link "Abbrechen" }
+
+      expect(page).to have_no_selector("#confirm-group-deletion.modal", visible: :visible)
+      expect(page).to have_current_path(group_path(group))
     end
 
     it "deletes the group when its name is entered, ignoring case and surrounding whitespace" do

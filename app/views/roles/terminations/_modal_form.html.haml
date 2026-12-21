@@ -32,4 +32,4 @@
           = form.submit(ti('.submit'), class: 'btn')
           = link_to(ti('button.cancel'), '#',
             class: 'btn btn-link',
-            onclick: "event.preventDefault(); $('#role-termination').modal('hide')")
+            data: { bs_dismiss: "modal" })

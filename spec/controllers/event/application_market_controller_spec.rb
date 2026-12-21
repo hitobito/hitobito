@@ -233,6 +233,20 @@ describe Event::ApplicationMarketController do
     end
   end
 
+  describe "GET confirm_participant" do
+    it "renders confirmtion modal as turbo stream" do
+      get :confirm_participant, format: :turbo_stream, params: {
+        group_id: group.id,
+        event_id: event.id,
+        id: appl_prio_1.id,
+        method: "delete"
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    end
+  end
+
   describe "PUT participant" do
     it "creates role" do
       put :add_participant, params: {group_id: group.id, event_id: event.id, id: appl_prio_1.id}, format: :js

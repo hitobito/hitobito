@@ -137,11 +137,12 @@
 %span#roles-that-see-me-spinner
   = spinner(true)
 
-:javascript
-  $(document).on('turbo:load', () => {
-    $('#roles-that-see-me-spinner').hide()
-    $('#roles-that-see-me-load-button').on('click', (e) => {
-      $(e.target).hide()
-      $('#roles-that-see-me-spinner').show()
+= javascript_tag do
+  :plain
+    $(document).on('turbo:load', () => {
+      $('#roles-that-see-me-spinner').hide()
+      $('#roles-that-see-me-load-button').on('click', (e) => {
+        $(e.target).hide()
+        $('#roles-that-see-me-spinner').show()
+      })
     })
-  })

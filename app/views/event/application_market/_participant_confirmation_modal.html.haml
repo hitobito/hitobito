@@ -1,0 +1,16 @@
+-#  Copyright (c) 2026, Hitobito AG. This file is part of
+-#  hitobito and licensed under the Affero General Public License version 3
+-#  or later. See the COPYING file at the top-level directory or at
+-#  https://github.com/hitobito/hitobito.
+
+- scope = method == :delete ? 'event.application_market.participant' : 'event.application_market.application'
+- participant_path = ->(send_email) { participant_group_event_application_market_path(group, event, participation, send_email: send_email) }
+
+= render 'shared/email_confirmation_modal',
+  method: method,
+  transient: true,
+  modal_title: t("#{scope}.modal_title"),
+  send_email_label: t("#{scope}.confirm_and_send_mail"),
+  send_no_email_label: t("#{scope}.confirm_and_send_no_mail"),
+  send_email_route: participant_path.call(true),
+  send_no_email_route: participant_path.call(false)

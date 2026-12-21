@@ -26,4 +26,4 @@
           = submit_button(f, t('.submit'), disabled: true)
           = link_to(ti('button.cancel'), '#',
             class: 'link cancel',
-            onclick: "event.preventDefault(); $('#subscriber-lists-new').modal('hide')")
+            data: { bs_dismiss: "modal" })

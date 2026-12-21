@@ -293,6 +293,8 @@ Hitobito::Application.routes.draw do
               delete "waiting_list" => "application_market#remove_from_waiting_list"
               put    "participant" => "application_market#add_participant"
               delete "participant" => "application_market#remove_participant"
+              get    "participant/confirm" => "application_market#confirm_participant",
+                     as: :confirm_participant
             end
           end
 

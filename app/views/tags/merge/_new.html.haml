@@ -23,4 +23,4 @@
           = submit_button(f, t('tags_merge.submit'))
           = link_to(ti('button.cancel'), '#',
             class: 'link cancel',
-            onclick: "event.preventDefault(); $('#tags-merge-form').modal('hide')")
+            data: { bs_dismiss: "modal" })

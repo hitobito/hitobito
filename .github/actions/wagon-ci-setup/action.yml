@@ -218,7 +218,7 @@ runs:
     - name: "Yarn install"
       if: inputs.assets == 'true'
       run: |
-        yarn install --frozen-lockfile
+        yarn install --immutable
       working-directory: hitobito
       shell: bash
 

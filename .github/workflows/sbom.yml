@@ -136,7 +136,7 @@ jobs:
       - name: 'Yarn install'
         working-directory: hitobito
         run: |
-          yarn install --frozen-lockfile
+          yarn install --immutable
 
       - name: 'Remove installed dependency code, because lockfiles in there would yield false positives with cdxgen. We are only interested in our own lockfiles.'
         working-directory: hitobito

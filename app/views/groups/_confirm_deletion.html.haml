@@ -26,4 +26,4 @@
             = safe_join([icon('trash-alt'), t('.delete')], ' ')
           = link_to(ti('button.cancel'), '#',
             class: 'link cancel',
-            onclick: "event.preventDefault(); $('#confirm-group-deletion').modal('hide')")
+            data: { bs_dismiss: "modal" })

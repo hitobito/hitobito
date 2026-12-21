@@ -5,7 +5,9 @@
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito_sac_cas.
 
-#email-confirmation-modal.modal.fade
+- transient = local_assigns.fetch(:transient, false)
+
+#email-confirmation-modal.modal.fade{data: {controller: ('transient-modal' if transient)}}
   .modal-dialog
     .modal-content
       .modal-header
@@ -16,15 +18,15 @@
             send_email_route,
             remote: true,
             method: method,
-            onclick: "$('#email-confirmation-modal').modal('hide')",
+            data: { bs_dismiss: "modal" },
             class: "btn btn-sm btn-primary")
         .btn-group.mb-0
           = link_to(send_no_email_label,
             send_no_email_route,
             remote: true,
             method: method,
-            onclick: "$('#email-confirmation-modal').modal('hide')",
+            data: { bs_dismiss: "modal" },
             class: "btn btn-sm btn-outline-primary")
         = link_to(t("global.button.cancel"), '#',
           class: "link cancel",
-          onclick: "event.preventDefault(); $('#email-confirmation-modal').modal('hide')")
+          data: { bs_dismiss: "modal" })

@@ -27,4 +27,4 @@
           = submit_button(f, t('.submit')) if @tag_query_person
           = link_to(ti('button.cancel'), '#',
             class: 'link cancel',
-            onclick: "event.preventDefault(); $('#tag-lists-import').modal('hide')")
+            data: { bs_dismiss: "modal" })

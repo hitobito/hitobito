@@ -19,4 +19,4 @@
           = submit_button(f, t('.submit')) unless @existing_tags.empty?
           = link_to(ti('button.cancel'), '#',
             class: 'link cancel',
-            onclick: "event.preventDefault(); $('#tag-lists-deletable').modal('hide')")
+            data: { bs_dismiss: "modal" })

@@ -34,4 +34,4 @@
           = submit_button(f, ti('link.delete'), disabled: !deletable?)
           = link_to(ti('button.cancel'), '#',
             class: 'link cancel',
-            onclick: "event.preventDefault(); $('#invoice-list-destroy').modal('hide')")
+            data: { bs_dismiss: "modal" })

@@ -38,6 +38,12 @@ class Event::ApplicationMarketController < ApplicationController
 
   delegate :remove_participant, to: :assigner
 
+  def confirm_participant
+    render turbo_stream: turbo_stream.append("modal-placeholder",
+      partial: "participant_confirmation_modal",
+      locals: {group:, event:, participation:, method: confirmation_method})
+  end
+
   def put_on_waiting_list
     application.update!(waiting_list: true,
       waiting_list_comment: params[:event_application][:waiting_list_comment])
@@ -129,6 +135,10 @@ class Event::ApplicationMarketController < ApplicationController
   def authorize
     not_found unless event.supports_applications?
     authorize!(:application_market, event)
+  end
+
+  def confirmation_method
+    (params[:method] == "delete") ? :delete : :put
   end
 
   def send_email?

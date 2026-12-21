@@ -30,6 +30,7 @@ Je nach Tragweite sollen diese Entscheidungen hier dokumentiert werden. Das Vorg
 
 ## Vorschläge
 
+- [015 Automatische Dependency-Updates mit Renovate](./adr/015_automatische-dependency-updates.md)
 - [003 DB as a Service](./adr/003_db_as_a_service.md)
 - [002 Wechsel RDBMS](./adr/002_wechsel_rdbms.md)
 - [001 Kundenprojekte als App vs. in Wagon](./adr/001_kundenprojekte_app_vs_wagon.md)

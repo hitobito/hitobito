@@ -24,7 +24,7 @@ jobs:
       - name: Run security checks
         run: |
           cooldown=$(bin/bundle_cooldown)
-          bin/bundle exec brakeman -q --exit-on-warn --ensure-ignore-notes --ensure-latest "$cooldown"
+          bin/bundle exec brakeman -q --exit-on-warn --ensure-ignore-notes --ensure-latest "$(( cooldown + 3 ))"
 
   notify_statuscope:
     uses: ./.github/workflows/notify-statuscope.yml

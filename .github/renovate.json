@@ -1,30 +1,47 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "enabledManagers": ["bundler"],
-  "dependencyDashboard": false,
+  "extends": ["config:recommended", "group:allNonMajor"],
+  "enabledManagers": ["bundler", "npm"],
+  "labels": ["dependencies"],
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "vulnerabilityAlerts": {
-    "enabled": false
+    "enabled": true,
+    "labels": ["dependencies", "security"]
   },
   "timezone": "Europe/Zurich",
-  "schedule": ["* 22-23,0-3 * * *"],
+  "schedule": ["* 22-23 * * 0", "* 0-3 * * 1"],
   "automergeSchedule": ["* 22-23,0-3 * * *"],
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "rebaseWhen": "conflicted",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["* 22-23 * * 0", "* 0-3 * * 1"]
+  },
   "packageRules": [
     {
-      "matchPackageNames": ["*"],
-      "enabled": false
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "dependencyDashboardApproval": true
     },
     {
       "matchManagers": ["bundler"],
       "matchPackageNames": ["brakeman"],
-      "enabled": true,
+      "groupName": null,
+      "schedule": ["* 22-23,0-3 * * *"],
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": true,
-      "labels": ["dependencies", "security", "run-wagon-tests!"]
+      "dependencyDashboardApproval": false
     }
   ]
 }

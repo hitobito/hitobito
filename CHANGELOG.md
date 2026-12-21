@@ -2,6 +2,7 @@
 
 ## unreleased
 
+- Ermöglichen, für den Mailchimp-Sync nur noch Tags zu verwenden, die bereits in Mailchimp bestehen (hitobito_sac_cas#2805)
 - Selbstregistrierungs-Seiten werden nicht mehr von Suchmaschinen indexiert und zeigen den Namen der Ebene an (hitobito_youth#146)
 - In der Personensuche beim Hinzufügen von Personen (z.B. Rolle hinzufügen) und im Dropdown der globalen Suche wird neu die Personennummer angezeigt. Wagons können das angezeigte Attribut über `PersonDecorator.label_identifier` anpassen (hitobito_pbs#474)
 - Beim Bearbeiten einer Rechnung werden Preis und Anzahl dynamischer Rechnungsposten aus Sammelrechnungen nicht mehr überschrieben und neu berechnet (hitobito_pfadi_de#195)

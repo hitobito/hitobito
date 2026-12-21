@@ -67,6 +67,8 @@ describe Synchronize::Mailchimp::Synchronizator do
   context "#missing_segments" do
     subject(:missing_segments) { sync.send(:missing_segments) }
 
+    before { allow(Settings.mailchimp).to receive(:create_tag_segments).and_return(true) }
+
     it "is empty when subscribers have no tags" do
       allow(client).to receive(:fetch_segments).and_return([])
       mailing_list.subscriptions.create!(subscriber: top_leader)
@@ -103,10 +105,33 @@ describe Synchronize::Mailchimp::Synchronizator do
       top_leader.update(tag_list: %w[foo bar])
       expect(missing_segments).to be_empty
     end
+
+    context "with create_tag_segments disabled" do
+      before do
+        allow(Settings.mailchimp).to receive(:create_tag_segments).and_return(false)
+        allow(client).to receive(:fetch_segments).and_return([])
+        mailing_list.subscriptions.create!(subscriber: top_leader)
+        top_leader.update(tag_list: %w[foo])
+      end
+
+      it "excludes local tag if it does not exist remotely" do
+        expect(missing_segments).to be_empty
+      end
+
+      context "with default tag" do
+        let(:with_default_tag) { true }
+
+        it "includes only the default tag" do
+          expect(missing_segments).to eq ["hitobito-mailing-list-#{mailing_list.id}"]
+        end
+      end
+    end
   end
 
   context "#obsolete_segment_ids" do
     subject(:obsolete_segment_ids) { sync.send(:obsolete_segment_ids) }
+
+    before { allow(Settings.mailchimp).to receive(:create_tag_segments).and_return(true) }
 
     it "is empty when no remote segments exist" do
       allow(client).to receive(:fetch_segments).and_return([])
@@ -123,6 +148,15 @@ describe Synchronize::Mailchimp::Synchronizator do
       mailing_list.subscriptions.create!(subscriber: top_leader)
       top_leader.update(tag_list: %w[foo])
       expect(obsolete_segment_ids).to be_empty
+    end
+
+    context "with create_tag_segments disabled" do
+      before { allow(Settings.mailchimp).to receive(:create_tag_segments).and_return(false) }
+
+      it "is empty if no local tag exists for remote segment" do
+        allow(client).to receive(:fetch_segments).and_return(segments(%w[foo]))
+        expect(obsolete_segment_ids).to be_empty
+      end
     end
   end
 

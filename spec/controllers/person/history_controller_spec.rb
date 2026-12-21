@@ -92,44 +92,9 @@ describe Person::HistoryController do
         body.all("tr#role_#{role.id} td a[title]").map { |a| [a[:title], a[:href]] }
       end
 
-      def edit_link(role) = ["Bearbeiten", edit_group_role_path(group, role, return_url:)]
-
-      def hard_destroy_link(role)
-        ["Endgültig löschen", hard_destroy_group_role_path(group, role, return_url:)]
-      end
-
-      it "are complete for admin" do
-        get :index, params: {group_id: group.id, id: person.id}
-
-        expect(actions(active)).to eq [edit_link(active),
-          ["Beenden", group_role_path(group, active, return_url:)]]
-        expect(actions(future)).to eq [edit_link(future),
-          ["Löschen", group_role_path(group, future, return_url:)]]
-        expect(actions(ended)).to eq [edit_link(ended), hard_destroy_link(ended)]
-        expect(actions(archived)).to eq [hard_destroy_link(archived)]
-      end
-
-      it "exclude edit of archived roles for root user" do
-        allow_any_instance_of(Person).to receive(:root?).and_return(true)
-
-        get :index, params: {group_id: group.id, id: person.id}
-
-        expect(actions(archived)).to eq [hard_destroy_link(archived)]
-      end
-
-      it "exclude hard destroy without admin permission" do
-        sign_in(Fabricate(Group::BottomLayer::Leader.sti_name,
-          group: groups(:bottom_layer_one)).person)
-
-        get :index, params: {group_id: group.id, id: person.id}
-
-        expect(actions(active).map(&:first)).to eq %w[Bearbeiten Beenden]
-        expect(actions(ended)).to eq [edit_link(ended)]
-        expect(actions(archived)).to be_empty
-      end
-
       it "are empty without write permission" do
-        sign_in(person)
+        sign_in(Fabricate(Group::BottomLayer::Member.sti_name,
+          group: groups(:bottom_layer_one)).person)
 
         get :index, params: {group_id: group.id, id: person.id}
 

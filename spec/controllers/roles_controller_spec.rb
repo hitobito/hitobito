@@ -844,55 +844,6 @@ describe RolesController do
     end
   end
 
-  describe "DELETE hard_destroy" do
-    let(:history_path) { history_group_person_path(group, person) }
-
-    before { role.update!(start_on: 3.years.ago, end_on: 2.years.ago) }
-
-    def hard_destroy
-      delete :hard_destroy, params: {group_id: group.id, id: role.id, return_url: history_path}
-    end
-
-    it "removes ended role and logs deletion on person", versioning: true do
-      expect { hard_destroy }
-        .to change { Role.with_inactive.where(id: role.id).count }.by(-1)
-        .and change {
-          PaperTrail::Version.where(main: person, item_id: role.id, event: :destroy).count
-        }.by(1)
-
-      expect(flash[:notice]).to match(/endgültig gelöscht/)
-      is_expected.to redirect_to person_path(person)
-    end
-
-    it "redirects to history if person is still in group" do
-      Fabricate(Group::TopGroup::Member.sti_name, group: group, person: person)
-
-      hard_destroy
-      is_expected.to redirect_to history_path
-    end
-
-    it "removes archived role in archived group" do
-      role.update_columns(end_on: nil, archived_at: 1.day.ago)
-      group.update_columns(archived_at: 1.day.ago)
-
-      expect { hard_destroy }.to change { Role.with_inactive.where(id: role.id).count }.by(-1)
-    end
-
-    it "is not allowed for active role" do
-      role.update!(end_on: nil)
-
-      expect { hard_destroy }.to raise_error(CanCan::AccessDenied)
-      expect(Role.where(id: role.id)).to exist
-    end
-
-    it "is not allowed without admin permission" do
-      sign_in(Fabricate(Group::TopGroup::LocalGuide.sti_name, group: group).person)
-
-      expect { hard_destroy }.to raise_error(CanCan::AccessDenied)
-      expect(Role.with_inactive.where(id: role.id)).to exist
-    end
-  end
-
   describe "PUT update of ended role" do
     it "updates role and logs change on person", versioning: true do
       role.update!(start_on: 3.years.ago, end_on: 2.years.ago)

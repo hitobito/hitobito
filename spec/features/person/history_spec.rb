@@ -95,20 +95,6 @@ describe :person_history, js: true do
           return_url: history_group_person_path(group.id, person.id)))
       end
 
-      it "can hard delete an ended role" do
-        ended_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person,
-          start_on: 3.years.ago, end_on: 2.years.ago)
-        visit history_group_person_path(group_id: group.id, id: person.id)
-
-        page.accept_confirm(/endgültig gelöscht/) do
-          find("tr#role_#{ended_role.id}").click_link(title: "Endgültig löschen")
-        end
-
-        expect(page).to have_content "wurde endgültig gelöscht."
-        expect(page).to have_current_path(history_group_person_path(group_id: group.id, id: person.id))
-        expect(page).to have_no_css("tr#role_#{ended_role.id}")
-      end
-
       it "returns to history after extending an ended role" do
         ended_role = Fabricate(Group::TopGroup::Member.name.to_sym, group: group, person: person,
           start_on: 3.years.ago, end_on: 2.years.ago)

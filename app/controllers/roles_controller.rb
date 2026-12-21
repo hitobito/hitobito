@@ -243,22 +243,29 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
     person = entry.person.reload
     return unless can?(:history, person)
 
-    group = person_in_group?(history_return_group) ? history_return_group : Group.root
-    history_group_person_path(group, person)
+    return unless person_in_group?(person, history_return_group)
+
+    history_group_person_path(history_return_group, person)
   end
 
-  def person_in_group?(group)
-    group.root? || Role.exists?(person_id: entry.person_id, group_id: group.id)
+  def person_in_group?(person, group)
+    group.root? || person.roles.exists?(group_id: group.id)
   end
 
   def history_return_group
     return false if return_path.nil?
     return @history_return_group unless @history_return_group.nil?
 
-    route = Rails.application.routes.recognize_path(return_path)
-    return unless route[:controller] == "person/history"
+    route = recognize_return_path
+    return unless route&.dig(:controller) == "person/history"
 
     @history_return_group = Group.find_by(id: route[:group_id])
+  end
+
+  def recognize_return_path
+    Rails.application.routes.recognize_path(return_path)
+  rescue ActionController::RoutingError
+    nil
   end
 
   def set_group_selection

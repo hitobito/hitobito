@@ -2,11 +2,12 @@
 
 Um eine neue Version von Hitobito auf dem Produktionssystem, muss der
 gewünschte Code in einem Composition-Repo per Tag markiert und im Branch
-`production` gespeichert sein. Bei einem Release sollten die Übersetzungen
-aktuell sein und die Versionsnummer angepasst werden.
+`production` gespeichert sein. Bei einem Release wird die Versionsnummer
+angepasst. Übersetzungen sind nicht Teil des Releases (siehe
+[Übersetzungen](#übersetzungen)).
 
-Wir lösen das aktuell mit Github Actions, welche eine neue Version vergeben und
-dann Übersetzungen holen und die erforerlichen Code-Repositories anpassen.
+Wir lösen das aktuell mit Github Actions, welche eine neue Version vergeben
+und die erforderlichen Code-Repositories anpassen.
 
 Grundsätzlich sollten Releases aus einem Composition-Repo heraus gemacht
 werden, da hier alle definierten/benötigten Wagons verfügbar sind.
@@ -49,7 +50,7 @@ Grundsätzlich sind das die folgenden Schritte:
 	hitobito/bin/release suggest-version patch
 	```
 
-4. Alle nötigen Repositories mit aktuellen Übersetzungen versehen und die
+4. In allen nötigen Repositories die
 	 Versionsnummer in der `VERSION` oder `lib/hitobito_*/version.rb` anpassen,
 	 taggen, committen und pushen. Weiterhin das gesamte Composition-Repo
 	 committen, taggen und pushen.
@@ -85,6 +86,21 @@ gh workflow run "Prepare Release" && sleep 2 \
 
 Dies startet den Workflow und zeigt im Terminal den aktuellen Stand an. Wenn
 der Workflow fehlschlägt, wird es im Browser geöffnet.
+
+## Übersetzungen
+
+Das Release-Script fasst Übersetzungen nicht an. Die
+[Transifex-GitHub-Integration](06_transifex_integration.md) synchronisiert
+sie nur auf `master`, Transifex kennt nur dessen Struktur (ADR-013).
+
+- **Regular Release:** Übersetzungen müssen vor dem Cut von `stable` auf
+  `master` sein (Übersetzungsschluss, danach den Sync der Integration
+  abwarten, höchstens 60 Minuten).
+- **Releases von `stable`, Hotfix- oder Kunden-Branches** haben die
+  Übersetzungen vom Zeitpunkt des Cuts. Spätere Übersetzungen werden Key für
+  Key übernommen, nie durch Cherry-Pick eines Übersetzungs-Commits (Struktur
+  von `master`). `rake tx:pull` hilft dabei, das Ergebnis muss aber vor dem
+  Commit mit `git diff config/locales` bereinigt werden.
 
 # Ausblick und Hinweise
 

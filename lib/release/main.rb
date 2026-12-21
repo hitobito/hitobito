@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2020-2023, Puzzle ITC. This file is part of
+#  Copyright (c) 2020-2026, Puzzle ITC. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -22,10 +22,8 @@ require_relative "commands"
 #   - echo
 #   - bash
 #   - ruby
-#   - tx
 #
 # 2. some aspects about your setup
-#   - the transifex-client is installed and configured
 #   - you are on linux (with a GNU sed)
 #   - you have push access to the repositories
 #   - you have a somewhat recent git (so that submodule foreach works)
@@ -43,7 +41,7 @@ require_relative "commands"
 # This script does not:
 # - manage integration releases
 # - trigger jenkins
-# - pull, commit or manage code other than version-files and translations
+# - pull, commit or manage code other than version-files
 #
 # The following environment-variables are recognized
 # - WAGONS='space separated list of wagons'
@@ -142,7 +140,7 @@ class Release::Main
   end
 
   def helpers_present?
-    %w[git sed tx]
+    %w[git sed]
       .map { |cmd| `command -v #{cmd} > /dev/null && echo 'found'`.chomp }
       .reduce(true) { |memo, result| memo && result == "found" }
   end

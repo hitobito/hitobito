@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2020-2024, Puzzle ITC. This file is part of
+#  Copyright (c) 2020-2026, Puzzle ITC. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -37,39 +37,6 @@ module Release
     def fetch_code_and_tags
       notify "updating repo and fetching tags"
       execute "git fetch && git fetch --tags"
-    end
-
-    def update_translations
-      return unless translations_configured?
-
-      notify "Pulling translation from transifex"
-      # The mode sourceastranslation replaces missing translations
-      # with the source-string.
-      execute "tx pull -f --mode sourceastranslation"
-      add "config/locales/*.yml"
-
-      return unless translations_changed?
-
-      commit "Pull translations from transifex"
-    end
-
-    def upload_translation_sources
-      return unless translations_configured?
-
-      notify "Push sources to transifex"
-      execute "tx push -s"
-    end
-
-    def translations_configured?
-      execute_check "test -f .tx/config",
-        success: "Transifex is configured",
-        failure: "Transifex seems not configured"
-    end
-
-    def translations_changed?
-      execute_check "test $(git status -s -- config/locales | wc -l) -gt 0",
-        success: "Updated translations found",
-        failure: "No changes in translations"
     end
 
     def changes_to_be_committed?

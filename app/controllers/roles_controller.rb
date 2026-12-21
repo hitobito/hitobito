@@ -257,7 +257,7 @@ class RolesController < CrudController # rubocop:disable Metrics/ClassLength
     return @history_return_group unless @history_return_group.nil?
 
     route = recognize_return_path
-    return unless route&.dig(:controller) == "person/history"
+    return unless route.present? && route[:controller] == "person/history"
 
     @history_return_group = Group.find_by(id: route[:group_id])
   end

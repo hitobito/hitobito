@@ -26,7 +26,7 @@ class RoleAbility < AbilityDsl::Base
 
     permission(:any).may(:terminate).her_own
 
-    permission(:admin).may(:destroy).ended
+    permission(:admin).may(:destroy).ended_if_editable_in_history
 
     general.non_restricted
     general(:create).group_not_deleted_or_archived
@@ -69,8 +69,8 @@ class RoleAbility < AbilityDsl::Base
     subject.person_id == user.id
   end
 
-  def ended
-    subject.ended?
+  def ended_if_editable_in_history
+    subject.ended? && FeatureGate.enabled?("people.edit_roles_in_history")
   end
 
   private

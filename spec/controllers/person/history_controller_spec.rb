@@ -100,6 +100,17 @@ describe Person::HistoryController do
 
         expect([active, future, ended, archived].flat_map { |r| actions(r) }).to be_empty
       end
+
+      it "are empty if editing roles in history is disabled" do
+        allow(FeatureGate).to receive(:enabled?).and_call_original
+        allow(FeatureGate).to receive(:enabled?).with("people.edit_roles_in_history")
+          .and_return(false)
+
+        get :index, params: {group_id: group.id, id: person.id}
+
+        expect(actions(active)).to be_empty
+        expect(actions(ended)).to be_empty
+      end
     end
 
     context "sections" do

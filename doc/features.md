@@ -43,6 +43,8 @@ daher einen **Neustart** der Applikation (inkl. Delayed-Job-Worker).
 - **`people.add_tags_by_person_ids`** (Default: `true`) — In der Personenliste von Ebenen
   können Tags auf eingefügte Personennummern von Personen dieser Ebene oder
   darunter gesetzt werden, z.B. für Listen von Personennummern, die von Partnern zurückgeliefert werden.
+- **`people.edit_roles_in_history`** (Default: `true`) — Aktive, zukünftige und abgelaufene
+  Rollen können im Verlauf der Person bearbeitet und gelöscht werden.
 - **`personal_documents`** (Default: `false`) — Dokumenten-Upload auf Personen.
   Dateien (z.B. Verträge, Ausweise) können mit Labels versehen auf der Person abgelegt
   werden; sichtbar nur für die Person selbst und Admins.

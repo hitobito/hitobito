@@ -28,7 +28,7 @@ class MailingListResource < ApplicationResource
     @object.subscribable?
   end
 
-  extra_attribute :subscribers, :array do
+  extra_attribute :subscribers, :array, readable: :subscribers_readable? do
     MailingLists::Subscribers.new(@object, Person.only_public_data).people.map do |person|
       {
         primary_group_id: person.primary_group_id,
@@ -39,4 +39,10 @@ class MailingListResource < ApplicationResource
   end
 
   belongs_to :group, resource: GroupResource, writable: false
+
+  private
+
+  def subscribers_readable?(mailing_list)
+    current_ability.user.service_token? || can?(:export_subscriptions, mailing_list)
+  end
 end

@@ -2795,7 +2795,7 @@
       "extra_attributes": {
         "subscribers": {
           "type": "array",
-          "readable": true,
+          "readable": "guarded",
           "description": null
         }
       },

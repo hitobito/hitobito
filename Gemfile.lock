@@ -386,9 +386,7 @@ GEM
       logger
     ice_cube (0.17.0)
     ice_nine (0.11.2)
-    image_processing (1.14.0)
-      mini_magick (>= 4.9.5, < 6)
-      ruby-vips (>= 2.0.17, < 3)
+    image_processing (2.3.1)
     io-console (0.9.6)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -459,8 +457,6 @@ GEM
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
     mime-types-data (3.2025.0924)
-    mini_magick (5.3.1)
-      logger
     mini_mime (1.1.5)
     minitest (6.1.0)
       drb (~> 2.0)
@@ -728,9 +724,6 @@ GEM
       ostruct
     ruby-progressbar (1.13.0)
     ruby-rc4 (0.1.5)
-    ruby-vips (2.2.5)
-      ffi (~> 1.12)
-      logger
     ruby2_keywords (0.0.5)
     rubyzip (3.7.1)
     securerandom (0.4.1)

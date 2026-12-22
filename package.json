@@ -46,7 +46,7 @@
     "braces": "^3.0.3",
     "cross-spawn": "^7.1.1",
     "source-map-js": "^1.2.2",
-    "immutable": "^4.3.9",
+    "immutable": "^5.0.0",
     "jquery": "^3.7.1",
     "@hotwired/turbo": "8.0.23"
   },

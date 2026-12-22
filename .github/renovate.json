@@ -62,7 +62,7 @@
         "stylelint",
         "stylelint-config-recommended-scss"
       ],
-      "enabled": true,
+      "enabled": false,
       "groupName": "linters"
     },
     {

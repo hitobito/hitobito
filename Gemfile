@@ -35,7 +35,7 @@ gem "doorkeeper"
 gem "doorkeeper-i18n"
 gem "doorkeeper-jwt"
 gem "doorkeeper-openid_connect"
-gem "draper", "4.0.2" # pinned because of https://github.com/drapergem/draper/pull/933
+gem "draper", "4.0.6" # pinned because of https://github.com/drapergem/draper/pull/933
 gem "draper-cancancan"
 gem "dry-validation"
 gem "epics", ">= 3.0.0.rc1", "< 4" # client for EBICS-connections to banks
@@ -45,7 +45,7 @@ gem "gibbon"
 gem "globalize"
 gem "googleauth" # Used for the google wallet integration
 gem "jwt" # Used for signing Google Wallet save URLs
-gem "graphiti", "1.13.3"
+gem "graphiti", "1.13.6"
 gem "graphiti-rails"
 gem "haml"
 gem "http_accept_language"
@@ -95,9 +95,9 @@ gem "simple_xlsx_reader" # import data from xlsx files (used in some wagons)
 gem "sorted_set"
 gem "strip_attributes" # strip whitespace of attributes
 gem "truemail"
-gem "ttfunk", "< 1.8.0"
+gem "ttfunk", "< 1.8.1"
 gem "turbo-rails"
-gem "validates_by_schema", "~> 0.3.0" # 0.5.1 does not work well with wagons / wagon-migrations
+gem "validates_by_schema", "~> 0.5.0" # 0.5.1 does not work well with wagons / wagon-migrations
 gem "validates_zipcode"
 gem "validates_timeliness"
 gem "vcard"

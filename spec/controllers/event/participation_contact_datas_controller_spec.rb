@@ -94,10 +94,10 @@ describe Event::ParticipationContactDatasController do
       patch :update, params: {
         group_id: group.id,
         event_id: course.id,
-        event_participation_contact_data: {}
+        event_participation_contact_data: {email: "", first_name: "", last_name: ""}
       }
-      expect(entry).to have(3).errors
-      expect(entry.errors.attribute_names).to match_array([:email, :first_name, :last_name])
+      expect(entry).to have(4).errors
+      expect(entry.errors.attribute_names).to match_array([:email, :first_name, :last_name, :base])
     end
 
     it "validates phone_number" do

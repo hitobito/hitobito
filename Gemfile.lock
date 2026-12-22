@@ -799,7 +799,7 @@ GEM
     timeliness (0.5.3)
     timeout (0.6.1)
     transproc (1.1.1)
-    truemail (3.3.1)
+    truemail (4.0.0)
       simpleidn (~> 0.2.1)
     tsort (0.2.0)
     ttfunk (1.7.0)

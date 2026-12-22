@@ -361,7 +361,8 @@ GEM
     graphiti_spec_helpers (1.2.3)
       graphiti (>= 1.0.alpha.1, < 2.a)
       rspec (~> 3.0)
-    haml (6.3.0)
+    haml (7.5.2)
+      prism (>= 1.1.0)
       temple (>= 0.8.2)
       thor
       tilt
@@ -791,11 +792,11 @@ GEM
       rubocop-rails (~> 2.25.0)
     strip_attributes (2.0.1)
       activemodel (>= 3.0, < 9.0)
-    temple (0.10.4)
+    temple (0.10.7)
     test-prof (1.7.0)
       logger
     thor (1.5.0)
-    tilt (2.6.1)
+    tilt (2.10.0)
     timeliness (0.5.3)
     timeout (0.6.1)
     transproc (1.1.1)

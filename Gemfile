@@ -27,7 +27,7 @@ gem "config"
 gem "country_select"
 gem "csv-safe"
 gem "daemons"
-gem "dalli", "~> 3.2.16" # security fixes ship within 3.x; major upgrades are a separate change
+gem "dalli", "~> 5.5.0" # security fixes ship within 3.x; major upgrades are a separate change
 gem "delayed_job_active_record"
 gem "delayed_job_heartbeat_plugin"
 gem "devise"

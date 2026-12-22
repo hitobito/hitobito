@@ -214,7 +214,7 @@ GEM
     csv-safe (3.3.1)
       csv (~> 3.0)
     daemons (1.4.1)
-    dalli (3.2.17)
+    dalli (5.5.1)
       logger
     database_cleaner (2.1.0)
       database_cleaner-active_record (>= 2, < 3)
@@ -883,7 +883,7 @@ DEPENDENCIES
   country_select
   csv-safe
   daemons
-  dalli (~> 3.2.16)
+  dalli (~> 5.5.0)
   database_cleaner
   delayed_job_active_record
   delayed_job_heartbeat_plugin

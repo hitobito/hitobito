@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
-    "coffeescript": "1.12.7",
+    "coffeescript": "2.7.1",
     "esbuild": "0.25.0",
     "glob": "^14.0.6",
     "prettier": "^3.10.2",

@@ -695,13 +695,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"coffeescript@npm:1.12.7":
-  version: 1.12.7
-  resolution: "coffeescript@npm:1.12.7"
+"coffeescript@npm:2.7.1":
+  version: 2.7.1
+  resolution: "coffeescript@npm:2.7.1"
   bin:
-    cake: ./bin/cake
-    coffee: ./bin/coffee
-  checksum: 10c0/e6a81c501938a34df96025170057d01af8d129a9437d5138f532d2fda798a84bc1b2309813c0b4ec6cf5be632fa85ae2e03a311579e3845b7fbeb9c9efd58831
+    cake: bin/cake
+    coffee: bin/coffee
+  checksum: 10c0/723fc17136ffbb556bb2028620ce7639353dc2a12173ca1e879b5352f813c68b5036447f9115287b3e673cd6b3ceec17b29c0e67c65ad5ed4c56124e09e997ba
   languageName: node
   linkType: hard
 
@@ -1125,7 +1125,7 @@ __metadata:
     "@stimulus-components/rails-nested-form": "npm:^5.0.0"
     "@tarekraafat/autocomplete.js": "npm:^10.2.7"
     bootstrap: "npm:^5.2.0"
-    coffeescript: "npm:1.12.7"
+    coffeescript: "npm:2.7.1"
     core-js: "npm:^3.50.0"
     esbuild: "npm:0.25.0"
     glob: "npm:^14.0.6"

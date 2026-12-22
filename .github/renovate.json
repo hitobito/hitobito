@@ -21,36 +21,15 @@
   },
   "packageRules": [
     {
-      "matchPackageNames": ["*"],
-      "enabled": false
+      "matchManagers": ["bundler"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "ruby gems",
+      "commitMessageExtra": ""
     },
     {
-      "matchManagers": ["bundler"],
-      "matchPackageNames": [
-        "annotaterb",
-        "better_errors",
-        "binding_of_caller",
-        "bullet",
-        "capybara",
-        "capybara-screenshot",
-        "database_cleaner",
-        "fabrication",
-        "graphiti_spec_helpers",
-        "hotwire-livereload",
-        "listen",
-        "parallel_tests",
-        "rspec-collection_matchers",
-        "rspec-its",
-        "rspec-rails",
-        "ruby-prof",
-        "selenium-devtools",
-        "simplecov",
-        "stackprof",
-        "test-prof",
-        "webmock"
-      ],
-      "enabled": true,
-      "groupName": "development and test gems",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm packages",
       "commitMessageExtra": ""
     },
     {
@@ -77,6 +56,28 @@
       "matchUpdateTypes": ["major"],
       "automerge": false,
       "dependencyDashboardApproval": true
+    },
+    {
+      "matchManagers": ["bundler"],
+      "matchPackageNames": [
+        "actioncable",
+        "actionmailbox",
+        "actionmailer",
+        "actionpack",
+        "actiontext",
+        "actionview",
+        "activejob",
+        "activemodel",
+        "activerecord",
+        "activestorage",
+        "activesupport",
+        "rails",
+        "railties"
+      ],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false,
+      "dependencyDashboardApproval": true,
+      "groupName": "rails"
     },
     {
       "matchManagers": ["bundler"],

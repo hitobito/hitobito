@@ -22,7 +22,7 @@
     "@tarekraafat/autocomplete.js": "^10.2.7",
     "bootstrap": "^5.2.0",
     "core-js": "^3.50.0",
-    "jquery": "^3.7.1",
+    "jquery": "^4.0.0",
     "jquery-ui": "~1.13.2",
     "jquery-ujs": "~1.2.2",
     "lodash.debounce": "^4.0.8",
@@ -47,7 +47,7 @@
     "cross-spawn": "^7.1.1",
     "source-map-js": "^1.2.2",
     "immutable": "^4.3.9",
-    "jquery": "^3.7.1",
+    "jquery": "^4.0.0",
     "@hotwired/turbo": "8.0.23"
   },
   "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba"

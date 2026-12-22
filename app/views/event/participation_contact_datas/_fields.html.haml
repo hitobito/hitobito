@@ -3,12 +3,15 @@
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito_pbs.
 
-= field_set_tag do
-  = render 'person_name_fields', f: f
+= render 'event/participation_contact_datas/locked_fields', f: f, event: event
+
+- person_name_fields = render('person_name_fields', f: f)
+- if person_name_fields.present?
+  = field_set_tag { person_name_fields }
 
 = render 'event/participation_contact_datas/address_fields', f: f
 
-- if event.show_contact_attr?(:email)
+= contact_data_field(f, :email, event:) do
   = f.labeled_input_field :email, help_inline: ((entry.is_a? Event::Guest) ? '' : t('people.email_field.used_as_login')), class: 'd-inline '
 
 - if entry.is_a? Event::Guest
@@ -26,16 +29,17 @@
                                     nil, event.required_contact_attr?(:phone_numbers)
 
 = field_set_tag do
-  - if event.show_contact_attr?(:gender)
+  = contact_data_field(f, :gender, event:) do
     = render 'people/gender_field', f: f, entry: entry
 
-  - if event.show_contact_attr?(:birthday)
+  = contact_data_field(f, :birthday, event:) do
     = f.labeled_string_field(:birthday,
                             value: f.date_value(:birthday),
                             help_inline: t('people.fields.format_birthday'),
                             class: 'col-2 d-inline')
 
-  = f.labeled_i18n_enum_field :language, Person.language_labels.to_a, class: 'form-select form-select-sm'
+  = contact_data_field(f, :language, event:) do
+    = f.labeled_i18n_enum_field :language, Person.language_labels.to_a, class: 'form-select form-select-sm'
 
 - if entry.is_a?(Event::ParticipationContactData)
   = field_set_tag do

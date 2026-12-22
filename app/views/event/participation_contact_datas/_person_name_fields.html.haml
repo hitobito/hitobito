@@ -6,4 +6,4 @@
 -# locals: (f:)
 
 - [:first_name, :last_name, :nickname, :company_name].each do |a|
-  = f.labeled_input_field(a) if event.show_contact_attr?(a)
+  = contact_data_field(f, a, event:) { f.labeled_input_field(a) }

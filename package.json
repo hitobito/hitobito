@@ -42,7 +42,7 @@
     "stylelint-config-recommended-scss": "^14"
   },
   "resolutions": {
-    "brace-expansion": "^2.1.7",
+    "brace-expansion": "^5.0.0",
     "braces": "^3.0.3",
     "cross-spawn": "^7.1.1",
     "source-map-js": "^1.2.2",

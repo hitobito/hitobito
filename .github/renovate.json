@@ -50,7 +50,8 @@
         "webmock"
       ],
       "enabled": true,
-      "groupName": "development and test gems"
+      "groupName": "development and test gems",
+      "commitMessageExtra": ""
     },
     {
       "matchPackageNames": [

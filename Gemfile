@@ -19,7 +19,7 @@ gem "aws-sdk-s3", require: false
 gem "bcrypt"
 gem "bleib"
 gem "bootsnap", require: false
-gem "cancancan"
+gem "cancancan", "3.6.2" # 3.7.0 allows list_available on events for people without roles
 gem "caxlsx", "< 4.6.0" # Otherwise generated xlsx files are corrupted, see https://github.com/caxlsx/caxlsx/issues/481
 gem "charlock_holmes"
 gem "commonmarker"
@@ -31,7 +31,7 @@ gem "dalli", "~> 3.2.16" # security fixes ship within 3.x; major upgrades are a 
 gem "delayed_job_active_record"
 gem "delayed_job_heartbeat_plugin"
 gem "devise"
-gem "doorkeeper"
+gem "doorkeeper", "5.9.6" # 5.9.7 finds no OAuth token when both header and query parameter are set
 gem "doorkeeper-i18n"
 gem "doorkeeper-jwt"
 gem "doorkeeper-openid_connect"
@@ -98,7 +98,7 @@ gem "truemail"
 gem "ttfunk", "< 1.8.0"
 gem "turbo-rails"
 gem "validates_by_schema", "~> 0.3.0" # 0.5.1 does not work well with wagons / wagon-migrations
-gem "validates_zipcode"
+gem "validates_zipcode", "0.5.4" # 0.6.0 rejects zip codes the person import has accepted so far
 gem "validates_timeliness"
 gem "vcard"
 gem "view_component", "~> 4.1"

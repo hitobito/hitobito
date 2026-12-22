@@ -683,6 +683,17 @@ describe People::Merger do
       expect(person.manageds.first).to eq(managed)
     end
 
+    it "keeps blank zip code and reports error when source zip code is invalid in target country" do
+      @target.update!(zip_code: nil, country: "CH")
+      @source.update_columns(zip_code: "123456")
+
+      expect { merger.merge! }.to change(Person, :count).by(-1)
+
+      expect(@target.reload.zip_code).to be_nil
+      expect(@target.town).to eq(@source.town)
+      expect(merger.validation_errors.map(&:to_s)).to include(/PLZ/)
+    end
+
     context "pictures" do
       it "set target picture when only source has one" do
         expect(@target.picture).not_to be_attached

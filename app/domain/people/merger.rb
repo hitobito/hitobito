@@ -177,19 +177,16 @@ module People
     end
 
     def merge_person_attrs
-      Person::MERGABLE_ATTRS.each do |a|
-        assign(a)
-      end
+      copied_attrs = copy_attrs_blank_in_target
       attach_picture
+      revert_invalid_attrs(copied_attrs) unless @target.valid?
       @target.save!
     end
 
-    def assign(attr)
-      dst_value = @target.send(attr)
-      return if dst_value.present?
-
-      src_value = @source.send(attr)
-      @target.send(:"#{attr}=", src_value)
+    def copy_attrs_blank_in_target
+      Person::MERGABLE_ATTRS.select { |attr| @target.send(attr).blank? }.each do |attr|
+        @target.send(:"#{attr}=", @source.send(attr))
+      end
     end
 
     def attach_picture
@@ -197,6 +194,16 @@ module People
       return unless @source.picture.attached?
 
       @target.picture.attach(@source.picture.blob)
+    end
+
+    def revert_invalid_attrs(copied_attrs)
+      validation_errors << ValidationError.new(target_with_errors_before_revert)
+      @target.restore_attributes(copied_attrs & @target.errors.attribute_names)
+    end
+
+    # saving the target clears its errors
+    def target_with_errors_before_revert
+      @target.dup.tap { |copy| copy.errors.merge!(@target.errors) }
     end
 
     def create_log_entry

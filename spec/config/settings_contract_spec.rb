@@ -23,8 +23,8 @@ describe SettingsContract do
       },
       event: {
         participations: {
-          delete_additional_information_after_months: "P1Y",
-          delete_answers_after_months: "P1Y"
+          delete_additional_information_after_duration: "P1Y",
+          delete_answers_after_duration: "P1Y"
         }
       }
     }
@@ -36,10 +36,39 @@ describe SettingsContract do
     it { is_expected.to be_success }
   end
 
-  it "accepts nil values" do
-    set_all_settings_to(nil)
+  it "accepts nil for inactivity block and answers cleanup durations" do
+    settings[:people][:inactivity_block][:warn_after] = nil
+    settings[:people][:inactivity_block][:block_after] = nil
+    settings[:event][:participations][:delete_answers_after_duration] = nil
 
     is_expected.to be_success
+  end
+
+  it "accepts missing answers cleanup duration" do
+    settings[:event][:participations].delete(:delete_answers_after_duration)
+
+    is_expected.to be_success
+  end
+
+  context "with nil values" do
+    before { set_all_settings_to(nil) }
+
+    it "rejects nil for people and additional information cleanup durations" do
+      expect(subject.errors.to_h).to eq(
+        people: {
+          cleanup_cutoff_duration: {
+            regarding_current_sign_in_at: ["must be filled"],
+            regarding_roles: ["must be filled"],
+            regarding_event_participations: ["must be filled"]
+          }
+        },
+        event: {
+          participations: {
+            delete_additional_information_after_duration: ["must be filled"]
+          }
+        }
+      )
+    end
   end
 
   context "with invalid data types" do
@@ -73,8 +102,8 @@ describe SettingsContract do
     settings[:people][:cleanup_cutoff_duration][:regarding_current_sign_in_at] = value
     settings[:people][:cleanup_cutoff_duration][:regarding_roles] = value
     settings[:people][:cleanup_cutoff_duration][:regarding_event_participations] = value
-    settings[:event][:participations][:delete_additional_information_after_months] = value
-    settings[:event][:participations][:delete_answers_after_months] = value
+    settings[:event][:participations][:delete_additional_information_after_duration] = value
+    settings[:event][:participations][:delete_answers_after_duration] = value
   end
   # rubocop:enable Metrics/AbcSize
 end

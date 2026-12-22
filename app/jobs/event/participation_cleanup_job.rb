@@ -27,10 +27,10 @@ class Event::ParticipationCleanupJob < RecurringJob
   end
 
   def cutoff
-    ActiveSupport::Duration.parse(delete_additional_information_after_months).ago
+    ActiveSupport::Duration.parse(delete_additional_information_after_duration).ago
   end
 
-  def delete_additional_information_after_months
-    Settings.event.participations.delete_additional_information_after_months.to_s
+  def delete_additional_information_after_duration
+    Settings.event.participations.delete_additional_information_after_duration.to_s
   end
 end

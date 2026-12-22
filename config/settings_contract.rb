@@ -5,7 +5,7 @@
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito
 
-require 'dry-validation'
+require "dry-validation"
 
 # See:
 # - https://github.com/rubyconfig/config?tab=readme-ov-file#validation
@@ -18,32 +18,32 @@ class SettingsContract < Dry::Validation::Contract
         required(:block_after).maybe(:string)
       end
       required(:cleanup_cutoff_duration).schema do
-        required(:regarding_current_sign_in_at).maybe(:string)
-        required(:regarding_roles).maybe(:string)
-        required(:regarding_event_participations).maybe(:string)
+        required(:regarding_current_sign_in_at).filled(:string)
+        required(:regarding_roles).filled(:string)
+        required(:regarding_event_participations).filled(:string)
       end
     end
     required(:event).schema do
       required(:participations).schema do
-        required(:delete_additional_information_after_months).maybe(:string)
-        optional(:delete_answers_after_months).maybe(:string)
+        required(:delete_additional_information_after_duration).filled(:string)
+        optional(:delete_answers_after_duration).maybe(:string)
       end
     end
   end
 
   [
-    'people.inactivity_block.warn_after',
-    'people.inactivity_block.block_after',
-    'people.cleanup_cutoff_duration.regarding_current_sign_in_at',
-    'people.cleanup_cutoff_duration.regarding_roles',
-    'people.cleanup_cutoff_duration.regarding_event_participations',
-    'event.participations.delete_additional_information_after_months',
-    'event.participations.delete_answers_after_months'
+    "people.inactivity_block.warn_after",
+    "people.inactivity_block.block_after",
+    "people.cleanup_cutoff_duration.regarding_current_sign_in_at",
+    "people.cleanup_cutoff_duration.regarding_roles",
+    "people.cleanup_cutoff_duration.regarding_event_participations",
+    "event.participations.delete_additional_information_after_duration",
+    "event.participations.delete_answers_after_duration"
   ].each do |path|
     rule(path) do
       next if values[path].nil? || valid_iso8601_duration?(values[path])
 
-      key.failure('must be a valid ISO8601 duration string')
+      key.failure("must be a valid ISO8601 duration string")
     end
   end
 

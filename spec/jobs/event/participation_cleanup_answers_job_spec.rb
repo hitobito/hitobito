@@ -30,7 +30,7 @@ describe Event::ParticipationCleanupAnswersJob do
 
     before do
       allow(Settings.event.participations)
-        .to receive(:delete_answers_after_months).and_return(cutoff)
+        .to receive(:delete_answers_after_duration).and_return(cutoff)
     end
 
     it "keeps answer when running before cutoff date" do

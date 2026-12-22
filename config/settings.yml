@@ -196,7 +196,7 @@ event:
     max_file_size: 10 # MB
   globally_visible_by_default: true # previous behaviour
   participations:
-    delete_additional_information_after_months: P1200M
+    delete_additional_information_after_duration: P1200M
   qualifications:
     comments:
       enabled: true

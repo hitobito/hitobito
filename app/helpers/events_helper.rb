@@ -27,7 +27,7 @@ module EventsHelper
   end
 
   def sensitive_answers_caption
-    cutoff = Settings.event.participations.delete_answers_after_months.then do |duration|
+    cutoff = Settings.event.participations.delete_answers_after_duration.then do |duration|
       ActiveSupport::Duration.parse(duration.to_s).in_months.round if duration
     end
     t("event.questions.sensitive_caption", cutoff: cutoff)

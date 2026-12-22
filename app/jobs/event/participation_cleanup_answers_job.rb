@@ -29,7 +29,7 @@ class Event::ParticipationCleanupAnswersJob < RecurringJob
   end
 
   def cutoff
-    Settings.event.participations.delete_answers_after_months.then do |duration|
+    Settings.event.participations.delete_answers_after_duration.then do |duration|
       ActiveSupport::Duration.parse(duration.to_s).ago if duration
     end
   end

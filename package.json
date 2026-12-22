@@ -44,7 +44,7 @@
   "resolutions": {
     "brace-expansion": "^2.1.7",
     "braces": "^3.0.3",
-    "cross-spawn": "^7.1.1",
+    "cross-spawn": "^8.0.0",
     "source-map-js": "^1.2.2",
     "immutable": "^4.3.9",
     "jquery": "^3.7.1",

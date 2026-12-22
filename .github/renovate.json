@@ -49,7 +49,8 @@
         "test-prof",
         "webmock"
       ],
-      "enabled": true
+      "enabled": true,
+      "groupName": "development and test gems"
     },
     {
       "matchPackageNames": [

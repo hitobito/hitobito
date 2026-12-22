@@ -70,7 +70,7 @@ class InvoiceConfigsController < CrudController
     entry.custom_content.label = "Rechnung Template from #{entry.class} with id: #{entry.id}"
     entry.custom_content.key = InvoiceMailer::CONTENT_INVOICE_NOTIFICATION
     entry.custom_content.attributes =
-      custom_content_template.attributes.slice("placeholders_optional", "placholders_required")
+      custom_content_template.attributes.slice("placeholders_optional", "placeholders_required")
   end
 
   def custom_content_template

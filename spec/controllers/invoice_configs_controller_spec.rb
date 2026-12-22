@@ -261,6 +261,23 @@ describe InvoiceConfigsController do
       expect(content.placeholders_list.size).to eq(7)
     end
 
+    it "copies placeholders from global custom content into invoice config context" do
+      template = custom_contents(:content_invoice_notification)
+      template.update!(placeholders_required: "invoice-number", subject: "{invoice-number}")
+
+      patch :update, params: {group_id: group.id, invoice_config: {
+        custom_content_attributes: {
+          subject: "Rechnung {invoice-number}",
+          body: "aaa",
+          _destroy: false
+        }
+      }}
+
+      content = group.invoice_config.reload.custom_content
+      expect(content.placeholders_required).to eq "invoice-number"
+      expect(content.placeholders_optional).to eq template.placeholders_optional
+    end
+
     it "edits custom content in invoice config context" do
       context_custom_content = Fabricate(:custom_content, context: group.invoice_config)
 

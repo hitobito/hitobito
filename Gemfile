@@ -128,11 +128,11 @@ group :development do
   gem "hotwire-livereload"
   gem "listen"
   gem "request_profiler"
-  gem "rubocop", "1.70.0", require: false # pinned for gem upgrade
-  gem "rubocop-rspec", "3.0.2", require: false # pinned for gem upgrade
+  gem "rubocop", "1.93.0", require: false # pinned for gem upgrade
+  gem "rubocop-rspec", "3.11.0", require: false # pinned for gem upgrade
   gem "spring-commands-rspec"
-  gem "standard", "1.44.0", require: false # pinned for gem upgrade
-  gem "standard-rails", "1.1.0", require: false # pinned for gem upgrade
+  gem "standard", "1.57.0", require: false # pinned for gem upgrade
+  gem "standard-rails", "1.6.0", require: false # pinned for gem upgrade
 end
 
 group :test do

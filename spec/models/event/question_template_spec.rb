@@ -68,13 +68,13 @@ describe Event::QuestionTemplate do
           .to eq [template, second_template, bottom_layer_template, second_bottom_layer_template]
       end
 
-      it "returns templates by layer and then alphabetically when list_alphabetically is set" do
-        Event::Question.list_alphabetically = true
+      it "returns templates by layer and then alphabetically when default_sort_alphabetically is set" do
+        Event::Question.default_sort_alphabetically = true
 
         expect(Event::QuestionTemplate.applicable_to([groups(:bottom_group_one_one)]).to_a)
           .to eq [second_template, template, second_bottom_layer_template, bottom_layer_template]
       ensure
-        Event::Question.list_alphabetically = false
+        Event::Question.default_sort_alphabetically = false
       end
     end
 

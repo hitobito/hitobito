@@ -88,10 +88,10 @@ describe Export::Pdf::Participation::Specifics do
 
   context "with questions set to sort alphabetically" do
     around do |example|
-      original = Event::Question.list_alphabetically
-      Event::Question.list_alphabetically = true
+      original = Event::Question.default_sort_alphabetically
+      Event::Question.default_sort_alphabetically = true
       example.run
-      Event::Question.list_alphabetically = original
+      Event::Question.default_sort_alphabetically = original
     end
 
     it "renders correctly" do

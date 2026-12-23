@@ -66,8 +66,9 @@ class Event::Question < ActiveRecord::Base
 
   include I18nEnums
 
-  self.list_alphabetically = Settings.event.questions.list_alphabetically
-  self.default_list_order = [:position, :id]
+  self.list_alphabetically = false
+  class_attribute :default_sort_alphabetically,
+    default: Settings.event.questions.default_sort_alphabetically
 
   belongs_to :event
 
@@ -95,6 +96,12 @@ class Event::Question < ActiveRecord::Base
   scope :global, -> { where(event_id: nil) }
   scope :application, -> { where(admin: false) }
   scope :admin, -> { where(admin: true) }
+
+  def self.default_list_order
+    return [:position, :id] unless default_sort_alphabetically
+
+    [:position, "#{translations_table_name}.question", :id]
+  end
 
   def required_attrs
     [

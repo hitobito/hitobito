@@ -14,6 +14,7 @@ Rails.application.reloader.to_prepare do
 
     # send sensitive information like ip, cookie, request body and query params
     config.send_default_pii = true
+    config.data_collection.http_bodies = [:incoming_request]
 
     config.environment = ENV.fetch("HITOBITO_STAGE", Rails.env) if ENV["SENTRY_CURRENT_ENV"].blank?
 
@@ -58,6 +59,16 @@ Rails.application.reloader.to_prepare do
       # Sanitize user data
       if event.user
         event.user = filter.filter(event.user)
+      end
+
+      # Sanitize request body
+      if event.request&.data.is_a?(Hash)
+        event.request.data = filter.filter(event.request.data)
+      end
+
+      # Sanitize serialized delayed job
+      if (handler = event.contexts&.dig(:"Delayed-Job", :handler))
+        event.contexts[:"Delayed-Job"][:handler] = BackgroundJobs::HandlerFilter.new.filter(handler)
       end
 
       # Sanitize context data (if present)

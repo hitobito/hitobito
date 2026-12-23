@@ -288,6 +288,56 @@ describe Person::CsvImportsController do
     end
   end
 
+  describe "unknown tags" do
+    let(:group) { groups(:bottom_layer_one) }
+    let(:data) { generate_csv(%w[Vorname Tags], ["Newbie", "existing, unknown"]) }
+    let(:import_params) do
+      {group_id: group.id, data: data, role_type: "Group::BottomLayer::Member",
+       field_mappings: {Vorname: "first_name", Tags: "tags"}}
+    end
+    let(:newbie) { Person.find_by(first_name: "Newbie") }
+
+    before do
+      sign_in(Fabricate(Group::BottomLayer::Leader.name, group: group).person)
+      Fabricate(:tag, name: "existing")
+    end
+
+    it "are created with create_tags permission" do
+      post :create, params: import_params
+
+      expect(flash[:alert]).to be_nil
+      expect(newbie.tag_list).to match_array %w[existing unknown]
+    end
+
+    context "without create_tags permission" do
+      render_views
+
+      before do
+        allow(controller).to receive(:can?).and_call_original
+        allow(controller).to receive(:can?).with(:create_tags, anything).and_return(false)
+      end
+
+      it "are reported and not shown in preview" do
+        post :preview, params: import_params
+
+        expect(flash[:alert]).to eq ["Folgende Tags existieren nicht und werden nicht zugewiesen, " \
+          "da du keine neuen Tags erstellen darfst: unknown"]
+        dom = Capybara::Node::Simple.new(response.body)
+        expect(dom).to have_css("tbody td", text: "existing")
+        expect(dom).not_to have_css("tbody td", text: "unknown")
+      end
+
+      it "are reported and not created on import" do
+        post :create, params: import_params
+
+        expect(flash[:alert]).to eq ["Folgende Tags existieren nicht und wurden nicht zugewiesen, " \
+          "da du keine neuen Tags erstellen darfst: unknown"]
+        expect(newbie.tag_list).to eq ["existing"]
+        expect(ActsAsTaggableOn::Tag.named("unknown")).to be_empty
+      end
+    end
+  end
+
   describe "POST #create" do
     let(:data) { File.read(path(:utf8)) }
     let(:role_type) { Group::TopGroup::Leader }

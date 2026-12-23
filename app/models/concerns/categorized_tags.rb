@@ -60,6 +60,14 @@ module CategorizedTags
       m ? m[2].strip : str.strip
     end
 
+    def unknown_names(names)
+      names = names.map { |name| strip(name.to_s) }.compact_blank.uniq(&:downcase)
+      return [] if names.empty?
+
+      existing = named_any(names).pluck(:name).map(&:downcase)
+      names.reject { |name| existing.include?(name.downcase) }
+    end
+
     def strip(str)
       c = parse_category(str)
       n = parse_name_without_category(str)

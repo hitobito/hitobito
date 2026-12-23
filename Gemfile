@@ -75,7 +75,7 @@ gem "prometheus_exporter"
 gem "propshaft"
 gem "protective"
 gem "pry-rails"
-gem "puma", "~> 7.2.3" # security fixes ship within 7.x; major upgrades are a separate change
+gem "puma", "~> 8.2.0" # security fixes ship within 8.x; major upgrades are a separate change
 gem "rack-cors"
 gem "rack-mini-profiler", require: false
 gem "rails-i18n"

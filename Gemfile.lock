@@ -560,7 +560,7 @@ GEM
       pry (~> 0.13)
     pstore (0.3.0)
     public_suffix (7.1.0)
-    puma (7.2.4)
+    puma (8.2.0)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -949,7 +949,7 @@ DEPENDENCIES
   pry-rails
   pry-remote
   pry-stack_explorer
-  puma (~> 7.2.3)
+  puma (~> 8.2.0)
   rack-cors
   rack-mini-profiler
   rails (~> 8.1.4)

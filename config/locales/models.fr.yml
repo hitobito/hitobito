@@ -59,6 +59,8 @@ fr:
         blank: "doit être renseigné"
         record_invalid: 'Échec du contrôle de validité: %{errors}'
       models:
+        event/participation_contact_data:
+          profile_only_changed: kann während einer Anmeldung nicht angepasst werden
         event/participation_contact_datas/managed:
           attributes:
             base:

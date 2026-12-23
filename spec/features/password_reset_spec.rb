@@ -40,7 +40,7 @@ describe "password reset", js: true do
           fill_in "Neues Passwort", with: password
           fill_in "Neues Passwort bestätigen", with: password
           click_button "Passwort ändern"
-          is_expected.to have_text("Anmelden")
+          is_expected.to have_current_path(new_person_session_path)
           is_expected.not_to have_text(person.to_s)
         end.to(change { person.reload.encrypted_password })
       end
@@ -69,7 +69,7 @@ describe "password reset", js: true do
           fill_in "Neues Passwort", with: password
           fill_in "Neues Passwort bestätigen", with: password
           click_button "Passwort ändern"
-          is_expected.to have_text("Anmelden")
+          is_expected.to have_current_path(new_person_session_path)
           is_expected.not_to have_text(person.to_s)
         end.to(change { person.reload.encrypted_password })
       end
@@ -100,7 +100,7 @@ describe "password reset", js: true do
           fill_in "Neues Passwort", with: password
           fill_in "Neues Passwort bestätigen", with: password
           click_button "Passwort ändern"
-          is_expected.to have_text("Anmelden")
+          is_expected.to have_current_path(new_person_session_path)
           is_expected.not_to have_text(person.to_s)
         end.to(change { person.reload.encrypted_password })
       end
@@ -133,7 +133,7 @@ describe "password reset", js: true do
           fill_in "Neues Passwort", with: password
           fill_in "Neues Passwort bestätigen", with: password
           click_button "Passwort ändern"
-          is_expected.to have_text("Anmelden")
+          is_expected.to have_current_path(new_person_session_path)
           is_expected.not_to have_text(person.to_s)
         end.to(change { person.reload.encrypted_password })
       end
@@ -162,7 +162,7 @@ describe "password reset", js: true do
           fill_in "Neues Passwort", with: password
           fill_in "Neues Passwort bestätigen", with: password
           click_button "Passwort ändern"
-          is_expected.to have_text("Anmelden")
+          is_expected.to have_current_path(new_person_session_path)
           is_expected.not_to have_text(person.to_s)
         end.to(change { person.reload.encrypted_password })
       end
@@ -193,7 +193,7 @@ describe "password reset", js: true do
           fill_in "Neues Passwort", with: password
           fill_in "Neues Passwort bestätigen", with: password
           click_button "Passwort ändern"
-          is_expected.to have_text("Anmelden")
+          is_expected.to have_current_path(new_person_session_path)
           is_expected.not_to have_text(person.to_s)
         end.to(change { person.reload.encrypted_password })
       end

@@ -55,4 +55,31 @@ RSpec.shared_examples "contact account resource" do |fabricator:, category_fixtu
       end
     end
   end
+
+  context "category_key" do
+    it "is not rendered without extra_fields" do
+      render
+      expect(serialized_contact_account.key?(:category_key)).to be(false)
+    end
+
+    context "when requested via extra_fields" do
+      before { params[:extra_fields] = {resource_type => "category_key"} }
+
+      it "returns the category key" do
+        render
+        expect(serialized_contact_account[:category_key]).to eq(category.key)
+      end
+
+      it "returns the same key in every locale" do
+        I18n.with_locale(:it) { render }
+        expect(serialized_contact_account[:category_key]).to eq(category.key)
+      end
+
+      it "eager loads categories" do
+        expect { render }.to make.db_queries.with(
+          "ContactAccountCategory Load" => 1
+        )
+      end
+    end
+  end
 end

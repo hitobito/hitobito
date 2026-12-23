@@ -47,7 +47,7 @@ if ENV['PROMETHEUS_EXPORTER_HOST']
     PrometheusExporter::Instrumentation::Puma.start
   end
 
-  on_worker_boot do
+  before_worker_boot do
     require 'prometheus_exporter/instrumentation'
     PrometheusExporter::Instrumentation::Process.start(
       type: 'puma_worker',

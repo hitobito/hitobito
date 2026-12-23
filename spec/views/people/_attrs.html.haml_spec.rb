@@ -4,36 +4,44 @@
 #  https://github.com/hitobito/hitobito.
 
 require "spec_helper"
+
 describe "people/_attrs.html.haml" do
-  let(:top_group) { groups(:top_group) }
-  let(:group) { groups(:bottom_layer_one) }
+  subject(:dom) do
+    render
+    Capybara.string(rendered)
+  end
+
   let(:person) { people(:bottom_member) }
   let(:current_user) { people(:top_leader) }
 
-  subject do
-    render
-    Capybara::Node::Simple.new(@rendered)
-  end
-
   before do
-    assign(:group, group)
+    assign(:group, groups(:bottom_layer_one))
     assign(:qualifications, [])
     assign(:tags, [])
-    person.phone_numbers.create(label: "private phone", public: false)
-    allow(view).to receive_messages(parent: top_group)
-    allow(view).to receive_messages(entry: PersonDecorator.decorate(person))
+    Fabricate(:phone_number, contactable: person, number: "+41 77 123 45 67", public: false)
+    allow(view).to receive_messages(
+      parent: groups(:top_group),
+      entry: PersonDecorator.decorate(person),
+      current_user:
+    )
     allow(controller).to receive(:current_user).and_return(current_user)
-    allow(view).to receive(:current_user).and_return(current_user)
+    allow(view).to receive(:can?).and_call_original
+    allow(view).to receive(:cannot?).and_call_original
   end
 
-  context "viewed by top leader" do
-    let(:current_user) { people(:top_leader) }
+  context "show full" do
+    before do
+      allow(view).to receive(:can?).with(:show_full, anything).and_return(true)
+      allow(view).to receive(:can?).with(:show_details, anything).and_return(true)
+      allow(view).to receive(:cannot?).with(:show_details, anything).and_return(false)
+    end
 
     it "shows roles" do
       is_expected.to have_content "Aktive Rollen"
     end
-    it "does show detailed contact info" do
-      is_expected.to have_content "private phone"
+
+    it "shows private contact data" do
+      is_expected.to have_content "+41 77 123 45 67"
     end
 
     it "shows person number" do
@@ -42,46 +50,85 @@ describe "people/_attrs.html.haml" do
     end
   end
 
-  context "viewed by person in same group" do
-    let(:person) { Fabricate(Group::BottomGroup::Member.name.to_s, group: groups(:bottom_group_one_one)).person.reload }
-    let(:current_user) {
-      Fabricate(Group::BottomGroup::Member.name.to_s, group: groups(:bottom_group_one_one)).person.reload
-    }
+  context "show details" do
+    before do
+      allow(view).to receive(:can?).with(:show_full, anything).and_return(false)
+      allow(view).to receive(:can?).with(:show_details, anything).and_return(true)
+      allow(view).to receive(:cannot?).with(:show_details, anything).and_return(false)
+    end
 
     it "does not show roles" do
-      a = Ability.new(current_user)
-      expect(a.can?(:show_full, person)).to be_falsey
       is_expected.not_to have_content "Aktive Rollen"
     end
 
-    it "does show detailed contact info" do
-      a = Ability.new(current_user)
-      expect(a.can?(:show_details, person)).to be_truthy
-      is_expected.to have_content "private phone"
+    it "shows private contact data" do
+      is_expected.to have_content "+41 77 123 45 67"
+    end
+
+    it "shows person number" do
+      is_expected.to have_css("dt", text: "Personennummer")
+      is_expected.to have_css("dd", text: person.id.to_s)
     end
   end
 
-  context "viewed by person from other group, no layer and below full" do
-    let(:current_user) { Fabricate(Group::BottomGroup::Member.name.to_s, group: groups(:bottom_group_one_one)).person }
+  context "without show full or show details" do
+    before do
+      allow(view).to receive(:can?).with(:show_full, anything).and_return(false)
+      allow(view).to receive(:can?).with(:show_details, anything).and_return(false)
+      allow(view).to receive(:cannot?).with(:show_details, anything).and_return(true)
+    end
 
-    it "does not show detailed contact info" do
-      expect(person.phone_numbers.first.public?).to be_falsey
-      is_expected.not_to have_content "private phone"
+    it "does not show roles" do
+      is_expected.not_to have_content "Aktive Rollen"
+    end
+
+    it "does not show private contact data" do
+      is_expected.not_to have_content "+41 77 123 45 67"
+    end
+
+    it "does not show person number" do
+      is_expected.not_to have_css("dt", text: "Personennummer")
     end
   end
 
-  it "renders participation_aside partial for each participation event type" do
-    travel_to "2012-01-01"
-    Event::Participation.create!(event: events(:top_event), person: person, active: true)
+  describe "upcoming participations" do
+    before { travel_to "2012-01-01" }
 
-    allow(view).to receive(:render).and_call_original
-    render
+    it "shows each participation by event type" do
+      Fabricate(:event_participation, event: events(:top_event), participant: person, active: true)
 
-    expect(view).to have_received(:render).with("participation_aside",
-      anything).twice
-    expect(view).to have_received(:render).with("participation_aside",
-      hash_including(title: "Meine nächsten Kurse")).once
-    expect(view).to have_received(:render).with("participation_aside",
-      hash_including(title: "Meine nächsten Anlässe")).once
+      courses_section = dom.find("section", text: "Meine nächsten Kurse")
+      events_section = dom.find("section", text: "Meine nächsten Anlässe")
+
+      expect(courses_section).to have_text "Top Course"
+      expect(courses_section).not_to have_text "Top Event"
+      expect(events_section).to have_text "Top Event"
+      expect(events_section).not_to have_text "Top Course"
+    end
+
+    context "people managers enabled" do
+      let(:managed) do
+        Fabricate(:person, first_name: "Kevin").tap { |managed| PeopleManager.create!(manager: person, managed:) }
+      end
+
+      before do
+        allow_any_instance_of(FeatureGate).to receive(:enabled?).and_call_original
+        allow_any_instance_of(FeatureGate).to receive(:enabled?)
+          .with("people.people_managers").and_return(true)
+      end
+
+      it "shows participations of manageds" do
+        Fabricate(
+          :event_participation,
+          event: events(:top_event),
+          participant: managed,
+          active: true
+        )
+
+        section = dom.find("section", text: "Nächste Anlässe der Kinder")
+        expect(section).to have_content "Top Event"
+        expect(section).to have_content "Kevin"
+      end
+    end
   end
 end

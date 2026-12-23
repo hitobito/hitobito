@@ -52,6 +52,12 @@ shared_examples "group types" do |options|
         end
       end
 
+      it "has a plural label in all languages" do
+        Settings.application.languages.to_hash.each_key do |locale|
+          I18n.with_locale(locale) { expect { group.label_plural }.not_to raise_error }
+        end
+      end
+
       unless group.layer?
         it "only layer groups may contain layer children" do
           expect(group.possible_children.select(&:layer)).to be_empty

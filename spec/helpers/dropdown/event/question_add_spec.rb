@@ -47,10 +47,10 @@ describe Dropdown::Event::QuestionAdd do
 
     context "with alphabetic sort turned on" do
       around do |example|
-        original = Event::Question.list_alphabetically
-        Event::Question.list_alphabetically = true
+        original = Event::Question.default_sort_alphabetically
+        Event::Question.default_sort_alphabetically = true
         example.run
-        Event::Question.list_alphabetically = original
+        Event::Question.default_sort_alphabetically = original
       end
 
       it "renders templates in alphabetical order" do

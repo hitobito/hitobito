@@ -639,13 +639,25 @@ describe Event do
       expect(event.reload.public_send(association).map(&:question)).to eq %w[B A]
     end
 
-    it "sorts alphabetically when list_alphabetically is set" do
-      Event::Question.list_alphabetically = true
+    it "sorts alphabetically when default_sort_alphabetically is set" do
+      Event::Question.default_sort_alphabetically = true
       create_question("B")
       create_question("A")
       expect(event.reload.public_send(association).map(&:question)).to eq %w[A B]
     ensure
-      Event::Question.list_alphabetically = false
+      Event::Question.default_sort_alphabetically = false
+    end
+
+    it "sorts by position, then alphabetically when default_sort_alphabetically is set" do
+      Event::Question.default_sort_alphabetically = true
+      create_question("D")
+      create_question("C")
+      create_question("A")
+      create_question("B")
+      create_question("E", position: 1)
+      expect(event.reload.public_send(association).map(&:question)).to eq %w[E A B C D]
+    ensure
+      Event::Question.default_sort_alphabetically = false
     end
   end
 

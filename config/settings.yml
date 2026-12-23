@@ -202,7 +202,7 @@ event:
       enabled: true
     comment_required_if_not_qualified: false
   questions:
-    list_alphabetically: false
+    default_sort_alphabetically: false
   use_contact_as_reply_to: false
 
 downloads:

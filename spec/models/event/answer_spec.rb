@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2020, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -40,13 +40,14 @@ describe Event::Answer do
   context ".list" do
     context "with alphabetic sort turned on" do
       around do |example|
-        original = Event::Question.list_alphabetically
-        Event::Question.list_alphabetically = true
+        original = Event::Question.default_sort_alphabetically
+        Event::Question.default_sort_alphabetically = true
         example.run
-        Event::Question.list_alphabetically = original
+        Event::Question.default_sort_alphabetically = original
       end
 
-      it "orders by questions and includes translations" do
+      it "orders questions without position alphabetically and includes translations" do
+        Event::Question.update_all(position: nil)
         participation.init_answers
         ids = participation.answers.pluck(:id)
 

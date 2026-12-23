@@ -133,12 +133,11 @@ describe Event::Question::VisibleList do
 
     describe "loading, ordering and chaching" do
       it "orders questions the same way as Event::Question.list" do
-        Event::Question.list_alphabetically = true
+        cook_question.update!(position: 2)
+        unconfigured_question.update!(position: 1)
         list = described_class.new(event:, ability: Ability.new(people(:top_leader)))
 
-        expect(list.questions.map(&:question)).to eq ["Cook question", "Unconfigured question"]
-      ensure
-        Event::Question.list_alphabetically = false
+        expect(list.questions.map(&:question)).to eq ["Unconfigured question", "Cook question"]
       end
 
       it "only queries question_visibilities once, not per question" do

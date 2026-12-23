@@ -15,7 +15,7 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.0.0",
     "@hotwired/stimulus": "^3.2.2",
-    "@hotwired/turbo-rails": "8.0.23",
+    "@hotwired/turbo-rails": "^8.0.23",
     "@popperjs/core": "^2.11.6",
     "@rails/actiontext": "~8.1.4",
     "@stimulus-components/rails-nested-form": "^5.0.0",
@@ -35,7 +35,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "coffeescript": "1.12.7",
-    "esbuild": "0.28.2",
+    "esbuild": "~0.28.2",
     "glob": "^14.0.6",
     "prettier": "^3.10.2",
     "sass": "^1.49.7",
@@ -48,8 +48,7 @@
     "cross-spawn": "^7.1.1",
     "source-map-js": "^1.2.2",
     "immutable": "^4.3.9",
-    "jquery": "^3.7.1",
-    "@hotwired/turbo": "8.0.23"
+    "jquery": "^3.7.1"
   },
   "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba"
 }

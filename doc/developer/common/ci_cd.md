@@ -64,11 +64,17 @@ die Tests aller Wagons gegen den geänderten Core laufen.
 [Renovate](https://docs.renovatebot.com/) erstellt Pull Requests für Gem-Updates, konfiguriert in
 [renovate.json](https://github.com/hitobito/hitobito/blob/master/.github/renovate.json).
 
-* Aktiviert ist vorerst nur `brakeman`. Für weitere Gems müssten zusätzliche `packageRule`
-  Einträge erfasst werden.
+* Minor- und Patch-Updates kommen gebündelt in je einem Pull Request für Gems und npm-Pakete,
+  jeweils in der Nacht auf Montag. Major-Updates erscheinen im Dependency Dashboard und werden
+  erst nach dem Anwählen dort erstellt.
+* Renovate aktualisiert nur innerhalb der Constraints im `Gemfile`. Exakte npm-Versionen in der
+  `package.json` bleiben stehen. Um ein Gem zu sperren, wird es gepinnt und der Grund als
+  Kommentar dazugeschrieben. Security-Fixes heben einen Pin trotzdem an.
+* Security-Fixes und `brakeman` werden jede Nacht geprüft, die Lockfile-Maintenance läuft am
+  Ersten jedes Monats und wird nicht automatisch gemergt.
 * Ein Release wird erst nach 7 Tagen vorgeschlagen, passend zum `cooldown` in der `Gemfile`.
-* Renovate erstellt, aktualisiert und mergt Pull Requests nur zwischen 22 und 4 Uhr, damit die
-  Wagon-Tests tagsüber keine Runner belegen.
+* Renovate erstellt und aktualisiert Pull Requests nur zwischen 0 und 4 Uhr und hält höchstens
+  drei gleichzeitig offen, damit die Wagon-Tests tagsüber keine Runner belegen.
 * Die Pull Requests werden automatisch gemergt, sobald alle Checks der Branch Protection Rule grün
   sind. Die Wagon-Tests laufen dafür ohne Label, weil jeder Push auf einen `renovate/*` Branch sie
   auslöst.

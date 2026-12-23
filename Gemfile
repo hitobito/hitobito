@@ -68,7 +68,7 @@ gem "parallel"
 gem "paranoia"
 gem "pg"
 gem "phonelib"
-gem "prawn"
+gem "prawn", "< 2.5" # 2.5 requires ttfunk 1.8, see ttfunk below
 gem "prawn-markup"
 gem "prawn-table"
 gem "prometheus_exporter"
@@ -95,7 +95,7 @@ gem "simple_xlsx_reader" # import data from xlsx files (used in some wagons)
 gem "sorted_set"
 gem "strip_attributes" # strip whitespace of attributes
 gem "truemail"
-gem "ttfunk", "< 1.8.0"
+gem "ttfunk", "< 1.8.0" # 1.8.0 embeds some fonts incorrectly, see https://github.com/prawnpdf/prawn/issues/1346
 gem "turbo-rails"
 gem "validates_by_schema", "~> 0.3.0" # 0.5.1 does not work well with wagons / wagon-migrations
 gem "validates_zipcode", "0.5.4" # 0.6.0 rejects zip codes the person import has accepted so far

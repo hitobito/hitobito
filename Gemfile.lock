@@ -938,7 +938,7 @@ DEPENDENCIES
   pdf-inspector
   pg
   phonelib
-  prawn
+  prawn (< 2.5)
   prawn-markup
   prawn-table
   prometheus_exporter

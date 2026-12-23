@@ -179,41 +179,129 @@ describe PersonDecorator, :draper_with_helpers do
       expect(subject.upcoming_events).to be_empty
     end
 
-    describe "#upcoming_participations" do
-      subject(:upcoming_participations) { decorator.upcoming_participations }
-
-      it "returns participations that are active" do
-        dates = [Fabricate(:event_date, start_at: 2.days.from_now, finish_at: 5.days.from_now)]
-        event = Fabricate(:event, groups: [groups(:top_layer)], dates: dates)
-        participation = Fabricate(:event_participation, event: event, participant: person, active: true)
-
-        is_expected.to eq [participation]
+    describe "#upcoming_participations_by_event_type" do
+      subject(:upcoming_participations_by_event_type) do
+        decorator.upcoming_participations_by_event_type
       end
 
-      it "does not return past events" do
-        dates = [Fabricate(:event_date, start_at: 10.days.ago, finish_at: 8.days.ago)]
-        event = Fabricate(:event, groups: [groups(:top_layer)], dates: dates)
-        Fabricate(:event_participation, event: event, participant: person, active: true)
+      let!(:course_participation) do
+        Fabricate(
+          :event_participation,
+          event: events(:top_course),
+          participant: person,
+          active: true
+        )
+      end
+      let!(:event_participation) do
+        Fabricate(
+          :event_participation,
+          event: events(:top_event),
+          participant: person,
+          active: true
+        )
+      end
+
+      before do
+        event_dates(:first).update!(start_at: 2.days.from_now)
+        event_dates(:second).update!(start_at: 2.days.from_now)
+      end
+
+      it "returns active participations grouped by event class" do
+        is_expected.to match({
+          Event => [event_participation],
+          Event::Course => [course_participation]
+        })
+      end
+
+      it "does not return inactive participations" do
+        course_participation.update_column(:active, false)
+        event_participation.update_column(:active, false)
 
         is_expected.to be_empty
       end
+
+      it "does not return past events" do
+        course_participation.event.dates.update_all(start_at: 10.days.ago)
+
+        is_expected.to match({
+          Event => [event_participation]
+        })
+      end
     end
-  end
 
-  describe "#upcoming_participations_grouped" do
-    subject(:upcoming_participations_grouped) { decorator.upcoming_participations_grouped }
+    describe "#upcoming_manageds_participations_by_event" do
+      subject(:upcoming_manageds_participations_by_event) do
+        decorator.upcoming_manageds_participations_by_event.transform_keys(&:object)
+      end
 
-    it "returns #upcoming_participations grouped by event class" do
-      participation1 = Event::Participation.new(event: EventDecorator.new(Event.new))
-      participation2 = Event::Participation.new(event: EventDecorator.new(Event::Course.new))
-      participation3 = Event::Participation.new(event: EventDecorator.new(Event.new))
-      allow(decorator).to receive(:upcoming_participations)
-        .and_return([participation1, participation2, participation3])
+      let(:managed) do
+        Fabricate(:person).tap { |managed| PeopleManager.create!(manager: person, managed:) }
+      end
+      let(:other_managed) do
+        Fabricate(:person).tap { |managed| PeopleManager.create!(manager: person, managed:) }
+      end
+      let!(:managed_course_participation) do
+        Fabricate(
+          :event_participation,
+          event: events(:top_course),
+          participant: managed,
+          active: true
+        )
+      end
+      let!(:other_managed_course_participation) do
+        Fabricate(
+          :event_participation,
+          event: events(:top_course),
+          participant: other_managed,
+          active: true
+        )
+      end
+      let!(:managed_event_participation) do
+        Fabricate(
+          :event_participation,
+          event: events(:top_event),
+          participant: managed,
+          active: true
+        )
+      end
 
-      is_expected.to match({
-        Event => [participation1, participation3],
-        Event::Course => [participation2]
-      })
+      before do
+        event_dates(:first).update!(start_at: 2.days.from_now)
+        event_dates(:second).update!(start_at: 2.days.from_now)
+      end
+
+      it "returns active participations of manageds grouped by event" do
+        is_expected.to match({
+          events(:top_course) => match_array(
+            [managed_course_participation, other_managed_course_participation]
+          ),
+          events(:top_event) => [managed_event_participation]
+        })
+      end
+
+      it "does not return inactive participations" do
+        managed_course_participation.update_column(:active, false)
+        other_managed_course_participation.update_column(:active, false)
+        managed_event_participation.update_column(:active, false)
+
+        is_expected.to be_empty
+      end
+
+      it "does not return past events" do
+        events(:top_course).dates.update_all(start_at: 10.days.ago)
+
+        is_expected.to match({
+          events(:top_event) => [managed_event_participation]
+        })
+      end
+
+      context "without show permission" do
+        let(:current_user) { Fabricate(:person) }
+
+        it "does not return participation" do
+          is_expected.to be_empty
+        end
+      end
     end
   end
 

@@ -1,0 +1,13 @@
+-#  Copyright (c) 2026, Jungwacht Blauring Schweiz. This file is part of
+-#  hitobito and licensed under the Affero General Public License version 3
+-#  or later. See the COPYING file at the top-level directory or at
+-#  https://github.com/hitobito/hitobito.
+
+= section_table(title, collection) do |event, participations|
+  %td
+    %strong= event.labeled_link
+    - participations.each do |participation|
+      %br
+      = participation.to_s
+      = participation.labeled_link(participation.list_roles)
+  %td= event.dates_full

@@ -140,14 +140,17 @@ class PersonDecorator < ApplicationDecorator
     @upcoming_events ||= EventDecorator.decorate_collection(event_queries.upcoming_events)
   end
 
-  def upcoming_participations
-    @upcoming_participations ||=
+  def upcoming_participations_by_event_type
+    @upcoming_participations_by_event_type ||=
       Event::ParticipationDecorator.decorate_collection(event_queries.upcoming_participations)
+        .group_by { |p| p.event.object.class }
   end
 
-  def upcoming_participations_grouped
-    @upcoming_participations_grouped ||=
-      upcoming_participations.group_by { |p| p.event.object.class }
+  def upcoming_manageds_participations_by_event
+    @upcoming_manageds_participations_by_event ||=
+      Event::ParticipationDecorator.decorate_collection(
+        event_queries.upcoming_manageds_participations.select { |p| can?(:show, p) }
+      ).group_by(&:event)
   end
 
   def last_role_new_link(group)
@@ -175,10 +178,7 @@ class PersonDecorator < ApplicationDecorator
   end
 
   def login_status_icon(login_status = object.login_status)
-    h.icon(
-      login_status_icons.fetch(login_status),
-      login_status_icon_options(login_status)
-    )
+    h.icon(login_status_icons.fetch(login_status), login_status_icon_options(login_status))
   end
 
   private

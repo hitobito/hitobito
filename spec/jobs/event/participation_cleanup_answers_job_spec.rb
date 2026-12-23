@@ -24,13 +24,13 @@ describe Event::ParticipationCleanupAnswersJob do
   end
 
   context "with cutoff" do
-    let(:cutoff) { 3 }
+    let(:cutoff) { "P3M" }
     let(:start_at) { event.dates.first.start_at }
-    let(:cutoff_date) { start_at + cutoff.months }
+    let(:cutoff_date) { start_at + 3.months }
 
     before do
       allow(Settings.event.participations)
-        .to receive(:delete_answers_after_months).and_return(cutoff)
+        .to receive(:delete_answers_after_duration).and_return(cutoff)
     end
 
     it "keeps answer when running before cutoff date" do

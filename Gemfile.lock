@@ -748,13 +748,13 @@ GEM
       logger (~> 1.4)
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
-    sentry-delayed_job (6.7.0)
+    sentry-delayed_job (7.3.0)
       delayed_job (>= 4.0)
-      sentry-ruby (~> 6.7.0)
-    sentry-rails (6.7.0)
+      sentry-ruby (~> 7.3.0)
+    sentry-rails (7.3.0)
       railties (>= 5.2.0)
-      sentry-ruby (~> 6.7.0)
-    sentry-ruby (6.7.0)
+      sentry-ruby (~> 7.3.0)
+    sentry-ruby (7.3.0)
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
       logger

@@ -243,14 +243,9 @@ describe RoleListsController do
       end
     end
 
-    it "handles successul and failed move" do
+    it "handles successful and failed move" do
       allow_any_instance_of(Role).to receive(:save) do |role|
-        if @saved
-          false
-        else
-          @saved = true
-          role.save!
-        end
+        (role.person_id == person2.id) ? false : role.save!
       end
       expect do
         put :update, params: {

@@ -120,6 +120,11 @@
           "type": "string",
           "readable": true,
           "description": null
+        },
+        "category_key": {
+          "type": "string",
+          "readable": true,
+          "description": null
         }
       },
       "sorts": {
@@ -456,6 +461,11 @@
       },
       "extra_attributes": {
         "category_name": {
+          "type": "string",
+          "readable": true,
+          "description": null
+        },
+        "category_key": {
           "type": "string",
           "readable": true,
           "description": null
@@ -3665,6 +3675,11 @@
           "type": "string",
           "readable": true,
           "description": null
+        },
+        "category_key": {
+          "type": "string",
+          "readable": true,
+          "description": null
         }
       },
       "sorts": {
@@ -4354,6 +4369,11 @@
       },
       "extra_attributes": {
         "category_name": {
+          "type": "string",
+          "readable": true,
+          "description": null
+        },
+        "category_key": {
           "type": "string",
           "readable": true,
           "description": null

@@ -25,6 +25,10 @@ module ContactAccountResource
 
     extra_attribute(:category_name, :string) { @object.category&.name }
     on_extra_attribute(:category_name) { |scope| scope.includes(category: :translations) }
+    # The key is read-only once a category exists and is not translated, so API
+    # consumers can identify a category across locales and instances.
+    extra_attribute(:category_key, :string) { @object.category&.key }
+    on_extra_attribute(:category_key) { |scope| scope.includes(:category) }
   end
 
   def authorize_create(model)

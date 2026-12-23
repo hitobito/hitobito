@@ -44,16 +44,14 @@ describe Event::ParticipationContactDatasController do
         group.layer_group.update(privacy_policy: image)
       end
 
-      it "creates person if privacy policy is accepted" do
+      it "stores privacy policy acceptance if accepted" do
         course.update!(required_contact_attrs: [])
 
         patch :update, params: {
           group_id: group.id,
           event_id: course.id,
           event_participation_contact_data: {
-            email: top_leader.email,
-            first_name: top_leader.first_name,
-            last_name: "NewName",
+            nickname: "NewName",
             privacy_policy_accepted: "1"
           },
           event_role: {
@@ -65,16 +63,14 @@ describe Event::ParticipationContactDatasController do
         expect(top_leader.reload.privacy_policy_accepted).to be_present
       end
 
-      it "does not create a person if privacy policy is not accepted" do
+      it "does not store privacy policy acceptance if not accepted" do
         course.update!(required_contact_attrs: [])
 
         patch :update, params: {
           group_id: group.id,
           event_id: course.id,
           event_participation_contact_data: {
-            email: top_leader.email,
-            first_name: top_leader.first_name,
-            last_name: "NewName",
+            nickname: "NewName",
             privacy_policy_accepted: "0"
           },
           event_role: {
@@ -90,7 +86,9 @@ describe Event::ParticipationContactDatasController do
       end
     end
 
-    it "validates default attrs" do
+    it "validates default attrs blank in profile" do
+      top_leader.update_columns(email: nil, first_name: nil, last_name: nil, nickname: "Foo")
+
       patch :update, params: {
         group_id: group.id,
         event_id: course.id,
@@ -106,9 +104,7 @@ describe Event::ParticipationContactDatasController do
         group_id: group.id,
         event_id: course.id,
         event_participation_contact_data: {
-          email: top_leader.email,
-          first_name: top_leader.first_name,
-          last_name: "NewName",
+          nickname: "NewName",
           phone_numbers_attributes: {}
         },
         event_role: {
@@ -126,9 +122,7 @@ describe Event::ParticipationContactDatasController do
         group_id: group.id,
         event_id: course.id,
         event_participation_contact_data: {
-          email: top_leader.email,
-          first_name: top_leader.first_name,
-          last_name: "NewName",
+          nickname: "NewName",
           phone_numbers_attributes: {
             "1" => {id: number.id, label: number.label, number: "+41791111111", _destroy: false}
           }
@@ -138,7 +132,7 @@ describe Event::ParticipationContactDatasController do
         }
       }
       expect(entry).to have(0).errors
-      expect(top_leader.reload.last_name).to eq "NewName"
+      expect(top_leader.reload.nickname).to eq "NewName"
     end
 
     it "stores canton on person if valid" do

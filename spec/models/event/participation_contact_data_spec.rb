@@ -11,9 +11,7 @@ describe Event::ParticipationContactData do
 
   let(:attributes) do
     h = ActiveSupport::HashWithIndifferentAccess.new
-    h.merge({first_name: "John", last_name: "Gonzales",
-      email: "top_leader@example.com",
-      nickname: ""})
+    h.merge({email: "top_leader@example.com", nickname: ""})
   end
 
   context "validations" do
@@ -21,7 +19,7 @@ describe Event::ParticipationContactData do
       contact_data = participation_contact_data(attributes)
       event.update!(required_contact_attrs: ["nickname"])
 
-      expect(contact_data).not_to be_valid
+      expect(contact_data).to be_invalid
       expect(contact_data.errors.full_messages.first).to eq("Übername muss ausgefüllt werden")
     end
 
@@ -30,7 +28,7 @@ describe Event::ParticipationContactData do
       attrs[:birthday] = "invalid"
       contact_data = participation_contact_data(attrs)
 
-      expect(contact_data).not_to be_valid
+      expect(contact_data).to be_invalid
       expect(contact_data.errors.full_messages.first).to eq("Geburtstag ist kein gültiges Datum")
     end
 
@@ -38,7 +36,7 @@ describe Event::ParticipationContactData do
       contact_data = participation_contact_data(attributes)
       event.update!(required_contact_attrs: ["phone_numbers"])
 
-      expect(contact_data).not_to be_valid
+      expect(contact_data).to be_invalid
       expect(contact_data.errors.full_messages.first).to eq("Telefonnummern muss ausgefüllt werden")
     end
 
@@ -54,7 +52,7 @@ describe Event::ParticipationContactData do
                           "_destroy" => "1", "id" => existing_number.id}
 
       contact_data = participation_contact_data(attributes.merge(phone_numbers_attributes: {0 => destroy_a_number}))
-      expect(contact_data).not_to be_valid
+      expect(contact_data).to be_invalid
 
       contact_data = participation_contact_data(attributes.merge(phone_numbers_attributes: {0 => add_a_number,
                                                                                             1 => destroy_a_number}))
@@ -73,20 +71,53 @@ describe Event::ParticipationContactData do
     it "ignores required marks of the person" do
       person.define_singleton_method(:mark_as_required?) { |_attr| true }
 
-      expect(participation_contact_data(attributes).mark_as_required?(:birthday)).to eq(false)
+      expect(participation_contact_data(attributes).mark_as_required?(:birthday)).to be_falsey
+    end
+  end
+
+  context "#required_attrs" do
+    it "excludes profile only attrs present in profile" do
+      expect(participation_contact_data(attributes).required_attrs).not_to include(:first_name)
+    end
+
+    it "includes profile only attrs blank in profile" do
+      person.update_columns(first_name: nil)
+
+      expect(participation_contact_data(attributes).required_attrs).to include(:first_name)
+    end
+  end
+
+  context "profile only validation" do
+    it "is invalid when changing profile only attr present in profile" do
+      contact_data = participation_contact_data(attributes.merge(last_name: "Whoops, I don't know how the form works"))
+
+      expect(contact_data).to be_invalid
+    end
+
+    it "is valid when profile only attr is blank in profile" do
+      person.update_columns(birthday: nil)
+      contact_data = participation_contact_data(attributes.merge(birthday: "1.1.2000"))
+
+      expect(contact_data).to be_valid
+    end
+
+    it "is valid when attr is not profile only" do
+      person.update_columns(nickname: "Actually I do have a nickname")
+      contact_data = participation_contact_data(attributes.merge(nickname: "I want a different nickname"))
+
+      expect(contact_data).to be_valid
     end
   end
 
   context "update person data" do
     it "updates person attributes" do
-      contact_data = participation_contact_data(attributes)
+      contact_data = participation_contact_data(attributes.merge(nickname: "Foo"))
 
       contact_data.save
 
       person.reload
 
-      expect(person.first_name).to eq("John")
-      expect(person.last_name).to eq("Gonzales")
+      expect(person.nickname).to eq("Foo")
     end
 
     it "updates person language" do

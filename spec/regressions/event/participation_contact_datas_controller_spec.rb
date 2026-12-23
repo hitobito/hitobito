@@ -26,9 +26,9 @@ describe Event::ParticipationContactDatasController, type: :controller do
       get :edit, params: {group_id: course.groups.first.id, event_id: course.id,
                           event_role: {type: "Event::Course::Role::Participant"}}
 
-      expect(dom).to have_selector("input#event_participation_contact_data_first_name")
-      expect(dom).to have_selector("input#event_participation_contact_data_last_name")
-      expect(dom).to have_selector("input#event_participation_contact_data_email")
+      expect(dom).to have_text(person.first_name)
+      expect(dom).to have_text(person.last_name)
+      expect(dom).to have_text(person.email)
       expect(dom).to have_selector("#additional_emails_fields")
       expect(dom).to have_selector("#phone_numbers_fields")
 
@@ -37,18 +37,43 @@ describe Event::ParticipationContactDatasController, type: :controller do
       expect(dom).to have_no_selector("#social_accounts_fields")
     end
 
+    it "does not render empty name fieldset if all name fields are locked or hidden" do
+      course.update!({hidden_contact_attrs: %w[nickname company_name]})
+
+      get :edit, params: {group_id: course.groups.first.id, event_id: course.id,
+                          event_role: {type: "Event::Course::Role::Participant"}}
+
+      expect(dom).to have_text(person.first_name)
+      expect(dom.first("fieldset").native.inner_html.strip).to be_present
+    end
+
+    it "renders name fieldset with first and last name inputs if blank in profile" do
+      person.update_columns(first_name: nil, last_name: nil, nickname: "Topper")
+      course.update!({hidden_contact_attrs: %w[nickname company_name]})
+
+      get :edit, params: {group_id: course.groups.first.id, event_id: course.id,
+                          event_role: {type: "Event::Course::Role::Participant"}}
+
+      expect(dom).to have_selector("fieldset input#event_participation_contact_data_first_name")
+      expect(dom).to have_selector("fieldset input#event_participation_contact_data_last_name")
+    end
+
     it "shows all contact fields by default" do
       get :edit, params: {group_id: course.groups.first.id, event_id: course.id,
                           event_role: {type: "Event::Course::Role::Participant"}}
 
-      contact_attrs = [:first_name, :last_name, :nickname,
+      contact_attrs = [:nickname,
         :company_name, :zip_code, :town,
         :gender_w, :gender_m, :gender_,
-        :birthday, :email]
+        :birthday]
 
       contact_attrs.each do |a|
         expect(dom).to have_selector("input#event_participation_contact_data_#{a}")
       end
+
+      expect(dom).to have_text(person.first_name)
+      expect(dom).to have_text(person.last_name)
+      expect(dom).to have_text(person.email)
 
       expect(dom).to have_selector("input#event_participation_contact_data_street")
       expect(dom).to have_selector("input#event_participation_contact_data_housenumber")
@@ -89,9 +114,7 @@ describe Event::ParticipationContactDatasController, type: :controller do
     end
 
     it "updates person attributes and redirects to event questions" do
-      contact_data_params = {first_name: "Hans", last_name: "Gugger",
-                             email: "dude@example.com", nickname: "Jojo",
-                             street: "Street", housenumber: "33"}
+      contact_data_params = {nickname: "Jojo", street: "Street", housenumber: "33"}
 
       post :update,
         params: {group_id: group.id, event_id: course.id,
@@ -107,9 +130,6 @@ describe Event::ParticipationContactDatasController, type: :controller do
 
       person.reload
       expect(person.nickname).to eq("Jojo")
-
-      person.confirm
-      expect(person.email).to eq("dude@example.com")
     end
   end
 end

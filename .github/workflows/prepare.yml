@@ -62,9 +62,16 @@ jobs:
           fi
           git submodule foreach "git merge --ff-only" && git submodule status
 
-      - name: "Set up Ruby"
+      - name: "Read tool versions"
+        id: toolVersions
+        uses: hitobito/hitobito/.github/actions/read-tool-versions@master
+        with:
+          working-directory: hitobito
+
+      - name: "Set up Ruby ${{ steps.toolVersions.outputs.ruby }}"
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: ${{ steps.toolVersions.outputs.ruby }}
           working-directory: hitobito
 
       - name: "Install and configure dependencies"

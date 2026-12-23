@@ -122,9 +122,16 @@ runs:
         token: ${{ inputs.github_token }}
         path: "hitobito"
 
-    - name: "Set up Ruby"
+    - name: "Read tool versions"
+      id: toolVersions
+      uses: ./.hitobito_core_repo/.github/actions/read-tool-versions
+      with:
+        working-directory: hitobito
+
+    - name: "Set up Ruby ${{ steps.toolVersions.outputs.ruby }}"
       uses: ruby/setup-ruby@v1
       with:
+        ruby-version: ${{ steps.toolVersions.outputs.ruby }}
         working-directory: hitobito
 
     - name: 'Configure Bundler'
@@ -133,10 +140,10 @@ runs:
       working-directory: hitobito
       shell: bash
 
-    - name: "Set up Node"
+    - name: "Set up Node ${{ steps.toolVersions.outputs.node }}"
       uses: actions/setup-node@v6
       with:
-        node-version: "22"
+        node-version: ${{ steps.toolVersions.outputs.node }}
 
     - name: "Setup OS"
       run: |

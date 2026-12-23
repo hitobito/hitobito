@@ -47,14 +47,14 @@ jobs:
       - name: 'Checkout'
         uses: actions/checkout@v6
 
-      - name: Read .tool-versions
-        uses: marocchino/tool-versions-action@v1
-        id: readToolVersions
+      - name: 'Read tool versions'
+        id: toolVersions
+        uses: ./.github/actions/read-tool-versions
 
-      - name: 'Set up Node.js'
+      - name: 'Set up Node.js ${{ steps.toolVersions.outputs.node }}'
         uses: actions/setup-node@v6
         with:
-          node-version: ${{ steps.readToolVersions.outputs.nodejs }}
+          node-version: ${{ steps.toolVersions.outputs.node }}
 
       - name: 'Yarn install'
         run: |

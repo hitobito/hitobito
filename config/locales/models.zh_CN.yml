@@ -127,9 +127,6 @@ zh_CN:
               not_after_start: '必须在之后 "from"'
         event/question:
           attributes:
-            choices:
-              requires_more_than_one_choice: '至少包含两个'
-              requires_exactly_one_choice: 'muss genau eine Antwort enthalten'
             question:
               application_blank: für Anmeldeangabe muss ausgefüllt werden
               admin_blank: für Administationsangabe muss ausgefüllt werden

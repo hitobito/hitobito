@@ -22,11 +22,19 @@ Die Konfiguration liegt in [.github/renovate.json](../../../.github/renovate.jso
 
 - ➕ Minor- und Patch-Updates von Bundler und npm laufen wöchentlich über einen Branch, ein
   Wagon-Testlauf pro Woche statt einer pro Gem.
-- ➕ Lockfile-Maintenance aktualisiert wöchentlich auch transitive Dependencies.
-- ➕ Security-Fixes kommen sofort, Minor und Patch werden automatisch gemerged.
+- ➕ Renovate aktualisiert nur innerhalb der Constraints im `Gemfile` und lässt exakte
+  npm-Versionen stehen. Ein Pin sperrt ein Gem, der Grund steht als Kommentar daneben.
+- ➕ Lockfile-Maintenance aktualisiert monatlich auch transitive Dependencies.
+- ➕ Security-Fixes kommen jede Nacht, auch über einen Pin hinweg, Minor und Patch werden
+  automatisch gemerged.
 - ➕ Neue Versionen erst nach 7 Tagen, um zurückgezogene oder kompromittierte Releases abzufangen.
 - ➖ Updates landen ohne Review auf `master`.
-- ➖ Major-Updates erscheinen im Dependency Dashboard und brauchen weiterhin Handarbeit.
+- ➖ Major-Updates erscheinen im Dependency Dashboard und brauchen weiterhin Handarbeit. Bei
+  gepinnten Gems und exakten npm-Versionen erscheinen sie gar nicht.
+- ➖ Die Lockfile-Maintenance hält den Cooldown nicht ein und bringt auch Majors transitiver
+  Dependencies, ihr PR braucht ein Review.
+- ➖ Advisories, die nur im Repo eines Gems publiziert sind und nicht in der GitHub Advisory
+  Database, melden weder Dependabot noch Renovate.
 - ➖ Brakeman braucht eine eigene Regel und wird jede Nacht aktualisiert, weil der
   Security-Check die neueste Version verlangt.
 
@@ -61,6 +69,8 @@ Sicherheitslücken in Wagon-Gems sichtbar.
 - Updates landen ohne Review auf `master`, was die Specs nicht abdecken, fällt erst auf
   Integration auf.
 - Dependabot bleibt für Alerts aktiv, Dependabot Security Updates werden deaktiviert.
+- Renovate erstellt und aktualisiert Pull Requests nur nachts, höchstens drei gleichzeitig, damit
+  die Wagon-Tests tagsüber keine Runner belegen.
 - Renovate läuft als gehostete App von Mend mit Schreibrechten auf das Repo. Logs der Läufe:
   https://developer.mend.io/github/hitobito/hitobito
 

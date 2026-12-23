@@ -8,18 +8,35 @@
   },
   "vulnerabilityAlerts": {
     "enabled": true,
-    "labels": ["dependencies", "security"]
+    "labels": ["dependencies", "security"],
+    "rangeStrategy": "auto",
+    "schedule": ["* 0-3 * * *"],
+    "automergeSchedule": ["at any time"]
   },
   "timezone": "Europe/Zurich",
-  "schedule": ["* 22-23,0-3 * * *"],
-  "automergeSchedule": ["* 22-23,0-3 * * *"],
+  "schedule": ["* 0-3 * * 1"],
+  "automergeSchedule": ["* * * * 1"],
+  "updateNotScheduled": false,
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2,
   "minimumReleaseAge": "7 days",
   "internalChecksFilter": "strict",
   "rebaseWhen": "conflicted",
   "lockFileMaintenance": {
-    "enabled": false
+    "enabled": true,
+    "schedule": ["* 0-3 1 * *"],
+    "automerge": false
   },
   "packageRules": [
+    {
+      "matchManagers": ["bundler"],
+      "rangeStrategy": "in-range-only"
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchCurrentValue": "/^\\d/",
+      "rangeStrategy": "in-range-only"
+    },
     {
       "matchManagers": ["bundler"],
       "matchUpdateTypes": ["minor", "patch"],
@@ -87,7 +104,9 @@
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": true,
-      "dependencyDashboardApproval": false
+      "dependencyDashboardApproval": false,
+      "schedule": ["* 0-3 * * *"],
+      "automergeSchedule": ["at any time"]
     }
   ]
 }

@@ -32,6 +32,30 @@ namespace :tx do
     Transifex::Config.pull
   end
 
+  desc "Upload translations committed in the repository to transifex " \
+       "(TX_TOKEN=..., APPLY=1 to upload, SINCE=<commit> for new or changed keys only)"
+  task :push_translations do
+    require_relative "../transifex/translation_push"
+    require_relative "../transifex/api"
+
+    # master or an older commit of it, Transifex has the structure of master
+    branch = Transifex::Config::BRANCH
+    unless system("git merge-base --is-ancestor HEAD #{branch}")
+      abort "Translations may only be pushed from #{branch} or one of its commits."
+    end
+    token = ENV.fetch("TX_TOKEN") { abort "Set TX_TOKEN to a Transifex API token." }
+
+    apply = ENV["APPLY"] == "1"
+    since = ENV.fetch("SINCE", "")[/\S+/] # empty: all keys
+    push = Transifex::TranslationPush.new(api: Transifex::Api.new(token), since:)
+    push.run(apply:)
+    puts "Dry run, run with APPLY=1 to upload." unless apply
+    if push.missing_keys.any?
+      # fails, so the workflow push-translations retries
+      abort "#{push.missing_keys.size} keys not in Transifex yet, run again later."
+    end
+  end
+
   namespace :wagon do
     desc "Pull the translations of all wagons from transifex"
     task :pull do

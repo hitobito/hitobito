@@ -3,7 +3,7 @@
 #  Copyright (c) 2026, Die Mitte. This file is part of
 #  hitobito_die_mitte and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
-#  https://github.com/hitobito/hitobito_die_mitte.
+#  https://github.com/hitobito/hitobito.
 
 require "spec_helper"
 describe "layouts/application.html.haml" do
@@ -124,6 +124,19 @@ describe "layouts/application.html.haml" do
       it "shows general logout button on smaller screens" do
         expect(subject).to have_css("a:not(.d-md-block)", text: "Abmelden")
       end
+    end
+
+    it "shows job observation icon" do
+      render
+      expect(subject).to have_css("#page-header #job-observations-link-with-badge")
+    end
+
+    it "does not show job observations icon without index permission" do
+      allow(view).to receive(:can?).and_call_original
+      allow(view).to receive(:can?).with(:index, JobObservation).and_return(false)
+
+      render
+      expect(subject).to have_no_css("#page-header #job-observations-link-with-badge")
     end
   end
 

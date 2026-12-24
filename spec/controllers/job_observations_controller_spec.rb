@@ -30,6 +30,12 @@ describe JobObservationsController do
       expect(job_observations).to eq(expected_job_observations.sort_by(&:started_at).reverse)
       expect(job_observations).not_to include(*unexpected_job_observations)
     end
+
+    it "returns 403 without index permission" do
+      controller.current_ability.cannot(:index, JobObservation)
+
+      expect { get :index }.to raise_error(CanCan::AccessDenied)
+    end
   end
 
   context "show" do
@@ -42,6 +48,12 @@ describe JobObservationsController do
         disposition: "attachment"
       )
       expect(response).to redirect_to(generated_file_url)
+    end
+
+    it "returns 403 without index permission" do
+      controller.current_ability.cannot(:index, JobObservation)
+
+      expect { get :download, params: {id: job_observation.id} }.to raise_error(CanCan::AccessDenied)
     end
 
     it "returns 404 if person has no access" do

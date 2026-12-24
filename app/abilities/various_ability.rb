@@ -41,6 +41,10 @@ class VariousAbility < AbilityDsl::Base
     permission(:admin).may(:manage).if_course_types_present
   end
 
+  on(JobObservation) do
+    class_side(:index).everybody
+  end
+
   on(Event::KindCategory) do
     class_side(:index, :show).all
     permission(:admin).may(:manage).if_course_types_present

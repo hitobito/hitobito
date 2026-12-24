@@ -26,6 +26,7 @@ describe "invoices/_table.html.haml" do
   end
 
   it "renders extension partials" do
+    allow(view).to receive(:render_extensions).and_call_original
     expect(view).to receive(:render_extensions).with(:table_columns, locals: {t: anything})
     render
   end

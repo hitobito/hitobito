@@ -17,3 +17,4 @@
       - else
         = action_button(t('invoices.cancel'), group_invoice_run_path(group, invoice_run_id: invoice_run&.id), :'trash-alt', 'data-method': :delete, data: { checkable: true })
       = invoices_print_dropdown
+      = render_extensions :multiselect_actions

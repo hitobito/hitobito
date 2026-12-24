@@ -39,18 +39,36 @@ describe PaymentReminder do
     expect(sent.original_due_at).to eq original_due_at
   end
 
-  it "validates invoice is in state sent" do
-    reminder = Invoice.new.payment_reminders.build
-    expect(reminder).to have(1).error_on(:invoice)
-  end
+  describe "validations" do
+    it "validates invoice is in state sent" do
+      reminder = Invoice.new.payment_reminders.build
+      expect(reminder).to have(1).error_on(:invoice)
+    end
 
-  it "validates due_at is set" do
-    reminder = sent.payment_reminders.build
-    expect(reminder).to have(1).error_on(:due_at)
-  end
+    it "validates due_at is set" do
+      reminder = sent.payment_reminders.build
+      expect(reminder).to have(1).error_on(:due_at)
+    end
 
-  it "validates due_at is after invoice.due_date" do
-    reminder = sent.payment_reminders.build(due_at: sent.due_at)
-    expect(reminder).to have(1).error_on(:due_at)
+    it "validates due_at is after invoice.due_date" do
+      reminder = sent.payment_reminders.build(due_at: sent.due_at)
+      expect(reminder).to have(1).error_on(:due_at)
+    end
+
+    context "on update" do
+      let!(:reminder) { Fabricate(:payment_reminder, invoice: sent, due_at: sent.due_at + 2.weeks) }
+
+      it "does not validate invoice state" do
+        sent.update_columns(state: "payed")
+
+        expect(reminder.reload).to be_valid
+      end
+
+      it "does not validate due_at" do
+        sent.update_columns(due_at: sent.due_at + 3.weeks)
+
+        expect(reminder.reload).to be_valid
+      end
+    end
   end
 end

@@ -116,4 +116,18 @@ describe Subscriber::GroupController do
       is_expected.to redirect_to(group_mailing_list_subscriptions_path(group, list))
     end
   end
+
+  context "GET edit" do
+    render_views
+
+    it "renders role type checkboxes with the assigned ones checked" do
+      subscription = list.subscriptions.create!(subscriber: groups(:bottom_layer_one),
+        role_types: [Group::BottomLayer::Leader.sti_name])
+
+      get :edit, params: {group_id: group.id, mailing_list_id: list.id, id: subscription.id}
+
+      expect(response.body).to have_checked_field("subscription_role_types_group::bottomlayer::leader")
+      expect(response.body).to have_unchecked_field("subscription_role_types_group::bottomlayer::member")
+    end
+  end
 end

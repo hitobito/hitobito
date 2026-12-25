@@ -359,8 +359,8 @@ describe Wallets::AppleWallet::PassService do
       # Set up role with end date and grant to calculate valid_until
       role = person.roles.first
       role.update_columns(end_on: Date.new(2026, 12, 31))
-      grant = Fabricate(:pass_grant, pass_definition: definition, grantor: groups(:top_group))
-      grant.role_types = [role.type] if role
+      Fabricate(:pass_grant, pass_definition: definition, grantor: groups(:top_group),
+        role_types: [role.type])
       Passes::PassUpdater.recompute_state!(pass)
 
       # Create installation

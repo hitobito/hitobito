@@ -362,15 +362,11 @@ class Role < ActiveRecord::Base # rubocop:todo Metrics/ClassLength
   end
 
   def create_passes
-    PassDefinition
-      .joins(pass_grants: :related_role_types)
-      .merge(PassGrant.group_grants)
-      .where(related_role_types: {role_type: type})
-      .find_each do |pass_definition|
-        Pass.find_or_create_by!(pass_definition:, person:) do |pass|
-          pass.valid_from = start_on || Date.current
-          pass.valid_until = end_on
-        end
+    Passes::Subscribers.granting_definitions(self).find_each do |pass_definition|
+      Pass.find_or_create_by!(pass_definition:, person:) do |pass|
+        pass.valid_from = start_on || Date.current
+        pass.valid_until = end_on
       end
+    end
   end
 end

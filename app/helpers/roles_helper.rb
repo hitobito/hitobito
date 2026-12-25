@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2022, Jungwacht Blauring Schweiz. This file is part of
+#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -84,9 +84,23 @@ module RolesHelper
     Roles::TerminateRoleLink.new(role, self).render
   end
 
-  def link_action_end_or_destroy(role)
-    path = group_role_path(role.group, role)
-    return link_action_destroy(path) unless role.ends_on_destroy?
+  def role_destroy_column_title(roles)
+    if roles.any? { |role| role_ends_on_destroy?(role) }
+      t("roles.end.title")
+    else
+      ti("link.delete")
+    end
+  end
+
+  private
+
+  def role_ends_on_destroy?(role)
+    role.ends_on_destroy? && !role.ended?
+  end
+
+  def link_action_role_end_or_destroy(role, options = {})
+    path = group_role_path(role.group, role, options)
+    return link_action_destroy(path) if role.ended? || role.future? || role.starts_today?
 
     link_to icon(:"circle-stop", filled: true),
       path,
@@ -95,8 +109,6 @@ module RolesHelper
       alt: t("roles.end.title"),
       data: {confirm: t("roles.end.confirm"), method: :delete}
   end
-
-  private
 
   def standard_role(group)
     group.standard_role ? group.standard_role.sti_name : nil

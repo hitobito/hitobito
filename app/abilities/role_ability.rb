@@ -26,9 +26,12 @@ class RoleAbility < AbilityDsl::Base
 
     permission(:any).may(:terminate).her_own
 
+    permission(:admin).may(:destroy).ended_if_editable_in_history
+
     general.non_restricted
     general(:create).group_not_deleted_or_archived
-    general(:destroy).not_permission_giving
+    general(:update).in_active_group
+    general(:destroy).not_permission_giving_in_active_group
   end
 
   def in_same_layer_or_visible_below
@@ -50,6 +53,10 @@ class RoleAbility < AbilityDsl::Base
       ([:layer_and_below_full, :layer_full, :group_full] & subject.permissions).blank?
   end
 
+  def not_permission_giving_in_active_group
+    not_permission_giving && in_active_group
+  end
+
   def not_own_role?
     subject.person_id != user.id
   end
@@ -60,6 +67,10 @@ class RoleAbility < AbilityDsl::Base
 
   def her_own
     subject.person_id == user.id
+  end
+
+  def ended_if_editable_in_history
+    subject.ended? && FeatureGate.enabled?("people.edit_roles_in_history")
   end
 
   private

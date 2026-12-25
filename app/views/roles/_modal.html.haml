@@ -1,4 +1,4 @@
--#  Copyright (c) 2012-2025, Jungwacht Blauring Schweiz. This file is part of
+-#  Copyright (c) 2012-2026, Jungwacht Blauring Schweiz. This file is part of
 -#  hitobito and licensed under the Affero General Public License version 3
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito.
@@ -7,6 +7,8 @@
 - action_path = entry.persisted? ? [@original_group || group, entry] : [group, entry]
 
 = standard_form action_path, controller: :roles, action: action, remote: true  do |f|
+  - if params[:return_url].present?
+    = hidden_field_tag('return_url', params[:return_url])
   = f.error_messages
   - if @group_selection.present? && @group_selection.size > 1
     = f.labeled(:group_id) do

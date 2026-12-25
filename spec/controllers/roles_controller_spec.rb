@@ -761,6 +761,104 @@ describe RolesController do
       }
       is_expected.to redirect_to group_person_path(group, person)
     end
+
+    context "from history" do
+      let(:history_path) { history_group_person_path(group, person) }
+
+      def update_role(role, **attrs)
+        put :update, params: {
+          group_id: role.group_id, id: role.id, role: attrs, return_url: history_path
+        }
+      end
+
+      it "PUT update redirects to history" do
+        update_role(role, label: "foo")
+        is_expected.to redirect_to history_path
+      end
+
+      it "PUT update of role in other group redirects to history of original group" do
+        role
+        other = Fabricate(Group::BottomLayer::Member.sti_name,
+          group: groups(:bottom_layer_one), person: person)
+
+        update_role(other, label: "foo")
+        is_expected.to redirect_to history_path
+      end
+
+      it "PUT update redirects to person if person is not in group anymore" do
+        role.update!(start_on: 1.year.ago)
+
+        update_role(role, end_on: 1.day.ago.to_date)
+        expect(role.reload).to be_ended
+        is_expected.to redirect_to person_path(person)
+      end
+
+      it "PUT update redirects to history if person is in group again" do
+        role.update!(start_on: 1.year.ago, end_on: 1.month.ago)
+
+        update_role(role, end_on: 1.month.from_now.to_date)
+        is_expected.to redirect_to history_path
+      end
+
+      it "PUT update redirects to history of root group for person without active roles" do
+        role.update!(start_on: 1.year.ago, end_on: 1.month.ago)
+
+        put :update, params: {
+          group_id: group.id, id: role.id, role: {label: "foo"},
+          return_url: history_group_person_path(Group.root, person)
+        }
+        is_expected.to redirect_to history_group_person_path(Group.root, person)
+      end
+
+      it "PUT update with type change of ended role keeps old role and redirects to history" do
+        role.update!(start_on: 1.year.ago, end_on: 1.month.ago)
+
+        expect do
+          update_role(role, type: Group::TopGroup::Leader.sti_name, group_id: group.id,
+            start_on: Date.current)
+        end.to change { person.roles_unscoped.count }.by(1)
+        expect(role.reload.end_on).to eq 1.month.ago.to_date
+        is_expected.to redirect_to history_path
+      end
+
+      it "PUT update redirects to person if return_url is not routable" do
+        role.update!(start_on: 1.year.ago, end_on: 1.month.ago)
+
+        put :update, params: {
+          group_id: group.id, id: role.id, role: {label: "foo"}, return_url: "/does/not/exist"
+        }
+        is_expected.to redirect_to person_path(person)
+      end
+
+      it "DELETE destroy redirects to history" do
+        Fabricate(Group::TopGroup::Member.sti_name, group: group, person: person)
+
+        delete :destroy, params: {group_id: group.id, id: role.id, return_url: history_path}
+        is_expected.to redirect_to history_path
+      end
+
+      it "DELETE destroy redirects to person if person is not in group anymore" do
+        delete :destroy, params: {group_id: group.id, id: role.id, return_url: history_path}
+        is_expected.to redirect_to person_path(person)
+      end
+    end
+  end
+
+  describe "PUT update of ended role" do
+    it "updates role and logs change on person", versioning: true do
+      role.update!(start_on: 3.years.ago, end_on: 2.years.ago)
+
+      expect do
+        put :update, params: {
+          group_id: group.id, id: role.id,
+          role: {label: "foo", end_on: 1.year.from_now.to_date}
+        }
+      end.to change {
+        PaperTrail::Version.where(main: person, item_id: role.id, event: :update).count
+      }.by(1)
+
+      expect(role.reload).to have_attributes(label: "foo", end_on: 1.year.from_now.to_date)
+    end
   end
 
   describe "XHR PATCH inline update" do

@@ -24,6 +24,21 @@ on:
         type: string
         description: Release a specific branch of the core and wagons. Leave empty for intelligent defaults.
         required: false
+      prevent_prepare:
+        type: boolean
+        description: Only show commands to prepare, do not execute them
+        required: false
+        default: false
+      prevent_push:
+        type: boolean
+        description: Only build the image, do not push it
+        required: false
+        default: false
+      prevent_deployment:
+        type: boolean
+        description: Do not update the deployment-repo
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -104,4 +119,7 @@ jobs:
       next_version: ${{ needs.determine-version.outputs.version }}
       stage: production
       target_branch: ${{ inputs.target_branch }}
+      prevent_prepare: ${{ inputs.prevent_prepare }}
+      prevent_push: ${{ inputs.prevent_push }}
+      prevent_deployment: ${{ inputs.prevent_deployment }}
     secrets: inherit

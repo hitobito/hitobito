@@ -32,6 +32,7 @@ class Person::Filter::Attributes < Person::Filter::Base
     when "smaller" then years_smaller_scope(value)
     when "equal" then years_equal_scope(value)
     when "blank" then years_blank_scope(value)
+    when "not_blank" then Person.where.not(birthday: nil)
     else raise("unexpected constraint: #{constraint.inspect}")
     end
   end

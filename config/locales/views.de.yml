@@ -1025,6 +1025,7 @@ de:
     subgroups: "Untergruppen"
     tabs:
       deleted: "Gelöscht"
+      pass_definitions: "Pässe"
       statistics: "Statistiken"
     export_enqueued: 'Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
     statistics:
@@ -1599,6 +1600,11 @@ de:
 
     subscribe: "Anmelden"
     unsubscribe: "Abmelden"
+
+  pass_definitions:
+    global:
+      link:
+        add: Pass erstellen
 
   navigation:
     menu: "Menü"

@@ -31,10 +31,34 @@ class PassDefinition < ActiveRecord::Base
 
   # Logo-Attachments — per configured language, similar to Globalize translations.
   # Dynamically registered based on Settings.application.languages
-  Globalized.languages.each do |lang|
-    has_one_attached :"logo_icon_#{lang}"
-    has_one_attached :"logo_banner_#{lang}"
-    has_one_attached :"logo_secondary_#{lang}"
+  LOGOS = %i[logo_icon logo_banner logo_secondary].freeze
+
+  def self.localized_logo_attrs
+    LOGOS.product(Globalized.languages).map { |logo, lang| :"#{logo}_#{lang}" }
+  end
+
+  def self.human_attribute_name(attr, options = {})
+    return super unless localized_logo_attrs.include?(attr.to_sym)
+
+    logo, locale = attr.to_s.match(Globalized::ATTRIBUTE_LOCALE_REGEX).captures
+    return super(logo, options) unless Globalized.globalize_inputs?
+
+    "#{super(logo, options)} (#{locale.upcase})"
+  end
+
+  localized_logo_attrs.each do |attr|
+    has_one_attached attr
+
+    define_method(:"#{attr}=") do |attachable|
+      assigned_logos << attr
+      super(attachable)
+    end
+
+    attr_reader :"remove_#{attr}"
+
+    define_method(:"remove_#{attr}=") do |value|
+      instance_variable_set(:"@remove_#{attr}", ActiveModel::Type::Boolean.new.cast(value))
+    end
   end
 
   belongs_to :owner, polymorphic: true # Group (Event in future phase)
@@ -70,8 +94,16 @@ class PassDefinition < ActiveRecord::Base
       content_type: %w[image/png image/jpeg]
   end
 
+  before_validation :remove_flagged_logos
+
   after_create :populate_passes
   after_update :handle_definition_change
+  after_save { assigned_logos.clear }
+  before_destroy :assert_no_wallet_installations, prepend: true
+
+  def to_s(_format = :default)
+    name
+  end
 
   # Resolve the template bundle for this definition.
   # Returns a Passes::TemplateRegistry::Template with pdf_class, pass_view_partial,
@@ -92,7 +124,30 @@ class PassDefinition < ActiveRecord::Base
     find_localized_attachment(:logo_secondary, locale)
   end
 
+  def logos_changed?
+    assigned_logos.any?
+  end
+
   private
+
+  def assigned_logos
+    @assigned_logos ||= Set.new
+  end
+
+  def remove_flagged_logos
+    self.class.localized_logo_attrs.each do |attr|
+      next unless public_send(:"remove_#{attr}") && assigned_logos.exclude?(attr)
+
+      public_send(:"#{attr}=", nil)
+    end
+  end
+
+  def assert_no_wallet_installations
+    return unless pass_installations.where.not(state: :revoked).exists?
+
+    errors.add(:base, :wallet_installations_present)
+    throw :abort
+  end
 
   def populate_passes
     PassPopulateJob.new(id).enqueue!

@@ -4,7 +4,7 @@
 #  https://github.com/hitobito/hitobito.
 
 class JobObservationsController < ApplicationController
-  skip_authorization_check
+  before_action { authorize!(:index, JobObservation) }
 
   decorates :job_observations
 

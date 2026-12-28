@@ -1,7 +1,25 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "group:allNonMajor"],
-  "enabledManagers": ["bundler", "npm"],
+  "enabledManagers": ["bundler", "npm", "custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": ["ARG RUBY_VERSION=\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "ruby",
+      "datasourceTemplate": "ruby-version",
+      "versioningTemplate": "ruby"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": ["ARG NODEJS_VERSION=\"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version",
+      "versioningTemplate": "node"
+    }
+  ],
   "labels": ["dependencies"],
   "dependencyDashboard": {
     "enabled": true
@@ -50,6 +68,11 @@
       "commitMessageExtra": ""
     },
     {
+      "matchManagers": ["custom.regex"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "ruby and node"
+    },
+    {
       "matchPackageNames": [
         "rubocop",
         "rubocop-rspec",
@@ -95,6 +118,14 @@
       "automerge": false,
       "dependencyDashboardApproval": true,
       "groupName": "rails"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["ruby"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false,
+      "dependencyDashboardApproval": true,
+      "groupName": null
     },
     {
       "matchManagers": ["bundler"],

@@ -4,13 +4,13 @@
 # check=skip=SecretsUsedInArgOrEnv
 
 # Versioning
-ARG RUBY_VERSION="4.0"
+ARG RUBY_VERSION="4.0.10"
 ARG BUNDLER_VERSION="4.0.22"
-ARG NODEJS_VERSION="22"
+ARG NODEJS_VERSION="22.23.4"
 ARG DEBIAN_VERSION="trixie"
 
 # Packages
-ARG BUILD_PACKAGES="nodejs git build-essential libpq-dev libvips42"
+ARG BUILD_PACKAGES="nodejs=${NODEJS_VERSION}-1nodesource1 git build-essential libpq-dev libvips42"
 ARG RUN_PACKAGES="shared-mime-info pkg-config libpq-dev libjemalloc-dev libjemalloc2 libvips42 libicu76"
 ARG EXTRA_PACKAGES=""
 
@@ -20,7 +20,7 @@ ARG PRE_INSTALL_SCRIPT="\
   apt-get install -y ca-certificates curl gnupg && \
   mkdir -p /etc/apt/keyrings && \
   curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg && \
-  echo 'deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODEJS_VERSION}.x nodistro main' > /etc/apt/sources.list.d/nodesource.list && \
+  echo 'deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODEJS_VERSION%%.*}.x nodistro main' > /etc/apt/sources.list.d/nodesource.list && \
   echo 'Package: nodejs' >> /etc/apt/preferences.d/preferences && \
   echo 'Pin: origin deb.nodesource.com' >> /etc/apt/preferences.d/preferences && \
   echo 'Pin-Priority: 1001' >> /etc/apt/preferences.d/preferences \

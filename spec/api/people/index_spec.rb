@@ -77,6 +77,21 @@ RSpec.describe "people#index", type: :request do
       end
     end
 
+    describe "where_exists with a filter that widens the default scope" do
+      let(:params) do
+        {where_exists: "roles",
+         filter: {roles: {active: 2.years.ago.to_date.to_s, type: "Group::BottomGroup::Member"}}}
+      end
+
+      it "matches roles that only that filter reaches" do
+        Fabricate(Group::BottomGroup::Member.sti_name, person: people(:bottom_member),
+          group: groups(:bottom_group_one_one), start_on: 3.years.ago, end_on: 1.year.ago)
+        make_request
+        expect(response.status).to eq(200), response.body
+        expect(d.map(&:id)).to eq([people(:bottom_member).id])
+      end
+    end
+
     describe "where_exists with several relationships" do
       let(:params) { {where_exists: "roles,phone_numbers"} }
 

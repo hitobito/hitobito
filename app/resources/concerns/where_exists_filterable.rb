@@ -20,11 +20,22 @@ module WhereExistsFilterable
   class_methods do
     # Whether ?where_exists= can build a condition for this relationship. It needs an actual
     # database association, or a polymorphic group of them, to work with. The few relationships
-    # without one, such as PersonResource#layer_group, are answered with a 400.
+    # without one, such as PersonResource#layer_group, are answered with a 400, and so are
+    # many_to_many ones.
     def where_exists_supported?(association)
       sideload = sideload(association)
       return false unless sideload&.readable?
-      return true if sideload.type == :polymorphic_belongs_to
+
+      case sideload.type
+      when :polymorphic_belongs_to then true
+      when :many_to_many then false
+      else database_association?(association)
+      end
+    end
+
+    private
+
+    def database_association?(association)
       return false unless model.respond_to?(:reflect_on_association)
 
       reflection = model.reflect_on_association(association)

@@ -32,11 +32,11 @@ class Api::WhereExists
     sideload = sideload!(name)
     return polymorphic_matching(sideload, name, nested) if sideload.type == :polymorphic_belongs_to
 
-    # Join and then key the condition on the association name,
-    # so that self-referential associations work
-    reflection = @model.reflect_on_association(name)
-    @model.joins(name)
-      .where(name => {reflection.klass.primary_key => related_scope(sideload, name, nested)})
+    related = related_scope(sideload, name, nested)
+    case sideload.type
+    when :belongs_to then @model.where(sideload.foreign_key => related.select(sideload.primary_key))
+    else @model.where(sideload.primary_key => related.select(sideload.foreign_key))
+    end
   end
 
   # One condition per possible type, ORed. A group whose filters or nested paths do not apply to

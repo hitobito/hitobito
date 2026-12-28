@@ -43,6 +43,10 @@ class MailingListResource < ApplicationResource
   private
 
   def subscribers_readable?(mailing_list)
-    current_ability.user.service_token? || can?(:export_subscriptions, mailing_list)
+    if current_ability.is_a?(TokenAbility)
+      mailing_list.group.layer_group_id == current_ability.token.layer_group_id
+    else
+      can?(:export_subscriptions, mailing_list)
+    end
   end
 end

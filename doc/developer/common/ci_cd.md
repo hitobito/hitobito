@@ -67,6 +67,9 @@ die Tests aller Wagons gegen den geänderten Core laufen.
 * Minor- und Patch-Updates kommen gebündelt in je einem Pull Request für Gems und npm-Pakete,
   jeweils in der Nacht auf Montag. Major-Updates erscheinen im Dependency Dashboard und werden
   erst nach dem Anwählen dort erstellt.
+* Ruby und Node stehen mit der vollen Version im `Dockerfile`. Ihre Patch-Updates und die
+  Minor-Updates von Node kommen gebündelt in einem eigenen Pull Request, Minor-Updates von Ruby
+  erscheinen wie Major-Updates im Dependency Dashboard.
 * Renovate aktualisiert nur innerhalb der Constraints im `Gemfile`. Exakte npm-Versionen in der
   `package.json` bleiben stehen. Um ein Gem zu sperren, wird es gepinnt und der Grund als
   Kommentar dazugeschrieben. Security-Fixes heben einen Pin trotzdem an.

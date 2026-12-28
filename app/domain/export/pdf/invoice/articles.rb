@@ -22,10 +22,14 @@ module Export::Pdf::Invoice
 
       total_box unless invoice.hide_total?
       pdf.move_down 4
-      font_size(8) { text invoice.payment_information }
+      render_payment_information
     end
 
     private
+
+    def render_payment_information
+      font_size(8) { text invoice.payment_information }
+    end
 
     def title
       return invoice.title unless render_reminder?

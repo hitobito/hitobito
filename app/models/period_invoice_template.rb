@@ -64,6 +64,9 @@ class PeriodInvoiceTemplate < ActiveRecord::Base
     self.recipient_source.attributes = params
   end
 
+  # Meant to be overridden in wagons, the first type is selected by default
+  def recipient_group_types = group.class.child_types
+
   def recipient_group_type
     return recipient_source.group_type.safe_constantize if recipient_source.is_a?(GroupsFilter)
     group.class
@@ -100,7 +103,7 @@ class PeriodInvoiceTemplate < ActiveRecord::Base
 
   def assert_valid_recipient_source
     if recipient_source.instance_of?(::GroupsFilter)
-      unless group.class.child_types.map(&:name).include?(recipient_source.group_type)
+      unless recipient_group_types.map(&:name).include?(recipient_source.group_type)
         recipient_source.errors.add(:group_type)
         errors.add(:recipient_source)
       end

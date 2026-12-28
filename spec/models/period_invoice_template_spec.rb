@@ -43,6 +43,16 @@ describe PeriodInvoiceTemplate do
       expect(period_invoice_template).to be_valid
     end
 
+    it "validates recipient_source.group_type against the types defined by wagons" do
+      allow(period_invoice_template).to receive(:recipient_group_types)
+        .and_return([Group::BottomLayer])
+
+      period_invoice_template.recipient_source.group_type = Group::TopLayer.name
+      expect(period_invoice_template).not_to be_valid
+      period_invoice_template.recipient_source.group_type = Group::BottomLayer.name
+      expect(period_invoice_template).to be_valid
+    end
+
     it "prevents changes to recipient_source when invoice runs are present" do
       period_invoice_template.recipient_source.group_type = Group::TopLayer.name
       expect(period_invoice_template).to be_valid

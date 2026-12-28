@@ -42,6 +42,10 @@ describe PeopleController, js: true do
         expect(page).to have_no_css(".popover")
       end
 
+      it "shows the person's name in the title" do
+        expect(page).to have_css(".popover-header", text: "Rolle für Bottom Member bearbeiten")
+      end
+
       it "changes role" do
         select "Leader", from: "Rolle"
 

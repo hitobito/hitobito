@@ -19,6 +19,6 @@
       html: true,
       placement: "bottom",
       content:'#{j(render('modal', group: entry.group))}',
-      title:"#{t(title_key, person: entry.person)}"
+      title:'#{j(t(title_key, person: h(entry.person)))}'
     }).show();
   })();

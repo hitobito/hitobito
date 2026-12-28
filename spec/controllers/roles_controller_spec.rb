@@ -725,6 +725,31 @@ describe RolesController do
     end
   end
 
+  describe "GET edit popover" do
+    render_views
+
+    def popover_title
+      get :edit, xhr: true, format: :js, params: {group_id: group.id, id: role.id}
+      response.body[/title:.*$/]
+    end
+
+    it "escapes a quote breakout in the person's name" do
+      person.update_columns(first_name: %(x",pwn:alert(1),z:"))
+
+      title = popover_title
+      expect(title).not_to include(%(x",pwn))
+      expect(title).to include("x&quot;,pwn:alert(1),z:&quot;")
+    end
+
+    it "escapes html in the person's name" do
+      person.update_columns(first_name: "<img src=x onerror=alert(1)>")
+
+      title = popover_title
+      expect(title).not_to include("<img")
+      expect(title).to include("&lt;img src=x onerror=alert(1)&gt;")
+    end
+  end
+
   describe "GET details" do
     it "renders template" do
       get :details, xhr: true,

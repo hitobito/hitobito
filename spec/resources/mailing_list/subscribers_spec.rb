@@ -32,4 +32,28 @@ RSpec.describe MailingListResource, type: :resource do
       expect(data.attributes["subscribers"]).not_to be_nil
     end
   end
+
+  context "as a service token" do
+    let(:token) do
+      Fabricate(:service_token, layer: groups(:bottom_layer_one), permission: :layer_and_below_full,
+        mailing_lists: true)
+    end
+    let(:current_scopes) { %w[mailing_lists] }
+    let(:ability) { TokenAbility.new(token) }
+
+    context "for a list in the token's layer" do
+      let(:mailing_list) { groups(:bottom_layer_one).mailing_lists.create!(name: "list", subscribable_for: :anyone) }
+
+      it "shows subscribers" do
+        expect(data.attributes["subscribers"]).not_to be_nil
+      end
+    end
+
+    context "for a list open to anyone in another layer" do
+      it "lists the list but hides subscribers" do
+        expect(data.id).to eq mailing_list.id
+        expect(data.attributes["subscribers"]).to be_nil
+      end
+    end
+  end
 end

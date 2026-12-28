@@ -24,6 +24,7 @@ brakeman-output.tabs
 rubocop-results.xml
 coverage
 
+.ruby-version
 .tool-versions
 .pry_history
 .envrc

@@ -221,7 +221,7 @@ class PeopleController < CrudController # rubocop:todo Metrics/ClassLength
   def render_tabular(format, entries, full)
     exporter = Export::Tabular::People::Households if params[:household]
     exporter ||= full ? Export::Tabular::People::PeopleFull : Export::Tabular::People::PeopleAddress
-    send_data exporter.export(format, entries), type: format
+    send_data exporter.export(format, entries, current_ability), type: format
   end
 
   def render_entries_json(entries)

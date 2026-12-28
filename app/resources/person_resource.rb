@@ -85,6 +85,10 @@ class PersonResource < ApplicationResource
 
   filter :updated_at, :datetime
 
+  def base_scope
+    super.preload_groups.with_attached_picture
+  end
+
   private
 
   def show_details?(model_instance)

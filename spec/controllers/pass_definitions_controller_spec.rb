@@ -7,26 +7,25 @@ require "spec_helper"
 
 describe PassDefinitionsController do
   let(:top_leader) { people(:top_leader) }
-  let(:bottom_member) { people(:bottom_member) }
+  let(:root) { people(:root) }
   let(:group) { groups(:top_layer) }
 
   describe "GET #index" do
-    it "lists pass definitions for authorized user" do
-      sign_in(top_leader)
+    it "lists pass definitions for root" do
+      sign_in(root)
       definition = Fabricate(:pass_definition, owner: group)
       get :index, params: {group_id: group.id}
       expect(assigns(:pass_definitions)).to match_array [pass_definitions(:top_layer_pass), definition]
     end
 
-    it "lists pass definitions for user with any role" do
-      sign_in(bottom_member)
-      definition = Fabricate(:pass_definition, owner: group)
-      get :index, params: {group_id: group.id}
-      expect(assigns(:pass_definitions)).to match_array [pass_definitions(:top_layer_pass), definition]
+    it "denies index for layer_and_below_full" do
+      sign_in(top_leader)
+      expect { get :index, params: {group_id: group.id} }
+        .to raise_error(CanCan::AccessDenied)
     end
 
     it "sorts by name" do
-      sign_in(top_leader)
+      sign_in(root)
       beta = Fabricate(:pass_definition, owner: group, name: "Beta")
       alpha = Fabricate(:pass_definition, owner: group, name: "Alpha")
       get :index, params: {group_id: group.id}
@@ -51,7 +50,7 @@ describe PassDefinitionsController do
     end
 
     it "creates a new pass definition with logos" do
-      sign_in(top_leader)
+      sign_in(root)
       expect { post :create, params: valid_params }
         .to change { PassDefinition.count }.by(1)
 
@@ -62,15 +61,15 @@ describe PassDefinitionsController do
     end
 
     it "does not create a pass definition without logos" do
-      sign_in(top_leader)
+      sign_in(root)
       valid_params[:pass_definition].except!(:logo_icon_de, :logo_banner_de)
       expect { post :create, params: valid_params }
         .not_to change { PassDefinition.count }
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "denies creation for unauthorized user" do
-      sign_in(bottom_member)
+    it "denies creation for layer_and_below_full" do
+      sign_in(top_leader)
       expect { post :create, params: valid_params }
         .to raise_error(CanCan::AccessDenied)
     end
@@ -81,7 +80,7 @@ describe PassDefinitionsController do
 
     let(:pass_definition) { Fabricate(:pass_definition, owner: group) }
 
-    before { sign_in(top_leader) }
+    before { sign_in(root) }
 
     it "renders logo upload fields per language" do
       get :new, params: {group_id: group.id}
@@ -145,6 +144,14 @@ describe PassDefinitionsController do
     end
   end
 
+  describe "GET #show" do
+    it "denies show for layer_and_below_full" do
+      sign_in(top_leader)
+      expect { get :show, params: {group_id: group.id, id: pass_definitions(:top_layer_pass).id} }
+        .to raise_error(CanCan::AccessDenied)
+    end
+  end
+
   describe "PATCH #update" do
     let!(:pass_definition) { Fabricate(:pass_definition, owner: group) }
     let(:params) do
@@ -159,21 +166,21 @@ describe PassDefinitionsController do
     end
 
     it "updates the pass definition" do
-      sign_in(top_leader)
+      sign_in(root)
       expect { patch :update, params: params }
         .to change { pass_definition.reload.name }.to("Updated Name")
     end
 
     it "removes a logo" do
-      sign_in(top_leader)
+      sign_in(root)
       pass_definition.logo_icon_fr.attach(upload("logo-icon.png"))
       params[:pass_definition][:remove_logo_icon_fr] = "1"
       expect { patch :update, params: params }
         .to change { pass_definition.reload.logo_icon_fr.attached? }.to(false)
     end
 
-    it "denies update for unauthorized user" do
-      sign_in(bottom_member)
+    it "denies update for layer_and_below_full" do
+      sign_in(top_leader)
       expect { patch :update, params: params }
         .to raise_error(CanCan::AccessDenied)
     end
@@ -183,13 +190,13 @@ describe PassDefinitionsController do
     let!(:pass_definition) { Fabricate(:pass_definition, owner: group) }
 
     it "destroys the pass definition" do
-      sign_in(top_leader)
+      sign_in(root)
       expect { delete :destroy, params: {group_id: group.id, id: pass_definition.id} }
         .to change { PassDefinition.count }.by(-1)
     end
 
     it "does not destroy the pass definition while passes are installed in a wallet" do
-      sign_in(top_leader)
+      sign_in(root)
       pass = Fabricate(:pass, pass_definition: pass_definition, person: top_leader)
       Fabricate(:wallets_pass_installation, pass: pass)
       expect { delete :destroy, params: {group_id: group.id, id: pass_definition.id} }
@@ -197,8 +204,8 @@ describe PassDefinitionsController do
       expect(flash[:alert]).to match(/solange Pässe in Wallets installiert sind/)
     end
 
-    it "denies destroy for unauthorized user" do
-      sign_in(bottom_member)
+    it "denies destroy for layer_and_below_full" do
+      sign_in(top_leader)
       expect { delete :destroy, params: {group_id: group.id, id: pass_definition.id} }
         .to raise_error(CanCan::AccessDenied)
     end

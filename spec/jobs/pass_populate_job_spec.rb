@@ -60,6 +60,16 @@ describe PassPopulateJob do
       expect(Pass.find_by(person: bottom_member, pass_definition: definition)).to be_nil
     end
 
+    it "revokes passes of people no longer eligible and marks their installations for sync" do
+      pass = Fabricate(:pass, person: bottom_member, pass_definition: definition, state: :eligible)
+      installation = Fabricate(:wallets_pass_installation, pass: pass)
+
+      described_class.new(definition.id).perform
+
+      expect(pass.reload.state).to eq("revoked")
+      expect(installation.reload.needs_sync).to be true
+    end
+
     it "ignores and continous on PG::UniqueViolation" do
       pass = Fabricate(:pass, person: person, pass_definition: definition, state: :eligible)
       pass.update_column(:state, "ended")

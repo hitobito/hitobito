@@ -27,9 +27,8 @@ describe Passes::Subscribers do
   def create_grant(grantor:, role_types:)
     Fabricate(:pass_grant,
       pass_definition: definition,
-      grantor: grantor).tap do |g|
-      g.role_types = role_types.map(&:sti_name)
-    end
+      grantor: grantor,
+      role_types: role_types.map(&:sti_name))
   end
 
   def create_role(group:, type:, start_on: nil, end_on: nil, archived_at: nil)
@@ -217,11 +216,12 @@ describe Passes::Subscribers do
     end
 
     it "excludes passes when role's group is outside grantor subtree" do
-      create_grant(grantor: groups(:bottom_layer_one), role_types: [Group::TopGroup::Leader])
+      create_grant(grantor: groups(:bottom_layer_one), role_types: [Group::BottomLayer::Leader])
       pass = Fabricate(:pass,
         person: top_leader, pass_definition: definition, state: :eligible)
 
-      role = roles(:top_leader) # in top_group, outside bottom_layer_one
+      role = Fabricate(Group::BottomLayer::Leader.sti_name,
+        group: groups(:bottom_layer_two), person: top_leader)
       result = described_class.affected_passes(top_leader, role: role)
       expect(result).not_to include(pass)
     end

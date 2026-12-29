@@ -389,7 +389,14 @@ Hitobito::Application.routes.draw do
         resources :bounces, only: [:index]
       end
 
-      resources :pass_definitions
+      resources :pass_definitions do
+        resources :pass_grants, only: [:new, :create, :edit, :update, :destroy] do
+          collection do
+            get :query
+            get :roles
+          end
+        end
+      end
 
       resources :calendars do
         get "feed" => "calendars/feeds#index"

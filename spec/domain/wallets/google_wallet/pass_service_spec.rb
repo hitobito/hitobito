@@ -178,8 +178,8 @@ describe Wallets::GoogleWallet::PassService do
 
       it "includes end date when valid_until is set" do
         # Create a role with end_on to give valid_until a value
-        grant = Fabricate(:pass_grant, pass_definition: definition, grantor: groups(:top_group))
-        grant.role_types = [Group::TopGroup::Leader.sti_name]
+        Fabricate(:pass_grant, pass_definition: definition, grantor: groups(:top_group),
+          role_types: [Group::TopGroup::Leader.sti_name])
 
         roles(:top_leader).update_columns(end_on: 1.year.from_now.to_date)
 

@@ -155,8 +155,8 @@ describe Export::Pdf::Passes::Default do
 
     before do
       # Create a pass grant and role so the Pass PORO computes validity
-      grant = Fabricate(:pass_grant, pass_definition: pass_definition, grantor: groups(:top_group))
-      grant.role_types = [Group::TopGroup::Leader.sti_name]
+      Fabricate(:pass_grant, pass_definition: pass_definition, grantor: groups(:top_group),
+        role_types: [Group::TopGroup::Leader.sti_name])
       pass.update!(valid_until: Date.new(2026, 1, 1))
     end
 

@@ -2,6 +2,7 @@
 
 ## unreleased
 
+- Auf dem Profil von Verwaltenden werden die nächsten Anlässe ihrer Kinder angezeigt. Die Anzeige ist nur mit dem Feature-Gate `people.people_managers` verfügbar (hitobito_jubla#316)
 - Fragen eines Anlasses können individuell sortiert werden. Die Reihenfolge gilt für Anmeldung, Teilnehmendenliste und Exporte (hitobito_jubla#289)
 - Ermöglichen, für den Mailchimp-Sync nur noch Tags zu verwenden, die bereits in Mailchimp bestehen (hitobito_sac_cas#2805)
 - Selbstregistrierungs-Seiten werden nicht mehr von Suchmaschinen indexiert und zeigen den Namen der Ebene an (hitobito_youth#146)

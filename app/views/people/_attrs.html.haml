@@ -17,7 +17,7 @@
           = render_attrs(entry, :id)
           = render_present_attrs(entry, :created_info, :updated_info)
           - if can?(:update, entry)
-            = render_present_attrs(entry, :login_status) 
+            = render_present_attrs(entry, :login_status)
 
           - if Person.language_labels.many?
             = render_attrs(entry, :language)
@@ -43,8 +43,10 @@
       = render 'roles'
       = render 'add_requests'
       = render 'event_aside', title: Event::Application.model_name.human(count: 2), collection: entry.pending_applications
-      - entry.upcoming_participations_grouped.each do |event_class, participations|
+      - entry.upcoming_participations_by_event_type.each do |event_class, participations|
         = render 'participation_aside', title: upcoming_events_title(event_class), collection: participations
+      - FeatureGate.if('people.people_managers') do
+        = render 'manageds_participation_aside', title: t('.manageds_events'), collection: entry.upcoming_manageds_participations_by_event
 
       = render_extensions :show_event
 

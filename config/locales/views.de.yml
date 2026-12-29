@@ -2010,6 +2010,7 @@ de:
     attrs:
       additional_data: Weitere Angaben
       events: Meine nächsten %{event_type_label}
+      manageds_events: Nächste Anlässe der Kinder
 
     contact_data:
       address_link_aria_label: Adresse in nominatim.openstreetmap.org öffnen

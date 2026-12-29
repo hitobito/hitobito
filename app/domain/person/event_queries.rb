@@ -46,32 +46,35 @@ class Person::EventQueries
     ).order(:start_at)
   end
 
-  def upcoming_participations
-    Event::Participation.select("*").from(
-      person
-        .event_participations
-        .merge(Event::Participation.upcoming)
-        .active
-        .joins(event: :dates)
-        .select("event_participations.*", "event_dates.start_at")
-        .distinct_on(:id)
-        .includes(:roles, event: [:translations, :dates, :groups])
-    ).order(:start_at).tap do |participations|
-      Event::PreloadAllDates.for(participations.collect(&:event))
-    end
+  def alltime_participations
+    preload_details_and_order_by_start(
+      person.event_participations.active.joins(event: :dates), :desc
+    )
   end
 
-  def alltime_participations
-    Event::Participation.select("*").from(
-      person
-        .event_participations
+  def upcoming_participations
+    preload_details_and_order_by_start(
+      person.event_participations.active.merge(Event::Participation.upcoming)
+    )
+  end
+
+  def upcoming_manageds_participations
+    preload_details_and_order_by_start(
+      Event::Participation
+        .where(participant: person.manageds)
         .active
-        .joins(event: :dates)
+        .merge(Event::Participation.upcoming)
+    ).preload(:participant)
+  end
+
+  private
+
+  def preload_details_and_order_by_start(participations, direction = :asc)
+    Event::Participation.select("*").from(
+      participations
         .select("event_participations.*", "event_dates.start_at")
         .distinct_on(:id)
-        .includes(:roles, event: [:translations, :dates, :groups])
-    ).order(start_at: :desc).tap do |applications|
-      Event::PreloadAllDates.for(applications.collect(&:event))
-    end
+        .order(:id, "event_dates.start_at")
+    ).order(start_at: direction).preload(:roles, event: [:translations, :dates, :groups])
   end
 end

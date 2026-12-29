@@ -31,9 +31,10 @@ module Passes
     private
 
     # Checks if any visual attributes changed that require wallet re-sync.
-    # Returns true if any SYNC_ATTRIBUTES were modified in the last save.
+    # Returns true if any SYNC_ATTRIBUTES or logos were modified in the last save.
     def sync_needed?
-      (@pass_definition.saved_changes.keys & SYNC_ATTRIBUTES).any?
+      (@pass_definition.saved_changes.keys & SYNC_ATTRIBUTES).any? ||
+        @pass_definition.logos_changed?
     end
   end
 end

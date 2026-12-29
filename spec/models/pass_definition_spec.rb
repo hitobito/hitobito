@@ -69,6 +69,78 @@ describe PassDefinition do
     expect(template.pdf_class).to be_present
   end
 
+  it "#to_s returns the name" do
+    expect(definition.to_s).to eq definition.name
+  end
+
+  it ".human_attribute_name suffixes localized logos with their language" do
+    expect(described_class.human_attribute_name(:logo_banner_fr)).to eq "Logo Querformat (FR)"
+    expect(described_class.human_attribute_name(:logo_banner)).to eq "Logo Querformat"
+  end
+
+  it ".human_attribute_name omits the language suffix with a single language" do
+    allow(Globalized).to receive(:globalize_inputs?).and_return(false)
+    expect(described_class.human_attribute_name(:logo_banner_de)).to eq "Logo Querformat"
+  end
+
+  context "#remove_<logo>=" do
+    before do
+      definition.logo_secondary_de.attach(io: file_fixture("logo-secondary.png").open,
+        filename: "secondary.png", content_type: "image/png")
+      definition.save!
+    end
+
+    it "removes the logo on save" do
+      definition.update!(remove_logo_secondary_de: "1")
+      expect(definition.reload.logo_secondary_de).not_to be_attached
+    end
+
+    it "keeps the logo when unchecked" do
+      definition.update!(remove_logo_secondary_de: "0")
+      expect(definition.reload.logo_secondary_de).to be_attached
+    end
+
+    it "keeps a logo uploaded at the same time" do
+      definition.update!(
+        logo_secondary_de: Rack::Test::UploadedFile.new(file_fixture("logo-banner.png"), "image/png"),
+        remove_logo_secondary_de: "1"
+      )
+      expect(definition.reload.logo_secondary_de.filename.to_s).to eq "logo-banner.png"
+    end
+
+    it "keeps the logo when the definition is invalid without it" do
+      expect(definition.update(remove_logo_icon_de: "1")).to be false
+      expect(definition.errors[:logo_icon]).to be_present
+      expect(definition.reload.logo_icon_de).to be_attached
+    end
+
+    it "keeps the removal flag when the definition is invalid" do
+      expect(definition.update(name: "", remove_logo_secondary_de: "1")).to be false
+      expect(definition.remove_logo_secondary_de).to be true
+    end
+  end
+
+  context "#destroy" do
+    before { definition.save! }
+
+    let(:pass) { Fabricate(:pass, pass_definition: definition, person: people(:top_leader)) }
+
+    it "destroys the definition with passes not installed in a wallet" do
+      Fabricate(:wallets_pass_installation, pass: pass, state: :revoked)
+      expect { definition.destroy }.to change { Pass.count }.by(-1)
+      expect(definition).to be_destroyed
+    end
+
+    it "is prevented while passes are installed in a wallet" do
+      Fabricate(:wallets_pass_installation, pass: pass, state: :expired)
+      expect(definition.destroy).to be false
+      expect(definition.errors[:base]).to include(
+        "kann nicht gelöscht werden, solange Pässe in Wallets installiert sind"
+      )
+      expect(pass.reload).to be_persisted
+    end
+  end
+
   context "callbacks" do
     it "enqueues PassPopulateJob after create" do
       expect { definition.save! }.to have_enqueued_mail.or(

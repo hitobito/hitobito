@@ -1,0 +1,40 @@
+-#  Copyright (c) 2025-2026, Puzzle ITC. This file is part of
+-#  hitobito and licensed under the Affero General Public License version 3
+-#  or later. See the COPYING file at the top-level directory or at
+-#  https://github.com/hitobito/hitobito.
+
+= entry_form do |f|
+  = f.labeled_input_fields(:name, :description)
+
+  - if Passes::TemplateRegistry.available_keys.size > 1
+    = f.labeled(:template_key) do
+      = f.select(:template_key,
+                 Passes::TemplateRegistry.available_keys.map { |k| [pass_definition_template_label(k), k] },
+                 { include_blank: false },
+                 class: "form-select")
+
+  = f.labeled(:background_color) do
+    .d-flex.align-items-center.gap-2{data: {controller: "color-field"}}
+      = f.color_field(:background_color,
+                      name: nil,
+                      id: nil,
+                      class: "form-control form-control-color",
+                      data: {color_field_target: "picker", action: "input->color-field#pickerChanged"})
+      = f.text_field(:background_color,
+                     class: "form-control",
+                     style: "max-width: 8em",
+                     pattern: "#[0-9a-fA-F]{6}",
+                     placeholder: "#0066cc",
+                     data: {color_field_target: "text", action: "input->color-field#textChanged"})
+
+  - PassDefinition::LOGOS.each do |logo|
+    = f.labeled(logo) do
+      - Globalized.languages.each_with_index do |lang, index|
+        - attr = :"#{logo}_#{lang}"
+        .input-group.input-group-sm{class: ("mt-2" if index.positive?)}
+          - if Globalized.globalize_inputs?
+            %span.input-group-text.locale-indicator= lang.to_s.upcase
+          = f.file_field(attr, accept: "image/png,image/jpeg", class: "form-control")
+        = pass_definition_stored_logo_preview(entry, attr, class: "mt-1")
+        - if pass_definition_stored_logos(entry).key?(attr.to_s)
+          = f.boolean_field(:"remove_#{attr}", caption: PassDefinition.human_attribute_name(:remove_logo))

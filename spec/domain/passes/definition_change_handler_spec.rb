@@ -56,6 +56,27 @@ describe Passes::DefinitionChangeHandler do
         expect(installation.reload.needs_sync).to be true
       end
 
+      it "marks installations for sync when a logo is uploaded" do
+        installation = Fabricate(:wallets_pass_installation, pass: pass)
+
+        definition.update!(logo_banner_fr: Rack::Test::UploadedFile.new(
+          file_fixture("logo-banner.png"), "image/png"
+        ))
+
+        expect(installation.reload.needs_sync).to be true
+      end
+
+      it "marks installations for sync when a logo is removed" do
+        installation = Fabricate(:wallets_pass_installation, pass: pass)
+        definition.logo_secondary_de.attach(io: file_fixture("logo-secondary.png").open,
+          filename: "secondary.png", content_type: "image/png")
+        installation.update_columns(needs_sync: false)
+
+        definition.update!(remove_logo_secondary_de: "1")
+
+        expect(installation.reload.needs_sync).to be true
+      end
+
       it "marks multiple installations across passs" do
         another_person = people(:bottom_member)
         another_pass = Fabricate(:pass,

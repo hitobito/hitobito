@@ -10,6 +10,7 @@
                  group_options_with_level,
                  { },
                  { class: 'form-select form-select-sm',
+                   disabled: entry.persisted? && entry.ended?,
                    data: { remote: true,
                            url: role_types_group_roles_path(@group),
                            chosen_no_results: t('global.chosen_no_results') } })

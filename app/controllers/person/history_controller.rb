@@ -67,7 +67,7 @@ class Person::HistoryController < ApplicationController
   end
 
   def entry
-    @person ||= fetch_person
+    @person ||= group.root? ? Person.find(params[:id]) : fetch_person
   end
 
   def group

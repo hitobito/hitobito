@@ -173,6 +173,8 @@ people:
     enabled: false
   add_tags_by_person_ids:
     enabled: true
+  edit_roles_in_history:
+    enabled: true
 
 event:
   attachments:

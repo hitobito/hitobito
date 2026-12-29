@@ -22,7 +22,11 @@ neuer Wagon angebunden wird.
 rake app:tx:init
 ```
 
-Beide Dateien committen und auf `master` pushen.
+Dazu den Workflow `.github/workflows/push-translations.yml` anlegen, der den gleichnamigen
+Workflow des Cores aufruft ([push-translations.yml](../../.github/workflows/push-translations.yml),
+Aufruf im Kommentar am Anfang). Er lädt Übersetzungen neuer Keys nach dem Push nach Transifex hoch.
+
+Alle Dateien committen und auf `master` pushen.
 
 Die Übersetzungsdateien (`*.fr.yml` usw.) müssen leer sein oder echte Übersetzungen enthalten,
 **keine deutschen Texte** (z.B. aus kopierten `de`-Dateien). Die Integration importiert sie beim
@@ -33,6 +37,8 @@ ersten Sync, deutsche Texte gelten danach als übersetzt.
 - Die GitHub-App "Transifex Integration" braucht Zugriff auf das Repo: Org Settings → GitHub
   Apps → Transifex Integration → Configure → Repository access.
 - Der Service-Account, der die Integration in Transifex verknüpft, braucht Write auf dem Repo.
+- Das Org-Secret `TRANSIFEX_TOKEN` (API-Token für den Workflow `push-translations`) muss für das
+  Repo freigegeben sein.
 - `master` mit dem Ruleset `protected-master` schützen, das die App in der Bypass-Liste hat
   (Script `bin/gh-protect-master` im ops-Repo):
 
@@ -66,6 +72,10 @@ Projekt → Settings → Integrations → GitHub → Link repository (als Servic
 ## Betrieb
 
 - **Neue oder entfernte Locale-Datei:** `rake tx:config` ausführen.
+- **Übersetzungen mit neuen Keys committet:** Die Integration importiert sie nicht. Der Workflow
+  `push-translations` lädt sie nach dem Push auf `master` hoch, für Keys mit neuem oder
+  geändertem deutschem Text. Schlägt er fehl, erneut ausführen oder von Hand auf `master`:
+  `rake tx:push_translations TX_TOKEN=… SINCE=<Commit vor dem Push> APPLY=1`.
 - **Quelle versehentlich von einem anderen Branch gepusht** (`tx push -s`): Transifex schickt
   Übersetzungen mit der Struktur dieses Branches nach `master`. Reparatur:
   1. Quelle von `master` neu einlesen: ein Commit auf `master` an der deutschen Locale-Datei.

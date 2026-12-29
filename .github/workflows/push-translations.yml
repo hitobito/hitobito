@@ -1,0 +1,96 @@
+name: "Transifex - Push translations of new keys"
+
+# The Transifex GitHub integration does not import translations committed together with new
+# keys and overwrites them with the german text. This uploads them after the push to master,
+# only for keys whose german text is new or changed (rake tx:push_translations SINCE=...).
+#
+# Wagons call it from .github/workflows/push-translations.yml with the same triggers:
+#
+#   on:
+#     push:
+#       branches:
+#         - master
+#       paths:
+#         - 'config/locales/*.yml'
+#     workflow_dispatch:
+#       inputs:
+#         since:
+#           description: Upload the translations of keys whose german text changed since this commit
+#           required: true
+#           type: string
+#
+#   jobs:
+#     push_translations:
+#       uses: hitobito/hitobito/.github/workflows/push-translations.yml@master
+#       with:
+#         since: ${{ inputs.since }}
+#       secrets:
+#         TRANSIFEX_TOKEN: ${{ secrets.TRANSIFEX_TOKEN }}
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'config/locales/*.yml'
+  workflow_dispatch:
+    inputs:
+      since:
+        description: Upload the translations of keys whose german text changed since this commit
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      since:
+        description: Defaults to the commit before the push
+        type: string
+        default: ''
+      core_ref:
+        description: Use a specific version of the core for the rake task. Defaults to master.
+        type: string
+        default: ''
+    secrets:
+      TRANSIFEX_TOKEN:
+        required: true
+
+concurrency:
+  group: push-translations-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  push_translations:
+    # the commits of the integration contain no new keys
+    if: github.actor != 'transifex-integration[bot]'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out ${{ github.repository }}
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check out core with the rake task
+        uses: actions/checkout@v6
+        with:
+          repository: hitobito/hitobito
+          ref: ${{ inputs.core_ref || 'master' }}
+          path: .hitobito_core_repo
+          fetch-depth: 1
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+
+      # Retries while Transifex is still importing the new keys of the push.
+      - name: Push translations
+        env:
+          TX_TOKEN: ${{ secrets.TRANSIFEX_TOKEN }}
+          SINCE: ${{ inputs.since || github.event.before }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            rake -f .hitobito_core_repo/lib/tasks/transifex.rake tx:push_translations APPLY=1 && exit 0
+            echo "Attempt ${attempt} failed, retrying in 30 seconds"
+            sleep 30
+          done
+          exit 1

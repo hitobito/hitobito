@@ -39,6 +39,14 @@ describe PaymentReminder do
     expect(sent.original_due_at).to eq original_due_at
   end
 
+  it "does not update due_at" do
+    reminder = Fabricate(:payment_reminder, invoice: sent, due_at: sent.due_at + 2.weeks)
+
+    expect do
+      reminder.update!(due_at: sent.due_at + 3.weeks)
+    end.not_to change { reminder.reload.due_at }
+  end
+
   describe "validations" do
     it "validates invoice is in state sent" do
       reminder = Invoice.new.payment_reminders.build

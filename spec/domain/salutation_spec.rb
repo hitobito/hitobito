@@ -43,6 +43,12 @@ describe Salutation do
 
       it { expect(subject).to eq("Hallo Top") }
     end
+
+    it "uses the language of the person" do
+      person.language = "fr"
+
+      expect(subject).to eq("Bonjour Top,")
+    end
   end
 
   context "#value_for_household" do

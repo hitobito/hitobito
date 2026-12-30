@@ -36,12 +36,14 @@ class Salutation
   end
 
   def label
-    I18n.translate("#{I18N_KEY_PREFIX}.#{salutation}.label")
+    I18n.t("#{I18N_KEY_PREFIX}.#{salutation}.label")
   end
 
   def value
     gender = person.gender.presence || "other"
-    I18n.translate("#{I18N_KEY_PREFIX}.#{salutation}.value.#{gender}", **attributes)
+    LocaleSetter.with_locale(person:) do
+      I18n.t("#{I18N_KEY_PREFIX}.#{salutation}.value.#{gender}", **attributes)
+    end
   end
 
   def value_for_household(housemates)

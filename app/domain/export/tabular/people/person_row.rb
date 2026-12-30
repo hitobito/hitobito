@@ -13,6 +13,8 @@ module Export::Tabular::People
                                 /^additional_address_/ => :additional_address_attribute,
                                 /^qualification_kind_/ => :qualification_kind}
 
+    class_attribute :required_permissions, default: {}
+
     # Set by Export::Tabular::People::PeopleAddress#row_for to share one lookup
     # across all rows of an export; falls back to computing its own below if unset
     # (e.g. when a row is built directly, as in specs).
@@ -72,6 +74,16 @@ module Export::Tabular::People
     # PublicPersonRow overrides this method to only include public accounts
     def filtered_accounts(accounts)
       accounts
+    end
+
+    def permitted?(attr)
+      permission = required_permissions[attr]
+      return true if permission.nil?
+
+      @granted_permissions ||= {}
+      @granted_permissions.fetch(permission) do
+        @granted_permissions[permission] = can?(permission, entry)
+      end
     end
 
     def qualification_kind(id)

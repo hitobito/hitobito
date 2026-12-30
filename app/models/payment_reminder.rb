@@ -26,6 +26,8 @@ class PaymentReminder < ActiveRecord::Base
 
   belongs_to :invoice
 
+  attr_readonly :due_at
+
   validates :level, inclusion: (1..3)
 
   validate :assert_invoice_remindable, on: :create

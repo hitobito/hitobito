@@ -7,8 +7,8 @@ module Import
   class Person
     delegate :save, :new_record?, :persisted?, to: :person
 
-    attr_reader :person, :attributes, :override, :can_manage_tags, :role,
-      :phone_numbers, :social_accounts, :additional_emails, :tags,
+    attr_reader :person, :attributes, :override, :can_manage_tags, :can_create_tags, :role,
+      :phone_numbers, :social_accounts, :additional_emails, :tags, :ignored_tags,
       :imported_attributes, :imported_accounts
 
     ROLE_ATTRIBUTES = %w[start_on end_on]
@@ -54,6 +54,7 @@ module Import
       @person = person
       @override = options[:override]
       @can_manage_tags = options[:can_manage_tags]
+      @can_create_tags = options.fetch(:can_create_tags, true)
       prepare(attributes)
     end
 
@@ -107,6 +108,7 @@ module Import
     def prepare(attributes)
       @attributes = attributes
       @imported_accounts = []
+      @ignored_tags = []
       @additional_emails = extract_contact_fields(AdditionalEmail)
       @phone_numbers = extract_contact_fields(PhoneNumber)
       @social_accounts = extract_contact_fields(SocialAccount)
@@ -139,9 +141,9 @@ module Import
       return unless can_manage_tags
 
       if override
-        person.tag_list = tags
+        person.tag_list = tags.to_s
       else
-        person.tag_list.add(tags, parse: true)
+        person.tag_list.add(tags)
       end
     end
 
@@ -157,7 +159,11 @@ module Import
 
     def extract_tags
       tags = attributes.delete("tags")
-      can_manage_tags ? tags.to_s.split(",").map { |t| t.strip } : nil
+      return unless can_manage_tags
+
+      tag_list = ActsAsTaggableOn.default_parser.new(tags.to_s.split(",").map(&:strip)).parse
+      @ignored_tags = ActsAsTaggableOn::Tag.unknown_names(tag_list) unless can_create_tags
+      tag_list.remove(*ignored_tags)
     end
   end
 end

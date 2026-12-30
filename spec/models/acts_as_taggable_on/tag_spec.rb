@@ -28,6 +28,23 @@ describe ActsAsTaggableOn::Tag do
     end
   end
 
+  describe ".unknown_names" do
+    before do
+      Fabricate(:tag, name: "Pizza")
+      Fabricate(:tag, name: "fruit:apple")
+    end
+
+    it "returns normalized names without existing tag" do
+      names = ["pizza", "fruit: Apple", " fruit : banana ", "Pasta", "pasta", ""]
+      expect(described_class.unknown_names(names)).to eq ["fruit:banana", "Pasta"]
+    end
+
+    it "is empty without names" do
+      expect(described_class.unknown_names([])).to eq []
+      expect(described_class.unknown_names([" "])).to eq []
+    end
+  end
+
   describe "grouped_by_category scope" do
     before do
       person.tag_list.add("vegetable:potato", "pizza", "fruit:banana", "fruit:apple")

@@ -93,6 +93,21 @@ describe Import::PersonImporter do
     end
   end
 
+  context "ignored tags" do
+    let(:data) { [{first_name: "foo", tags: "a, b"}, {first_name: "bar", tags: "B, c"}] }
+
+    before { Fabricate(:tag, name: "c") }
+
+    it "is empty by default" do
+      expect(importer.ignored_tags).to eq []
+    end
+
+    it "lists unknown tags of all rows once if they may not be created" do
+      importer.options[:can_create_tags] = false
+      expect(importer.ignored_tags).to eq %w[a b]
+    end
+  end
+
   context "records successful and failed imports" do
     let(:data) {
       [{first_name: "foobar", email: "foo@bar.net"}, {first_name: "foobar", zip_code: "asdf", country: "CH"}]

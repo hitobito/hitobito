@@ -103,6 +103,40 @@ describe Import::Person do
     end
   end
 
+  context "tags without permission to create them" do
+    let(:person) { Fabricate(:person, tag_list: ["present"]) }
+    let(:override) { false }
+    let(:data) { {first_name: "foo", tags: "DE, responsible: jack, \"foo, bar\", new"} }
+    let(:import_person) do
+      Import::Person.new(person, data.with_indifferent_access,
+        can_manage_tags: true, can_create_tags: false, override: override)
+    end
+
+    before do
+      Fabricate(:tag, name: "de")
+      Fabricate(:tag, name: "foo, bar")
+      import_person.populate
+    end
+
+    it "assigns existing tags only" do
+      expect(import_person.ignored_tags).to eq ["responsible:jack", "new"]
+
+      import_person.save
+      expect(person.reload.tag_list).to match_array ["present", "de", "foo, bar"]
+      expect(ActsAsTaggableOn::Tag.named_any(["responsible:jack", "new"])).to be_empty
+    end
+
+    context "with override behaviour" do
+      let(:override) { true }
+
+      it "replaces tags with existing ones only" do
+        import_person.save
+        expect(person.reload.tag_list).to match_array ["de", "foo, bar"]
+        expect(ActsAsTaggableOn::Tag.named_any(["responsible:jack", "new"])).to be_empty
+      end
+    end
+  end
+
   context "with keep behaviour" do
     before do
       Import::Person.new(person, data.with_indifferent_access,

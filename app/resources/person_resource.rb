@@ -66,7 +66,15 @@ class PersonResource < ApplicationResource
     end
   end
 
-  has_many :roles, writable: false
+  has_many :roles, writable: false do
+    assign do |people, roles|
+      ActiveRecord::Associations::Preloader.new(records: roles, associations: :group).call
+      roles_by_person_id = roles.group_by(&:person_id)
+      people.each do |person|
+        person.association(:roles).target = roles_by_person_id.fetch(person.id, [])
+      end
+    end
+  end
   has_many :qualifications, writable: false
 
   polymorphic_has_many :phone_numbers, as: :contactable
@@ -84,6 +92,10 @@ class PersonResource < ApplicationResource
   end
 
   filter :updated_at, :datetime
+
+  def base_scope
+    super.preload_groups.with_attached_picture
+  end
 
   private
 

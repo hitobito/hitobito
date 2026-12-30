@@ -57,7 +57,7 @@ describe Events::Filter::GroupList do
 
   context "date params" do
     before do
-      travel_back
+      travel_to(Time.zone.local(2025, 6, 15))
       @bottom_group_event1 = Fabricate(
         :event,
         groups: [groups(:bottom_group_one_one)],

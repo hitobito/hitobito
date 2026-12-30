@@ -168,6 +168,17 @@ describe PersonResource, type: :resource do
       )
       expect(jsonapi_data.size).to be >= 4
     end
+
+    context "with roles sideloaded by a user reading from above" do
+      let!(:user_role) { Fabricate(Group::TopGroup::Secretary.name, group: groups(:top_group)) }
+
+      before { params[:include] = "roles" }
+
+      it "does not depend on the number of people" do
+        expect { render }.to make.db_queries.with("Role Load" => 2, "Group Load" => 5)
+        expect(jsonapi_data.size).to be >= 4
+      end
+    end
   end
 
   describe "filtering" do
@@ -314,6 +325,30 @@ describe PersonResource, type: :resource do
         # person already has one role from let!(:role) in the parent context
         expect(roles).to have(3).items
         expect(roles.map(&:id)).to include(role1.id, role2.id, role.id)
+      end
+
+      it "includes only the roles matching the roles filter" do
+        ended_role = Fabricate(Group::BottomLayer::Member.name, person: person,
+          group: bottom_layer_one, start_on: 12.years.ago, end_on: 8.years.ago)
+        params[:filter][:roles] = {active: {eq: 10.years.ago.to_date.to_s}}
+
+        render
+
+        role_ids = d[0].sideload(:roles).map(&:id)
+        expect(role_ids).to include(ended_role.id)
+        expect(role_ids).not_to include(role1.id, role2.id)
+      end
+
+      context "when person is visible but not fully readable" do
+        let(:role) { Fabricate(Group::BottomLayer::Leader.name, group: bottom_layer_one) }
+        let!(:user_role) { Fabricate(Group::TopGroup::Member.name, group: groups(:top_group)) }
+
+        it "includes no roles" do
+          render
+
+          expect(d.map(&:id)).to eq [person.id]
+          expect(d[0].sideload(:roles)).to be_empty
+        end
       end
     end
 

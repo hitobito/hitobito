@@ -7,3 +7,14 @@
 // because a wagon's own file replaces the core's entirely.
 // Wagons can still override these as usual with customizable/_variables.scss if needed.
 $input-border-color: #ced4da !default;
+
+$form-check-input-border: 1px solid rgba($black, 0.25) !default;
+
+$nav-tabs-border-color: #dee2e6 !default;
+$nav-tabs-link-active-border-color: #dee2e6 #dee2e6 var(--bs-body-bg) !default;
+
+$pagination-border-color: #dee2e6 !default;
+$pagination-hover-border-color: #dee2e6 !default;
+$pagination-disabled-border-color: #dee2e6 !default;
+
+$list-group-border-color: rgba($black, 0.125) !default;

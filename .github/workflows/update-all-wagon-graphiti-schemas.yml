@@ -70,15 +70,24 @@ jobs:
       SCHEMA_FILE: spec/support/graphiti/schema.json
       GH_TOKEN: ${{ secrets.WAGON_TESTS_GITHUB_TOKEN }}
     steps:
-      - name: Refuse to run for a default branch
+      - name: Check out core with shared setup action
+        uses: actions/checkout@v6
+        with:
+          repository: hitobito/hitobito
+          ref: ${{ inputs.core_ref || github.ref }}
+          path: .hitobito_core_repo
+          fetch-depth: 1
+
+      - name: Determine the wagon branch and the core reference of this run
         run: |
           if [ "$BRANCH_NAME" = 'master' ]; then
-            echo "::error::This workflow pushes to the wagon branch named after the core branch, which would be master here. Run it from a feature branch instead."
-            exit 1
+            CORE_SHA=$(git -C .hitobito_core_repo rev-parse HEAD)
+            echo "WAGON_BRANCH=update-graphiti-schema-to-master" >> $GITHUB_ENV
+            echo "CORE_REFERENCE=hitobito/hitobito@$CORE_SHA" >> $GITHUB_ENV
+            exit 0
           fi
 
-      - name: Determine the core pull request this run belongs to
-        run: |
+          echo "WAGON_BRANCH=$BRANCH_NAME" >> $GITHUB_ENV
           PR_NUMBER="${{ github.event.pull_request.number }}"
 
           # If empty (manual trigger), ask GitHub CLI for a PR matching this branch
@@ -94,14 +103,6 @@ jobs:
             echo "No PR found for $BRANCH_NAME, referencing the branch instead"
             echo "CORE_REFERENCE=hitobito/hitobito branch $BRANCH_NAME" >> $GITHUB_ENV
           fi
-
-      - name: Check out core with shared setup action
-        uses: actions/checkout@v6
-        with:
-          repository: hitobito/hitobito
-          ref: ${{ inputs.core_ref || github.ref }}
-          path: .hitobito_core_repo
-          fetch-depth: 1
 
       - name: "Prepare"
         uses: ./.hitobito_core_repo/.github/actions/wagon-ci-setup
@@ -154,18 +155,23 @@ jobs:
 
           cp "$SCHEMA_FILE" "$RUNNER_TEMP/schema.json"
 
-          if git fetch --depth=1 origin "refs/heads/$BRANCH_NAME"; then
-            echo "Updating the existing branch $BRANCH_NAME of $WAGON_REPO"
-            git checkout -f -B "$BRANCH_NAME" FETCH_HEAD
+          PUSH_OPTIONS=""
+          if [ "$BRANCH_NAME" = 'master' ]; then
+            echo "Recreating the branch $WAGON_BRANCH of $WAGON_REPO from $WAGON_START_SHA"
+            git checkout -f -B "$WAGON_BRANCH" "$WAGON_START_SHA"
+            PUSH_OPTIONS="--force"
+          elif git fetch --depth=1 origin "refs/heads/$WAGON_BRANCH"; then
+            echo "Updating the existing branch $WAGON_BRANCH of $WAGON_REPO"
+            git checkout -f -B "$WAGON_BRANCH" FETCH_HEAD
           else
-            echo "Creating the branch $BRANCH_NAME of $WAGON_REPO from $WAGON_START_SHA"
-            git checkout -f -B "$BRANCH_NAME" "$WAGON_START_SHA"
+            echo "Creating the branch $WAGON_BRANCH of $WAGON_REPO from $WAGON_START_SHA"
+            git checkout -f -B "$WAGON_BRANCH" "$WAGON_START_SHA"
           fi
 
           cp "$RUNNER_TEMP/schema.json" "$SCHEMA_FILE"
 
           if [ -z "$(git status --porcelain -- "$SCHEMA_FILE")" ]; then
-            echo "The schema on $BRANCH_NAME of $WAGON_REPO is already up to date"
+            echo "The schema on $WAGON_BRANCH of $WAGON_REPO is already up to date"
             echo "changed=false" >> $GITHUB_OUTPUT
             exit 0
           fi
@@ -174,7 +180,7 @@ jobs:
           git add -- "$SCHEMA_FILE"
           git commit -m "Update Graphiti schema ($CORE_REFERENCE)"
 
-          if ! git -c "http.https://github.com/.extraheader=" push origin "HEAD:refs/heads/$BRANCH_NAME"; then
+          if ! git -c "http.https://github.com/.extraheader=" push $PUSH_OPTIONS origin "HEAD:refs/heads/$WAGON_BRANCH"; then
             echo "::error::Could not push to $WAGON_OWNER/$WAGON_REPO. Make sure the WAGON_TESTS_GITHUB_TOKEN secret grants Read and Write access to the code of this repository, and that the hitobito organization has approved it."
             exit 1
           fi
@@ -184,7 +190,7 @@ jobs:
       - name: Open a pull request with the changes
         if: steps.commit-schema.outputs.changed == 'true'
         run: |
-          EXISTING=$(gh pr list --repo "$WAGON_OWNER/$WAGON_REPO" --head "$BRANCH_NAME" --state open --json url --jq '.[0].url')
+          EXISTING=$(gh pr list --repo "$WAGON_OWNER/$WAGON_REPO" --head "$WAGON_BRANCH" --state open --json url --jq '.[0].url')
 
           if [ -n "$EXISTING" ]; then
             echo "Pushed to the pull request which already exists: $EXISTING"
@@ -203,6 +209,6 @@ jobs:
           gh pr create \
             --repo "$WAGON_OWNER/$WAGON_REPO" \
             --base "master" \
-            --head "$BRANCH_NAME" \
+            --head "$WAGON_BRANCH" \
             --title "Update Graphiti schema ($CORE_REFERENCE)" \
             --body-file "$BODY_FILE"

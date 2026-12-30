@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2022, Hitobito AG. This file is part of
+#  Copyright (c) 2022-2026, Hitobito AG. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -41,12 +41,13 @@ describe Event::ParticipationNotificationJob do
     context "when notifying" do
       let(:notify) { true }
 
-      it "sends notification email" do
-        expect(LocaleSetter).to receive(:with_locale).with(person: participation.person).and_call_original
+      it "sends notification email in the language of the contact" do
+        receiver.update!(language: :fr)
+
         subject.perform
 
         expect(ActionMailer::Base.deliveries.size).to eq(1)
-        expect(ActionMailer::Base.deliveries.first.subject).to eq("Anlass: Teilnehmer-/in hat sich vorangemeldet")
+        expect(ActionMailer::Base.deliveries.first.subject).to eq("Événement: Participant/-e a pré-enregistré")
       end
     end
 

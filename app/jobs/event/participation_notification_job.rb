@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2022, Hitobito AG. This file is part of
+#  Copyright (c) 2022-2026, Hitobito AG. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
 
 class Event::ParticipationNotificationJob < BaseJob
   self.parameters = [:participation_id, :locale]
+
+  delegate :event, to: :participation, private: true
 
   def initialize(participation)
     super()
@@ -15,24 +17,26 @@ class Event::ParticipationNotificationJob < BaseJob
 
   def perform
     return unless participation # may have been deleted again
+    return unless notify_contact?(event)
 
-    LocaleSetter.with_locale(person: participation.person) do
-      send_notification
+    LocaleSetter.with_locale(person: event.contact) do
+      recipients.each { |recipient| send_notification(recipient) }
     end
   end
 
   private
 
-  def send_notification
-    return unless notify_contact?(participation.event)
+  def recipients
+    [event.contact]
+  end
 
-    Event::ParticipationMailer.notify_contact(participation,
-      participation.event.contact).deliver_now
+  def send_notification(recipient)
+    Event::ParticipationMailer.notify_contact(participation, recipient).deliver_now
   rescue StandardError => exception
     # Log more explicitly here to help debugging NoMethodError
     Sentry.capture_exception(exception,
       logger: "participation_notification",
-      extra: {event: participation.event.attributes.to_s})
+      extra: {event: event.attributes.to_s})
     raise exception
   end
 

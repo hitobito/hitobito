@@ -143,6 +143,39 @@ describe Person::Filter::Attributes do
             end
           end
         end
+
+        context "not_blank" do
+          let(:key) { "last_name" }
+          let(:constraint) {"not_blank"}
+
+          it "is the inverse of blank for null, empty, whitespace and populated values" do
+            user.update_column(:last_name, nil)
+            @tg_member1.update_column(:last_name, "")
+            @tg_member2.update_column(:last_name, "   ")
+            @tg_member3.update_column(:last_name, "  Smith  ")
+
+            expect(entries).to include(@tg_member3)
+            expect(entries).not_to include(user, @tg_member1, @tg_member2)
+          end
+
+          it "treats persisted false as a populated value" do
+            allow(Person).to receive(:filter_attrs).and_return(company: {type: :boolean})
+            user.update_column(:company, false)
+            @tg_member1.update_column(:company, true)
+            filter = described_class.new(:attributes, {
+              "1" => {key: "company", constraint: "not_blank", value: ""}.with_indifferent_access
+            })
+
+            expect(filter.apply(Person.where(id: [user.id, @tg_member1.id]))).to contain_exactly(user, @tg_member1)
+          end
+
+          it "filters dates without a value" do
+            filter = described_class.new(:attributes, {
+              "1" => {key: "birthday", constraint: "not_blank", value: ""}.with_indifferent_access
+            })
+
+            expect(filter.apply(Person.where(id: [user.id, @tg_member1.id]))).to contain_exactly(@tg_member1)
+          end
       end
 
       context "email attributes" do
@@ -303,6 +336,15 @@ describe Person::Filter::Attributes do
       end
     end
 
+    context "not_blank" do
+      let(:constaint) { "not_blank" }
+
+      it "returns people with a birthday" do
+        expect(entries).to include(@tg_member1, @tg_member2, @tg_member3)
+        expect(entries).not_to include(user)
+      end
+    end
+
     context "birthday date attribute" do
       let(:key) { "birthday" }
 
@@ -450,6 +492,23 @@ describe Person::Filter::Attributes do
           expect(entries).to include(user)
           expect(entries).to include(@tg_member1)
           expect(entries).not_to include(@tg_member2)
+        end
+      end
+
+      context "not_blank" do
+        let(:constraint) { "not_blank" }
+
+        it "is the inverse of blank for calculated values" do
+          allow_any_instance_of(Person).to receive(:coolness_factor) do |person|
+            case person.first_name
+            when user.first_name then nil
+            when "test1" then ""
+            when "test2" then "  "
+            else 27
+            end
+          end
+          expect(entries).to include(@tg_member3)
+          expect(entries).not_to include(user, @tg_member1, @tg_member2)
         end
       end
     end

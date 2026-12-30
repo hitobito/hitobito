@@ -183,6 +183,14 @@ describe PeopleController, js: true do
       expect(page).not_to have_css ".attribute_value_input"
     end
 
+    it "toggles the value field for the not blank constraint" do
+      find("#attribute_filter option", text: "Nachname").click
+      select "ist nicht leer", from: find(".attribute_constraint_dropdown")["id"]
+      expect(page).not_to have_css ".attribute_value_input"
+      select "ist genau", from: find("attribute_constraint_dropdown")["id"]
+      expect(page).to have_css ".attribute_value_input"
+    end
+
     it "has country select dropdown for country attrs" do
       find("#attribute_filter option", text: "Land").click
       expect(page).to have_css ".country_select_field"

@@ -1,4 +1,4 @@
-#  Copyright (c) 2017, Pfadibewegung Schweiz. This file is part of
+#  Copyright (c) 2017-2026, Pfadibewegung Schweiz. This file is part of
 #  hitobito and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito.
@@ -29,7 +29,11 @@ class Export::SubscriptionsJob < Export::ExportBaseJob
   end
 
   def entries
-    mailing_list.people.preload_public_accounts.includes(:primary_group).order_by_name
+    mailing_list.people
+      .preload_public_accounts
+      .preload_groups
+      .includes(:primary_group)
+      .order_by_name
   end
 
   def exporter

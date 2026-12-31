@@ -270,6 +270,7 @@ class Event < ActiveRecord::Base # rubocop:disable Metrics/ClassLength
   before_validation :set_self_in_nested
   before_validation :set_signature, if: :signature_confirmation?
   before_validation :prefill_shared_access_token, unless: :shared_access_token?
+  before_validation :disable_contact_notification, unless: :contact_id?
 
   accepts_nested_attributes_for :dates, :application_questions, :admin_questions,
     allow_destroy: true
@@ -683,6 +684,10 @@ class Event < ActiveRecord::Base # rubocop:disable Metrics/ClassLength
 
   def set_signature
     self.signature = true
+  end
+
+  def disable_contact_notification
+    self.notify_contact_on_participations = false
   end
 
   def prefill_shared_access_token

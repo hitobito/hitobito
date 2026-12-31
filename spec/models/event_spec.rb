@@ -992,6 +992,20 @@ describe Event do
     end
   end
 
+  context "notify_contact_on_participations" do
+    let(:event) { events(:top_course) }
+
+    before do
+      event.update!(contact: people(:top_leader), notify_contact_on_participations: true)
+    end
+
+    it "is disabled when contact is removed" do
+      event.update!(contact: nil)
+
+      expect(event.notify_contact_on_participations).to be false
+    end
+  end
+
   context "#duplicate" do
     let(:event) { events(:top_event) }
 

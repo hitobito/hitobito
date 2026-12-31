@@ -194,7 +194,10 @@ describe InvoiceRunsController do
     let(:group) { groups(:top_layer) }
     let(:person) { people(:top_leader) }
 
-    before { sign_in(person) }
+    before do
+      travel_to(Time.zone.now.change(month: 6))
+      sign_in(person)
+    end
 
     it "GET#new assigns_attributes and renders crud/new template" do
       get :new, params: {group_id: group.id, ids: person.id}
